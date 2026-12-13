@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+.output/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+secrets/
+key.properties
+*.jks
+*.keystore
+
+# Runtime
+uploads/
+logs/
+*.log
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins*
+ios/Pods/
+android/.gradle/
+
+# Database dumps
+*.sql.gz
+*.dump

@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+export const verifyTokenSchema = z.object({
+  idToken: z.string().min(20, 'idToken is required'),
+  deviceInfo: z.string().max(255).optional()
+});
+
+export const consentsSchema = z.object({
+  privacy: z.literal(true, { errorMap: () => ({ message: 'Privacy policy consent is required' }) }),
+  donor_listing: z.boolean(),
+  notifications: z.boolean(),
+  age18: z.literal(true, { errorMap: () => ({ message: 'You must confirm you are 18 or older' }) })
+});
+
+function ageAtLeast(birthDate: string, years: number): boolean {
+  const dob = new Date(birthDate);
+  if (Number.isNaN(dob.getTime())) return false;
+  const now = new Date();
+  const age = (now.getTime() - dob.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
+  return age >= years;
+}
+
+export const registerSchema = z
+  .object({
+    registrationToken: z.string().min(20),
+    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
+    blood_group: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
+    gender: z.enum(['male', 'female', 'other']),
+    birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'birth_date must be YYYY-MM-DD'),
+    district_id: z.coerce.number().int().positive(),
+    upazila_id: z.coerce.number().int().positive(),
+    union_id: z.coerce.number().int().positive().nullish(),
+    last_donation_date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'last_donation_date must be YYYY-MM-DD')
+      .nullish(),
+    is_available: z.boolean().default(true),
+    consents: consentsSchema
+  })
+  .superRefine((data, ctx) => {
+    if (!ageAtLeast(data.birth_date, 18)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['birth_date'],
+        message: 'You must be at least 18 years old to register'
+      });
+    }
+    const dob = new Date(data.birth_date);
+    if (!Number.isNaN(dob.getTime()) && dob > new Date()) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['birth_date'], message: 'birth_date cannot be in the future' });
+    }
+  });
+
+export const refreshSchema = z.object({
+  refreshToken: z.string().min(20, 'refreshToken is required'),
+  deviceInfo: z.string().max(255).optional()
+});
+
+export const logoutSchema = z.object({
+  refreshToken: z.string().min(20)
+});
+
+export const fcmTokenSchema = z.object({
+  fcmToken: z.string().min(10).max(255)
+});
+
+export const devLoginSchema = z.object({
+  phone: z.string().min(10).max(20)
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;

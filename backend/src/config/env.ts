@@ -1,0 +1,36 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(4000),
+
+  DB_HOST: z.string().default('127.0.0.1'),
+  DB_PORT: z.coerce.number().int().positive().default(3306),
+  DB_USER: z.string().min(1, 'DB_USER is required'),
+  DB_PASSWORD: z.string().default(''),
+  DB_NAME: z.string().min(1, 'DB_NAME is required'),
+
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 chars'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 chars'),
+  ACCESS_TTL: z.string().default('15m'),
+  REFRESH_TTL: z.string().default('30d'),
+
+  FIREBASE_SERVICE_ACCOUNT_PATH: z.string().optional(),
+  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+
+  DEV_AUTH_BYPASS: z.enum(['true', 'false']).default('false')
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+if (parsed.data.NODE_ENV === 'production' && parsed.data.DEV_AUTH_BYPASS === 'true') {
+  console.error('FATAL: DEV_AUTH_BYPASS=true is not allowed when NODE_ENV=production');
+  process.exit(1);
+}
+
+export const env = parsed.data;

@@ -1,0 +1,36 @@
+import { NextFunction, Request, Response } from 'express';
+import rateLimit from 'express-rate-limit';
+import { env } from '../config/env';
+
+const jsonMessage = (code: string, message: string) => ({
+  success: false,
+  error: { code, message }
+});
+
+const passthrough = (_req: Request, _res: Response, next: NextFunction): void => {
+  next();
+};
+
+const wrap = (limiter: ReturnType<typeof rateLimit>) =>
+  env.NODE_ENV === 'test' ? passthrough : limiter;
+
+export const generalLimiter = wrap(
+  rateLimit({
+    windowMs: 60_000,
+    limit: 100,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: jsonMessage('rate_limited', 'Too many requests, please slow down')
+  })
+);
+
+export const authLimiter = wrap(
+  rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 10,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req: Request): string => `${req.ip ?? 'unknown'}:${req.body?.phone ?? ''}`,
+    message: jsonMessage('rate_limited', 'Too many auth attempts, try again later')
+  })
+);

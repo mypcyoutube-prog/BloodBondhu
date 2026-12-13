@@ -1,0 +1,229 @@
+import { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { pool } from '../../config/db';
+import { verifyFirebaseIdToken } from '../../config/firebase';
+import { AppError } from '../../utils/AppError';
+import { normalizePhone } from '../../utils/phone';
+import {
+  generateRefreshToken,
+  persistRefreshToken,
+  revokeAllForUser,
+  revokeRefreshToken,
+  rotateRefreshToken,
+  signAccessToken,
+  signRegistrationToken,
+  verifyRegistrationToken,
+  RoleSnapshot
+} from './token.service';
+import { RegisterInput } from './auth.schema';
+
+export interface UserRow extends RowDataPacket {
+  id: number;
+  phone: string;
+  name: string;
+  blood_group: string;
+  gender: string;
+  birth_date: Date | string;
+  district_id: number;
+  upazila_id: number;
+  union_id: number | null;
+  last_donation_date: Date | string | null;
+  is_available: number;
+  is_verified: number;
+  status: string;
+  deleted_at: Date | null;
+  created_at: Date;
+}
+
+export interface PublicUser {
+  id: number;
+  phone: string;
+  name: string;
+  blood_group: string;
+  gender: string;
+  birth_date: string;
+  district_id: number;
+  upazila_id: number;
+  union_id: number | null;
+  last_donation_date: string | null;
+  is_available: boolean;
+  is_verified: boolean;
+  roles: RoleSnapshot[];
+}
+
+function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
+  return {
+    id: user.id,
+    phone: user.phone,
+    name: user.name,
+    blood_group: user.blood_group,
+    gender: user.gender,
+    birth_date: typeof user.birth_date === 'string' ? user.birth_date : user.birth_date.toISOString().slice(0, 10),
+    district_id: user.district_id,
+    upazila_id: user.upazila_id,
+    union_id: user.union_id,
+    last_donation_date:
+      user.last_donation_date === null
+        ? null
+        : typeof user.last_donation_date === 'string'
+          ? user.last_donation_date
+          : user.last_donation_date.toISOString().slice(0, 10),
+    is_available: user.is_available === 1,
+    is_verified: user.is_verified === 1,
+    roles
+  };
+}
+
+export async function findUserByPhone(phone: string): Promise<UserRow | undefined> {
+  const [rows] = await pool.execute<UserRow[]>(
+    'SELECT * FROM users WHERE phone = ? AND deleted_at IS NULL LIMIT 1',
+    [phone]
+  );
+  return rows[0];
+}
+
+export async function findUserById(id: number): Promise<UserRow | undefined> {
+  const [rows] = await pool.execute<UserRow[]>(
+    'SELECT * FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1',
+    [id]
+  );
+  return rows[0];
+}
+
+export async function getActiveRoles(userId: number): Promise<RoleSnapshot[]> {
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    "SELECT role, scope_type, scope_id FROM role_assignments WHERE user_id = ? AND status = 'active'",
+    [userId]
+  );
+  return rows.map((r) => ({ role: r.role, scope_type: r.scope_type, scope_id: r.scope_id }));
+}
+
+export function assertLoginAllowed(user: UserRow): void {
+  if (user.status === 'suspended') {
+    throw new AppError(403, 'account_suspended', 'Your account is suspended. Contact support for help.');
+  }
+  if (user.status === 'removed') {
+    throw new AppError(403, 'account_removed', 'This account has been removed.');
+  }
+}
+
+async function issueSession(user: UserRow, deviceInfo?: string) {
+  const roles = await getActiveRoles(user.id);
+  const accessToken = signAccessToken(user.id, roles);
+  const { raw, hash } = generateRefreshToken();
+  await persistRefreshToken(user.id, hash, deviceInfo);
+  return { user: toPublicUser(user, roles), accessToken, refreshToken: raw };
+}
+
+export async function sessionForUser(userId: number, deviceInfo?: string) {
+  const user = await findUserById(userId);
+  if (!user) throw new AppError(401, 'user_not_found', 'User does not exist');
+  assertLoginAllowed(user);
+  return issueSession(user, deviceInfo);
+}
+
+export async function loginWithFirebase(idToken: string, deviceInfo?: string) {
+  const phone = await verifyFirebaseIdToken(idToken);
+  const user = await findUserByPhone(phone);
+
+  if (!user) {
+    return { isNewUser: true as const, registrationToken: signRegistrationToken(phone) };
+  }
+
+  assertLoginAllowed(user);
+  return { isNewUser: false as const, ...(await issueSession(user, deviceInfo)) };
+}
+
+async function assertLocationHierarchy(districtId: number, upazilaId: number, unionId: number | null): Promise<void> {
+  const [upazila] = await pool.execute<RowDataPacket[]>(
+    'SELECT id FROM upazilas WHERE id = ? AND district_id = ? LIMIT 1',
+    [upazilaId, districtId]
+  );
+  if (upazila.length === 0) {
+    throw new AppError(422, 'invalid_location', 'The selected upazila does not belong to the selected district');
+  }
+
+  if (unionId !== null && unionId !== undefined) {
+    const [union] = await pool.execute<RowDataPacket[]>(
+      'SELECT id FROM unions WHERE id = ? AND upazila_id = ? LIMIT 1',
+      [unionId, upazilaId]
+    );
+    if (union.length === 0) {
+      throw new AppError(422, 'invalid_location', 'The selected union does not belong to the selected upazila');
+    }
+  }
+}
+
+export async function register(input: RegisterInput, deviceInfo?: string) {
+  const phone = normalizePhone(verifyRegistrationToken(input.registrationToken));
+
+  const existing = await findUserByPhone(phone);
+  if (existing) {
+    throw new AppError(409, 'phone_already_registered', 'An account with this phone number already exists. Please sign in.');
+  }
+
+  await assertLocationHierarchy(input.district_id, input.upazila_id, input.union_id ?? null);
+
+  const [result] = await pool.execute<ResultSetHeader>(
+    `INSERT INTO users
+      (phone, name, blood_group, gender, birth_date, district_id, upazila_id, union_id,
+       last_donation_date, is_available, status,
+       consent_privacy, consent_donor_listing, consent_notifications, consent_age18)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
+    [
+      phone,
+      input.name,
+      input.blood_group,
+      input.gender,
+      input.birth_date,
+      input.district_id,
+      input.upazila_id,
+      input.union_id ?? null,
+      input.last_donation_date ?? null,
+      input.is_available ? 1 : 0,
+      input.consents.privacy ? 1 : 0,
+      input.consents.donor_listing ? 1 : 0,
+      input.consents.notifications ? 1 : 0,
+      input.consents.age18 ? 1 : 0
+    ]
+  );
+
+  const user = await findUserById(result.insertId);
+  if (!user) throw new AppError(500, 'registration_failed', 'User was created but could not be loaded');
+
+  return issueSession(user, deviceInfo);
+}
+
+export async function refresh(rawRefreshToken: string, deviceInfo?: string) {
+  const { userId, refreshToken: newRaw } = await rotateRefreshToken(rawRefreshToken);
+  const session = await sessionForUser(userId, deviceInfo);
+  return { ...session, refreshToken: newRaw };
+}
+
+export async function logout(rawRefreshToken: string): Promise<void> {
+  await revokeRefreshToken(rawRefreshToken);
+}
+
+export async function logoutAll(userId: number): Promise<void> {
+  await revokeAllForUser(userId);
+}
+
+export async function saveFcmToken(userId: number, fcmToken: string): Promise<void> {
+  await pool.execute('UPDATE users SET fcm_token = ? WHERE id = ?', [fcmToken, userId]);
+}
+
+export async function me(userId: number) {
+  const user = await findUserById(userId);
+  if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
+  const roles = await getActiveRoles(userId);
+  return toPublicUser(user, roles);
+}
+
+export async function devLogin(rawPhone: string, deviceInfo?: string) {
+  const phone = normalizePhone(rawPhone);
+  const user = await findUserByPhone(phone);
+  if (!user) {
+    throw new AppError(404, 'user_not_found', 'No user exists with this phone. Seed a user first.');
+  }
+  assertLoginAllowed(user);
+  return issueSession(user, deviceInfo);
+}

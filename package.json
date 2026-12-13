@@ -1,0 +1,17 @@
+{
+  "name": "bloodbd-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nationwide Bangladesh blood donation platform (backend, admin web, public web, mobile app)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:admin": "npm --prefix admin-web run dev",
+    "dev:web": "npm --prefix public-web run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:admin": "npm --prefix admin-web run build",
+    "build:web": "npm --prefix public-web run build",
+    "test:backend": "npm --prefix backend run test",
+    "test:admin": "npm --prefix admin-web run test",
+    "test:web": "npm --prefix public-web run test"
+  }
+}

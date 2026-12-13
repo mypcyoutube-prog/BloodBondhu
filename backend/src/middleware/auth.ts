@@ -5,16 +5,11 @@ import { pool } from '../config/db';
 import { RowDataPacket } from 'mysql2/promise';
 import { AppError } from '../utils/AppError';
 import { asyncHandler } from '../utils/asyncHandler';
-
-export interface AccessTokenPayload {
-  sub: number;
-  typ: 'access';
-  roles: { role: string; scope_type: string; scope_id: number | null }[];
-}
+import { AccessTokenPayload } from '../modules/auth/token.service';
 
 function verifyAccess(token: string): AccessTokenPayload {
   try {
-    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as AccessTokenPayload;
+    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as unknown as AccessTokenPayload;
     if (decoded.typ !== 'access') throw new Error('wrong token type');
     return decoded;
   } catch {

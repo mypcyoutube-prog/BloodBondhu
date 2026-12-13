@@ -1,0 +1,48 @@
+import { Request, Response } from 'express';
+import { ok } from '../../utils/response';
+import { asyncHandler } from '../../utils/asyncHandler';
+import * as authService from './auth.service';
+
+export const verifyToken = asyncHandler(async (req: Request, res: Response) => {
+  const { idToken, deviceInfo } = req.body;
+  const result = await authService.loginWithFirebase(idToken, deviceInfo);
+  ok(res, result);
+});
+
+export const register = asyncHandler(async (req: Request, res: Response) => {
+  const deviceInfo = req.get('user-agent') ?? undefined;
+  const result = await authService.register(req.body, deviceInfo);
+  ok(res, result, 201);
+});
+
+export const refresh = asyncHandler(async (req: Request, res: Response) => {
+  const { refreshToken, deviceInfo } = req.body;
+  const result = await authService.refresh(refreshToken, deviceInfo);
+  ok(res, result);
+});
+
+export const logout = asyncHandler(async (req: Request, res: Response) => {
+  await authService.logout(req.body.refreshToken);
+  ok(res, { loggedOut: true });
+});
+
+export const logoutAll = asyncHandler(async (req: Request, res: Response) => {
+  await authService.logoutAll(req.user!.id);
+  ok(res, { loggedOut: true });
+});
+
+export const saveFcmToken = asyncHandler(async (req: Request, res: Response) => {
+  await authService.saveFcmToken(req.user!.id, req.body.fcmToken);
+  ok(res, { saved: true });
+});
+
+export const me = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.me(req.user!.id);
+  ok(res, result);
+});
+
+export const devLogin = asyncHandler(async (req: Request, res: Response) => {
+  const deviceInfo = req.get('user-agent') ?? undefined;
+  const result = await authService.devLogin(req.body.phone, deviceInfo);
+  ok(res, result);
+});

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import jwt, { SignOptions } from 'jsonwebtoken';
-import { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import { RowDataPacket } from 'mysql2/promise';
 import { env } from '../../config/env';
 import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
@@ -9,6 +9,12 @@ export interface RoleSnapshot {
   role: string;
   scope_type: 'country' | 'district' | 'upazila' | 'union';
   scope_id: number | null;
+}
+
+export interface AccessTokenPayload {
+  sub: number;
+  typ: 'access';
+  roles: RoleSnapshot[];
 }
 
 export interface RefreshTokenRow extends RowDataPacket {
@@ -27,7 +33,7 @@ export function signAccessToken(userId: number, roles: RoleSnapshot[]): string {
 }
 
 export function verifyAccessToken(token: string): AccessTokenPayload {
-  return jwt.verify(token, env.JWT_ACCESS_SECRET) as AccessTokenPayload;
+  return jwt.verify(token, env.JWT_ACCESS_SECRET) as unknown as AccessTokenPayload;
 }
 
 export function signRegistrationToken(phone: string): string {
@@ -79,7 +85,7 @@ export async function persistRefreshToken(userId: number, tokenHash: string, dev
   );
 }
 
-export async function rotateRefreshToken(raw: string): Promise<{ userId: number }> {
+export async function rotateRefreshToken(raw: string): Promise<{ userId: number; refreshToken: string }> {
   const hash = hashToken(raw);
   const [rows] = await pool.execute<RefreshTokenRow[]>(
     'SELECT id, user_id, expires_at, revoked_at FROM refresh_tokens WHERE token_hash = ? LIMIT 1',
@@ -116,7 +122,3 @@ export async function revokeAllForUser(userId: number): Promise<void> {
   await pool.execute('UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [userId]);
 }
 
-export async function countActiveSessions(userId: number): Promise<number> {
-  const [rows] = await pool.execute<ResultSetHeader[]>( 'SELECT COUNT(*) AS c FROM refresh_tokens WHERE user_id = ? AND revoked_at IS NULL AND expires_at > NOW()', [userId]);
-  return rows.length;
-}

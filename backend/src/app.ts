@@ -11,6 +11,7 @@ import { notFound } from './middleware/notFound';
 import { asyncHandler } from './utils/asyncHandler';
 import { ok } from './utils/response';
 import authRoutes from './modules/auth/auth.routes';
+import rolesRoutes from './modules/roles/roles.routes';
 
 export function buildApp(): express.Express {
   const app = express();
@@ -40,6 +41,7 @@ export function buildApp(): express.Express {
   );
 
   app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1', rolesRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

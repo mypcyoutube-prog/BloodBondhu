@@ -5,6 +5,7 @@ import { MaintenancePage } from '@/pages/MaintenancePage';
 import { API_BASE_URL } from '@/lib/constants';
 import { HomePage } from '@/pages/HomePage';
 import { DonorsPage } from '@/pages/DonorsPage';
+import { DonorDetailPage } from '@/pages/DonorDetailPage';
 import { RequestsPage } from '@/pages/RequestsPage';
 import { RequestDetailPage } from '@/pages/RequestDetailPage';
 import { RequestBloodPage } from '@/pages/RequestBloodPage';
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/donors', element: <DonorsPage /> },
+      { path: '/donors/:id', element: <DonorDetailPage /> },
       { path: '/requests', element: <RequestsPage /> },
       { path: '/requests/:id', element: <RequestDetailPage /> },
       { path: '/request-blood', element: <RequestBloodPage /> },

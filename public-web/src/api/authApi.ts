@@ -41,6 +41,26 @@ export interface ProfilePatch {
   language?: 'bn' | 'en';
 }
 
+export interface DonorPublicCard {
+  id: number;
+  name: string;
+  blood_group: string;
+  is_verified: boolean;
+  photo_url: string | null;
+  gender?: string | null;
+  is_available?: boolean;
+  last_donation_date?: string | null;
+  area: {
+    union_bn: string | null;
+    union_en: string | null;
+    upazila_bn: string | null;
+    upazila_en: string | null;
+    district_bn: string | null;
+    district_en: string | null;
+  };
+  badges: number;
+}
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery,
@@ -174,6 +194,9 @@ export const authApi = createApi({
         method: 'POST',
       })
     }),
+    donorPublic: builder.query<DonorPublicCard, number>({
+      query: (id) => ({ url: `/users/${id}/public` })
+    }),
     donorContact: builder.mutation<{ phone: string }, number>({
       query: (id) => ({
         url: `/donors/${id}/contact-request`,
@@ -199,6 +222,7 @@ export const {
   useMyDonationsQuery,
   useMyNotificationsQuery,
   useRequestContactMutation,
+  useDonorPublicQuery,
   useDonorContactMutation,
   useLogoutMutation
 } = authApi;

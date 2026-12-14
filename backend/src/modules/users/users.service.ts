@@ -228,6 +228,8 @@ export interface PublicUserRow extends RowDataPacket {
   blood_group: string;
   is_verified: number;
   photo_url: string | null;
+  gender: string | null;
+  is_available: number;
   last_donation_date: string | null;
   union_bn: string | null;
   union_en: string | null;
@@ -240,7 +242,7 @@ export interface PublicUserRow extends RowDataPacket {
 
 export async function getPublicUser(targetId: number): Promise<PublicUserRow> {
   const [rows] = await pool.execute<PublicUserRow[]>(
-    `SELECT u.id, u.name, u.blood_group, u.is_verified, u.photo_url, u.last_donation_date,
+    `SELECT u.id, u.name, u.blood_group, u.is_verified, u.photo_url, u.gender, u.is_available, u.last_donation_date,
             un.name_bn AS union_bn, un.name_en AS union_en,
             up.name_bn AS upazila_bn, up.name_en AS upazila_en,
             d.name_bn AS district_bn, d.name_en AS district_en,
@@ -266,6 +268,9 @@ export function toPublicCard(row: PublicUserRow): Record<string, unknown> {
     blood_group: row.blood_group,
     is_verified: row.is_verified === 1,
     photo_url: row.photo_url,
+    gender: row.gender ?? null,
+    is_available: row.is_available === 1,
+    last_donation_date: row.last_donation_date ?? null,
     area: {
       union_bn: row.union_bn,
       union_en: row.union_en,

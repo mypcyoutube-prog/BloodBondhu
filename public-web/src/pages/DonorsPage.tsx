@@ -205,17 +205,18 @@ export function DonorsPage() {
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-bold text-primary">
                   {d.blood_group}
                 </div>
-                <div className="min-w-0">
+                <Link to={`/donors/${d.id}`} className="min-w-0 flex-1 text-left">
                   <p className="flex items-center gap-1 truncate text-sm font-medium">
                     {d.name}
                     {d.is_verified ? <BadgeCheck className="h-4 w-4 shrink-0 text-green-600" aria-label={t('donors.verified')} /> : null}
                   </p>
                   <p className="truncate text-xs text-gray-500">
                     {lang === 'bn'
-                      ? [d.union_bn, d.upazila_bn, d.district_bn].filter(Boolean).join(', ')
-                      : [d.union_en, d.upazila_en, d.district_en].filter(Boolean).join(', ')}
+                      ? [d.union_bn, d.upazila_bn, d.district_bn].filter(Boolean).join(' > ')
+                      : [d.union_en, d.upazila_en, d.district_en].filter(Boolean).join(' > ')}
                   </p>
-                </div>
+                  <p className="mt-0.5 text-xs text-primary">{t('donors.details')}</p>
+                </Link>
               </div>
               <div className="shrink-0 text-right">
                 {revealed[d.id] ? (

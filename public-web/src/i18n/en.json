@@ -59,7 +59,19 @@
     "createRequest": "Create a blood request",
     "loginToCall": "Log in to see the number",
     "calling": "Calling...",
-    "results": "donors"
+    "results": "donors",
+    "details": "View details",
+    "detailTitle": "Donor profile",
+    "loginToView": "Log in to see donor details",
+    "notFound": "Donor not found",
+    "backToSearch": "Back to search",
+    "availability": "Availability",
+    "availableNow": "Available now",
+    "paused": "Not available now",
+    "lastDonation": "Last donation",
+    "nextEligible": "Next eligible date",
+    "badges": "Badges",
+    "privacyNote": "Phone numbers stay hidden — tapping \"Call\" reveals the number with the donor's consent, and the view is logged."
   },
   "requests": {
     "title": "Blood requests",

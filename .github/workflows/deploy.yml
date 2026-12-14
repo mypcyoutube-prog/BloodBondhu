@@ -1,0 +1,74 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'staging or production'
+        required: true
+        default: 'staging'
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: backend
+      - name: Upload backend release
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: deploy
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: 'backend/dist,backend/database,backend/package.json'
+          target: /var/www/bloodbd/backend/releases/${{ github.sha }}/
+          strip_components: 1
+      - name: Migrate and reload
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: deploy
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /var/www/bloodbd/backend
+            ln -sfn releases/${{ github.sha }} current
+            cd current
+            npm ci --omit=dev --ignore-scripts || true
+            node database/scripts/migrate.js
+            pm2 startOrReload /var/www/bloodbd/ops/ecosystem.config.js --env production --update-env
+            curl -fsS http://127.0.0.1:4000/api/v1/health
+            ls -1dt /var/www/bloodbd/backend/releases/*/ | tail -n +6 | xargs -r rm -rf
+
+  web:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    strategy:
+      matrix:
+        include:
+          - app: admin-web
+            target: /var/www/bloodbd/admin-web/dist
+          - app: public-web
+            target: /var/www/bloodbd/public-web/dist
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: ${{ matrix.app }}/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: ${{ matrix.app }}
+      - name: Upload static build
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: deploy
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: '${{ matrix.app }}/dist'
+          target: ${{ matrix.target }}
+          strip_components: 2

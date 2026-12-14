@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDistrictsQuery, useUpazilasQuery, useUnionsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
@@ -28,6 +28,18 @@ export function RequestBloodPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [successId, setSuccessId] = React.useState<number | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [searchParams] = useSearchParams();
+
+  React.useEffect(() => {
+    const b = searchParams.get('blood');
+    if (b) setBlood(b);
+    const d = searchParams.get('district_id');
+    if (d) setDistrictId(Number(d));
+    const u = searchParams.get('upazila_id');
+    if (u) setUpazilaId(Number(u));
+    const un = searchParams.get('union_id');
+    if (un) setUnionId(Number(un));
+  }, [searchParams]);
 
   useSeo({
     title: `${t('requestBlood.title')} — BloodBD`,

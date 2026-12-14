@@ -185,7 +185,14 @@ export function DonorsPage() {
           title={t('donors.empty')}
           hint={t('donors.emptyHint')}
           action={
-            <Link to="/request-blood">
+            <Link
+              to={`/request-blood?${new URLSearchParams({
+                ...(blood ? { blood } : {}),
+                ...(districtId ? { district_id: String(districtId) } : {}),
+                ...(upazilaId ? { upazila_id: String(upazilaId) } : {}),
+                ...(unionId ? { union_id: String(unionId) } : {})
+              })}`}
+            >
               <Button>{t('donors.createRequest')}</Button>
             </Link>
           }

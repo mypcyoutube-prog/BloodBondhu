@@ -178,13 +178,13 @@
       "group": {
         "type": "String"
       },
-      " ({bags": {
+      "bags": {
+        "type": "num"
+      },
+      "hospital": {
         "type": "String"
       },
-      " bags) at {hospital": {
-        "type": "String"
-      },
-      ", {area": {
+      "area": {
         "type": "String"
       }
     }
@@ -243,11 +243,11 @@
   "nextBadgeProgress": "{remaining} more donations to earn \"{title}\"",
   "@nextBadgeProgress": {
     "placeholders": {
+      "title": {
+        "type": "String"
+      },
       "remaining": {
         "type": "num"
-      },
-      " more donations to earn \"{title": {
-        "type": "String"
       }
     }
   },
@@ -300,5 +300,130 @@
     }
   },
   "exitConfirm": "Press back again to exit",
-  "iWillComeOwn": "This is your own request"
+  "iWillComeOwn": "This is your own request",
+  "moderatorArea": "My Area",
+  "moderatorAreaSubtitle": "Moderator tools",
+  "roleSuperAdmin": "Super admin",
+  "roleDistrictLeader": "District leader",
+  "roleDistrictAssistant": "District assistant",
+  "roleUpazilaMod": "Upazila moderator",
+  "roleUnionMod": "Union moderator",
+  "pendingAppointment": "Pending appointment",
+  "pendingAppointmentBody": "Your appointment is awaiting approval by the owner",
+  "approveOnWeb": "Approve this on the web admin panel",
+  "statVerifiedDonors": "Verified donors",
+  "statOpenRequests": "Open requests",
+  "statFulfilledMonth": "Fulfilled this month",
+  "statOpenReports": "Open reports",
+  "statPending": "Pending approvals",
+  "quickNewRequests": "New requests",
+  "quickReportedPosts": "Reported posts",
+  "quickUsers": "Users",
+  "quickAppointments": "Appointments",
+  "quickBroadcast": "Broadcast",
+  "quickEvents": "Events",
+  "quickActivityLog": "Activity log",
+  "quickHospitals": "Hospitals",
+  "modRequestsTitle": "Request moderation",
+  "tabReported": "Reported",
+  "tabHidden": "Hidden",
+  "tabDeleteRequested": "Delete requested",
+  "actionHide": "Hide",
+  "actionRestore": "Restore",
+  "actionRequestDelete": "Request delete",
+  "actionDone": "Done",
+  "undo": "Undo",
+  "requestHidden": "Request hidden",
+  "reasonLabel": "Reason",
+  "reasonRequired": "Please write a reason",
+  "modUsersTitle": "User management",
+  "searchUsersHint": "Search by name or phone",
+  "filterVerifiedOnly": "Verified only",
+  "actionVerify": "Verify",
+  "actionSuspend": "Suspend",
+  "actionUnsuspend": "Unsuspend",
+  "actionRequestRemoval": "Request removal",
+  "privacyNoticeTitle": "Privacy note",
+  "privacyNotice": "Viewing a phone number is logged on the server. Only view when needed.",
+  "appointmentsTitle": "My team",
+  "proposeModerator": "Propose a moderator",
+  "selectRole": "Select role",
+  "searchCandidateHint": "Search a candidate by name or phone",
+  "hasRoleWarning": "This user already holds a role",
+  "pendingOwnerNote": "Pending approval by the owner",
+  "proposedBy": "Proposed by",
+  "actionRemove": "Remove role",
+  "removeRoleConfirm": "Send a request to remove this role?",
+  "broadcastTitle": "Broadcast",
+  "composeBroadcast": "New broadcast",
+  "broadcastTitleLabel": "Title",
+  "broadcastBodyLabel": "Body",
+  "audienceLabel": "Audience",
+  "audienceCountry": "Whole country",
+  "audienceDistrict": "Whole district",
+  "audienceUpazila": "Whole upazila",
+  "audienceUnion": "Union",
+  "previewLabel": "Preview",
+  "needsApprovalNote": "This broadcast needs the owner’s approval before sending",
+  "broadcastHistory": "Broadcast history",
+  "recipientsCount": "{count} recipients",
+  "eventsTitle": "Events",
+  "interestedAction": "Interested",
+  "eventsInterestedCount": "{count} interested",
+  "createEvent": "Create event",
+  "eventTitleBnLabel": "Title (Bangla)",
+  "eventTitleEnLabel": "Title (English)",
+  "eventDescription": "Description",
+  "eventTypeLabel": "Event type",
+  "typeBloodCamp": "Blood camp",
+  "typeAwareness": "Awareness",
+  "venueLabel": "Venue",
+  "startsAtLabel": "Starts at",
+  "eventPendingNote": "The event is awaiting approval",
+  "eventCreated": "Event created, awaiting approval",
+  "hospitalsTitle": "Hospitals & blood banks",
+  "typeHospital": "Hospital",
+  "typeBloodBank": "Blood bank",
+  "typeClinic": "Clinic",
+  "openMap": "Open in Maps",
+  "submitCorrection": "Submit a correction",
+  "correctionSent": "Thanks, a moderator will review your correction",
+  "addHospitalEntry": "Add a hospital",
+  "hospitalNameLabel": "Name (Bangla)",
+  "hospitalPhoneLabel": "Phone",
+  "hospitalAddressLabel": "Address",
+  "mapLinkLabel": "Map link",
+  "auditTitle": "Activity log",
+  "modReportsTitle": "Reports",
+  "reviewActionDismiss": "Dismiss",
+  "reviewActionHideRequest": "Hide request",
+  "reviewActionSuspendUser": "Suspend user",
+  "reviewActionEscalate": "Escalate",
+  "reviewNoteLabel": "Note (optional)",
+  "reportReviewed": "Report reviewed",
+  "maintenanceTitle": "Under maintenance",
+  "maintenanceBody": "We are doing a short maintenance. Please try again in a while.",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "Please install the latest version to continue using the app.",
+  "selectArea": "Select area",
+  "@recipientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "@eventsInterestedCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "statusSuspended": "Suspended",
+  "profileDonations": "Donations",
+  "assignmentRejected": "Rejected",
+  "assignmentRemoved": "Removed",
+  "statusApproved": "Approved",
+  "edit": "Edit"
 }

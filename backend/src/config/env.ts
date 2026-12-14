@@ -42,7 +42,12 @@ const envSchema = z.object({
   MAX_BROADCASTS_PER_DAY: z.coerce.number().int().positive().default(3),
   BROADCAST_NEEDS_APPROVAL: z.enum(['true', 'false']).default('true'),
   SHORTAGE_THRESHOLD: z.coerce.number().int().positive().default(5),
-  SHORTAGE_MAX_PER_RUN: z.coerce.number().int().positive().default(200)
+  SHORTAGE_MAX_PER_RUN: z.coerce.number().int().positive().default(200),
+
+  // Part 10: app config / maintenance gate
+  APP_MIN_VERSION: z.string().regex(/^\d+(\.\d+)*$/, 'APP_MIN_VERSION must be semver-like, e.g. 1.2.0').default('1.0.0'),
+  MAINTENANCE_MODE: z.enum(['true', 'false']).default('false'),
+  MAINTENANCE_MESSAGE: z.string().default('')
 });
 
 const parsed = envSchema.safeParse(process.env);

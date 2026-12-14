@@ -8,6 +8,15 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/donors/presentation/donor_detail_screen.dart';
 import '../../features/donors/presentation/find_donor_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/moderation/presentation/appointments_screen.dart';
+import '../../features/moderation/presentation/audit_log_screen.dart';
+import '../../features/moderation/presentation/broadcast_screen.dart';
+import '../../features/moderation/presentation/events_screen.dart';
+import '../../features/moderation/presentation/hospitals_screen.dart';
+import '../../features/moderation/presentation/moderator_dashboard_screen.dart';
+import '../../features/moderation/presentation/moderator_reports_screen.dart';
+import '../../features/moderation/presentation/moderator_requests_screen.dart';
+import '../../features/moderation/presentation/moderator_users_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
@@ -114,6 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/') {
         return introSeen ? '/login' : '/language';
       }
+      if (path.startsWith('/moderator')) return '/login';
       final isAuthFlow = path == '/login' || path == '/otp' || path == '/register';
       if (!introSeen && !_publicPaths.contains(path)) return '/language';
       if (isAuthFlow && !introSeen) return '/language';
@@ -213,6 +223,61 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings/dark-mode',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const DarkModeScreen(),
+      ),
+      GoRoute(
+        path: '/moderator',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ModeratorDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/requests',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ModeratorRequestsScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/users',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ModeratorUsersScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/appointments',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const AppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/broadcast',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const BroadcastScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/events',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const EventsScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/hospitals',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const HospitalsScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/audit',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const AuditLogScreen(),
+      ),
+      GoRoute(
+        path: '/moderator/reports',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const ModeratorReportsScreen(),
+      ),
+      GoRoute(
+        path: '/events',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const EventsScreen(),
+      ),
+      GoRoute(
+        path: '/hospitals',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const HospitalsScreen(),
       ),
     ],
   );

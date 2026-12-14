@@ -32,3 +32,13 @@ export default router;
 export const userReportRoutes = Router();
 userReportRoutes.use(authenticate);
 userReportRoutes.post('/:id/report', validate(idParamSchema, 'params'), validate(userReportSchema), ctrl.reportUser);
+
+/* Mounted at /api/v1/hospitals so authenticated users can submit a correction. */
+export const hospitalReportRoutes = Router();
+hospitalReportRoutes.use(authenticate);
+hospitalReportRoutes.post(
+  '/:id/report',
+  validate(idParamSchema, 'params'),
+  validate(userReportSchema),
+  ctrl.reportHospital
+);

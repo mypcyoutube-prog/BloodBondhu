@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/config/app_config_service.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/notifications/fcm_service.dart';
 import 'core/router/app_router.dart';
@@ -39,6 +40,25 @@ class _BloodAppState extends ConsumerState<BloodApp> {
     final dark = ref.watch(darkModeProvider);
     final bangla = ref.watch(localeIsBanglaProvider);
     final router = ref.watch(routerProvider);
+
+    final gate = ref.watch(appGateProvider);
+    if (gate is AsyncLoading) {
+      return const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+    }
+    final gateInfo = gate.asData?.value;
+    if (gateInfo != null) {
+      appGateRetry = () => ref.invalidate(appGateProvider);
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        home: MaintenanceScreen(info: gateInfo),
+      );
+    }
 
     ref.listen<SessionSnapshot>(sessionProvider, (previous, next) {
       final becameAuthenticated =

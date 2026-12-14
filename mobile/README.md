@@ -118,3 +118,20 @@ flutter gen-l10n          # regenerates lib/core/l10n from the ARB files
 flutter test
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api/v1
 ```
+
+## Part 10 additions
+
+- **My Area (moderator tools)** — visible on the Profile tab only when the
+  account holds an active moderator role (`GET /roles/my`). Screens:
+  dashboard, request moderation (hide/restore/request-delete with
+  hide+undo), users (verify/suspend/request-removal, phone views are
+  server-side logged), appointments (propose/remove), broadcast, events,
+  hospitals (call / map / correction), activity log, reports inbox.
+  super_admin-only decisions (approve delete, approve assignment, purge)
+  are intentionally NOT in the app — the UI shows "approve on the web
+  admin".
+- **Maintenance / force update gate** — the app calls
+  `GET /public/app-config` at startup; set `MAINTENANCE_MODE=true`,
+  `MAINTENANCE_MESSAGE=...` or `APP_MIN_VERSION=1.1.0` in the backend env
+  to block older builds. Bump `_currentVersion` in
+  `lib/core/config/app_config_service.dart` on each release.

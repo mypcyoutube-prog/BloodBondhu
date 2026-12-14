@@ -16,6 +16,7 @@ import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import 'certificate_screen.dart';
 import 'edit_profile_screen.dart';
+import '../../moderation/data/moderation_providers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -316,6 +317,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 leading: const Icon(Icons.bloodtype),
                 title: Text(l.myRequests),
                 onTap: () => context.push('/home/my-requests'),
+              ),
+            ),
+            if (ref.watch(isModeratorProvider))
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.verified_user),
+                  title: Text(l.moderatorArea),
+                  subtitle: Text(l.moderatorAreaSubtitle),
+                  onTap: () async {
+                    await context.push('/moderator');
+                    if (mounted) {
+                      await ref.read(sessionProvider).refreshRoles();
+                    }
+                  },
+                ),
+              ),
+            if (ref.watch(pendingRoleProvider) != null)
+              Card(
+                color: Colors.orange.withOpacity(0.08),
+                child: ListTile(
+                  leading: const Icon(Icons.hourglass_top,
+                      color: Colors.orange),
+                  title: Text(l.pendingAppointment),
+                  subtitle: Text(l.pendingAppointmentBody),
+                ),
+              ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.event),
+                title: Text(l.eventsTitle),
+                onTap: () => context.push('/events'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.local_hospital),
+                title: Text(l.hospitalsTitle),
+                onTap: () => context.push('/hospitals'),
               ),
             ),
             Card(

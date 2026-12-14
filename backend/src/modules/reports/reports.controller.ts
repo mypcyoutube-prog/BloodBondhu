@@ -33,3 +33,13 @@ export const reportUser = asyncHandler(async (req: Request, res: Response): Prom
   );
   ok(res, report, 201);
 });
+
+export const reportHospital = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const report = await service.reportHospital(
+    req.user!.id,
+    Number(req.params.id),
+    req.body.reason,
+    req.body.details
+  );
+  ok(res, report, 201);
+});

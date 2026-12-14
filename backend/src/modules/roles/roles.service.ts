@@ -696,7 +696,7 @@ export async function searchCandidates(actorId: number, q: string, page: number,
 
 export async function myRoles(actorId: number) {
   const [rows] = await pool.execute<RowDataPacket[]>(
-    `SELECT ra.id, ra.role, ra.scope_type, ra.scope_id,
+    `SELECT ra.id, ra.role, ra.scope_type, ra.scope_id, ra.status,
             d.name_bn AS district_bn, d.name_en AS district_en,
             up.name_bn AS upazila_bn, up.name_en AS upazila_en,
             un.name_bn AS union_bn, un.name_en AS union_en
@@ -704,7 +704,8 @@ export async function myRoles(actorId: number) {
        LEFT JOIN districts d ON ra.scope_type = 'district' AND d.id = ra.scope_id
        LEFT JOIN upazilas up ON ra.scope_type = 'upazila' AND up.id = ra.scope_id
        LEFT JOIN unions un ON ra.scope_type = 'union' AND un.id = ra.scope_id
-      WHERE ra.user_id = ? AND ra.status = 'active'`,
+      WHERE ra.user_id = ? AND ra.status IN ('active', 'pending')
+      ORDER BY FIELD(ra.status, 'active', 'pending'), ra.id`,
     [actorId]
   );
   return rows;

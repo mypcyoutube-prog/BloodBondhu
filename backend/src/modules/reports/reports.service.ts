@@ -214,3 +214,31 @@ export async function reportUser(
     throw err;
   }
 }
+
+export async function reportHospital(
+  reporterId: number,
+  hospitalId: number,
+  reason: string,
+  details: string | undefined
+): Promise<ReportRow> {
+  const [exists] = await pool.execute<RowDataPacket[]>(
+    'SELECT id FROM hospitals WHERE id = ? AND is_active = 1 AND is_hidden = 0 LIMIT 1',
+    [hospitalId]
+  );
+  if (!exists[0]) throw new AppError(404, 'not_found', 'Hospital not found');
+
+  try {
+    const [result] = await pool.execute<ResultSetHeader>(
+      `INSERT INTO reports (reporter_id, target_type, target_id, reason, details)
+       VALUES (?, 'hospital', ?, ?, ?)`,
+      [reporterId, hospitalId, reason, details ?? null]
+    );
+    const [rows] = await pool.execute<ReportRow[]>('SELECT * FROM reports WHERE id = ?', [result.insertId]);
+    return rows[0] as ReportRow;
+  } catch (err: unknown) {
+    if ((err as { code?: string }).code === 'ER_DUP_ENTRY') {
+      throw new AppError(409, 'already_reported', 'You already reported this hospital');
+    }
+    throw err;
+  }
+}

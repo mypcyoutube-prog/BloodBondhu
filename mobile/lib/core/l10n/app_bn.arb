@@ -178,13 +178,13 @@
       "group": {
         "type": "String"
       },
-      " ({bags": {
+      "bags": {
+        "type": "num"
+      },
+      "hospital": {
         "type": "String"
       },
-      " ব্যাগ), {hospital": {
-        "type": "String"
-      },
-      ", {area": {
+      "area": {
         "type": "String"
       }
     }
@@ -246,8 +246,8 @@
       "title": {
         "type": "String"
       },
-      "\" ব্যাজের জন্য আরও {remaining": {
-        "type": "String"
+      "remaining": {
+        "type": "num"
       }
     }
   },
@@ -300,5 +300,130 @@
     }
   },
   "exitConfirm": "বের হতে আবার ব্যাক চাপুন",
-  "iWillComeOwn": "এটি আপনার নিজের রিকোয়েস্ট"
+  "iWillComeOwn": "এটি আপনার নিজের রিকোয়েস্ট",
+  "moderatorArea": "আমার এলাকা",
+  "moderatorAreaSubtitle": "মডারেটর টুলস",
+  "roleSuperAdmin": "সুপার অ্যাডমিন",
+  "roleDistrictLeader": "জেলা প্রতিনিধি",
+  "roleDistrictAssistant": "জেলা সহকারী",
+  "roleUpazilaMod": "উপজেলা মডারেটর",
+  "roleUnionMod": "ইউনিয়ন মডারেটর",
+  "pendingAppointment": "অপেক্ষমাণ নিয়োগ",
+  "pendingAppointmentBody": "আপনার নিয়োগ মালিকের অনুমোদনের অপেক্ষায় আছে",
+  "approveOnWeb": "এটি ওয়েব অ্যাডমিন প্যানেল থেকে অনুমোদন করতে হবে",
+  "statVerifiedDonors": "ভেরিফায়েড ডোনার",
+  "statOpenRequests": "চলমান রিকোয়েস্ট",
+  "statFulfilledMonth": "এ মাসে পূরণ",
+  "statOpenReports": "খোলা রিপোর্ট",
+  "statPending": "অপেক্ষমাণ অনুমোদন",
+  "quickNewRequests": "নতুন রিকোয়েস্ট",
+  "quickReportedPosts": "রিপোর্ট করা পোস্ট",
+  "quickUsers": "ইউজার",
+  "quickAppointments": "নিয়োগ",
+  "quickBroadcast": "ব্রডকাস্ট",
+  "quickEvents": "ইভেন্ট",
+  "quickActivityLog": "অ্যাক্টিভিটি লগ",
+  "quickHospitals": "হাসপাতাল",
+  "modRequestsTitle": "রিকোয়েস্ট মডারেশন",
+  "tabReported": "রিপোর্ট করা",
+  "tabHidden": "লুকানো",
+  "tabDeleteRequested": "ডিলিট প্রার্থনা",
+  "actionHide": "লুকান",
+  "actionRestore": "ফিরিয়ে আনুন",
+  "actionRequestDelete": "ডিলিটের জন্য পাঠান",
+  "actionDone": "সম্পন্ন হয়েছে",
+  "undo": "আনডু",
+  "requestHidden": "রিকোয়েস্ট লুকানো হয়েছে",
+  "reasonLabel": "কারণ",
+  "reasonRequired": "কারণ লিখুন",
+  "modUsersTitle": "ইউজার ব্যবস্থাপনা",
+  "searchUsersHint": "নাম বা ফোন দিয়ে খুঁজুন",
+  "filterVerifiedOnly": "শুধু ভেরিফায়েড",
+  "actionVerify": "ভেরিফাই করুন",
+  "actionSuspend": "সাসপেন্ড",
+  "actionUnsuspend": "সাসপেন্ড তুলুন",
+  "actionRequestRemoval": "অপসারণের জন্য পাঠান",
+  "privacyNoticeTitle": "প্রাইভেসি নোট",
+  "privacyNotice": "ইউজারের ফোন নম্বর দেখা সার্ভারে লগ করা হয়। শুধু প্রয়োজনে দেখুন।",
+  "appointmentsTitle": "আমার টিম",
+  "proposeModerator": "মডারেটর মনোনয়ন",
+  "selectRole": "রোল নির্বাচন করুন",
+  "searchCandidateHint": "নাম বা ফোন দিয়ে ক্যান্ডিডেট খুঁজুন",
+  "hasRoleWarning": "এই ইউজারের ইতিমধ্যে একটি রোল আছে",
+  "pendingOwnerNote": "মালিকের অনুমোদনের অপেক্ষায়",
+  "proposedBy": "প্রস্তাবক",
+  "actionRemove": "রোল অপসারণ",
+  "removeRoleConfirm": "এই রোল অপসারণের অনুরোধ পাঠাবেন?",
+  "broadcastTitle": "ব্রডকাস্ট",
+  "composeBroadcast": "নতুন ব্রডকাস্ট",
+  "broadcastTitleLabel": "শিরোনাম",
+  "broadcastBodyLabel": "বার্তা",
+  "audienceLabel": "প্রেরকের এলাকা",
+  "audienceCountry": "সমগ্র দেশ",
+  "audienceDistrict": "পুরো জেলা",
+  "audienceUpazila": "পুরো উপজেলা",
+  "audienceUnion": "ইউনিয়ন",
+  "previewLabel": "প্রিভিউ",
+  "needsApprovalNote": "ব্রডকাস্ট পাঠানোর আগে মালিকের অনুমোদন লাগবে",
+  "broadcastHistory": "আগের ব্রডকাস্ট",
+  "recipientsCount": "{count} জন প্রাপক",
+  "eventsTitle": "ইভেন্ট",
+  "interestedAction": "আগ্রহী",
+  "eventsInterestedCount": "{count} জন আগ্রহী",
+  "createEvent": "ইভেন্ট তৈরি",
+  "eventTitleBnLabel": "শিরোনাম (বাংলা)",
+  "eventTitleEnLabel": "শিরোনাম (ইংরেজি)",
+  "eventDescription": "বিবরণ",
+  "eventTypeLabel": "ইভেন্টের ধরন",
+  "typeBloodCamp": "রক্তদান ক্যাম্প",
+  "typeAwareness": "সচেতনতা কার্যক্রম",
+  "venueLabel": "স্থান",
+  "startsAtLabel": "শুরুর সময়",
+  "eventPendingNote": "ইভেন্টটি অনুমোদনের অপেক্ষায় আছে",
+  "eventCreated": "ইভেন্ট তৈরি হয়েছে, অনুমোদনের অপেক্ষায়",
+  "hospitalsTitle": "হাসপাতাল ও ব্লাড ব্যাংক",
+  "typeHospital": "হাসপাতাল",
+  "typeBloodBank": "ব্লাড ব্যাংক",
+  "typeClinic": "ক্লিনিক",
+  "openMap": "ম্যাপে দেখুন",
+  "submitCorrection": "তথ্য সংশোধন জানান",
+  "correctionSent": "সংশোধনের জন্য ধন্যবাদ, মডারেটর দেখবেন",
+  "addHospitalEntry": "নতুন হাসপাতাল যোগ করুন",
+  "hospitalNameLabel": "নাম (বাংলা)",
+  "hospitalPhoneLabel": "ফোন",
+  "hospitalAddressLabel": "ঠিকানা",
+  "mapLinkLabel": "ম্যাপ লিংক",
+  "auditTitle": "অ্যাক্টিভিটি লগ",
+  "modReportsTitle": "রিপোর্ট",
+  "reviewActionDismiss": "বাতিল করুন",
+  "reviewActionHideRequest": "রিকোয়েস্ট লুকান",
+  "reviewActionSuspendUser": "ইউজার সাসপেন্ড",
+  "reviewActionEscalate": "এস্কালেট",
+  "reviewNoteLabel": "নোট (ঐচ্ছিক)",
+  "reportReviewed": "রিপোর্ট রিভিউ করা হয়েছে",
+  "maintenanceTitle": "সাময়িক বিরতি",
+  "maintenanceBody": "আমরা সংক্ষিপ্ত রক্ষণাবেক্ষণ করছি। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  "updateRequiredTitle": "নতুন আপডেট আছে",
+  "updateRequiredBody": "অ্যাপটি চালিয়ে যেতে সর্বশেষ সংস্করণ ইনস্টল করুন।",
+  "selectArea": "এলাকা নির্বাচন করুন",
+  "@recipientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "@eventsInterestedCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "statusSuspended": "সাসপেন্ড",
+  "profileDonations": "রক্তদান",
+  "assignmentRejected": "বাতিল হয়েছে",
+  "assignmentRemoved": "অপসারিত",
+  "statusApproved": "অনুমোদিত",
+  "edit": "সম্পাদনা"
 }

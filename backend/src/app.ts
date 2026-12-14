@@ -23,7 +23,7 @@ import moderationRoutes from './modules/requests/moderation.routes';
 import notificationsRoutes from './modules/notifications/notifications.routes';
 import broadcastsRoutes from './modules/broadcasts/broadcasts.routes';
 import reportsRoutes from './modules/reports/reports.routes';
-import { userReportRoutes } from './modules/reports/reports.routes';
+import { userReportRoutes, hospitalReportRoutes } from './modules/reports/reports.routes';
 import auditRoutes from './modules/audit/audit.routes';
 import { hospitalsPublicRoutes, hospitalsAdminRoutes } from './modules/hospitals/hospitals.routes';
 import { eventsPublicRoutes, eventsAdminRoutes } from './modules/events/events.routes';
@@ -71,6 +71,7 @@ export function buildApp(): express.Express {
   app.use('/api/v1/users', userReportRoutes);
   app.use('/api/v1/admin', auditRoutes);
   app.use('/api/v1/hospitals', hospitalsPublicRoutes);
+  app.use('/api/v1/hospitals', hospitalReportRoutes);
   app.use('/api/v1/admin', hospitalsAdminRoutes);
   app.use('/api/v1/events', eventsPublicRoutes);
   app.use('/api/v1/admin', eventsAdminRoutes);

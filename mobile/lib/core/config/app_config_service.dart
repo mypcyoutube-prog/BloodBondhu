@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/moderation/data/moderation_models.dart';
+import '../../features/moderation/data/moderation_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../network/dio_client.dart';
+
+/*
+ * App config / maintenance gate (Part 10 polish).
+ * Reads GET /public/app-config at startup: min_version, maintenance, message.
+ * Returns null when the check fails (offline, backend down) so the app
+ * never blocks the user because the gate itself could not load.
+ */
+
+const _currentVersion = '1.0.0';
+
+int _versionBits(String version) {
+  final parts = version.split('.');
+  var value = 0;
+  for (var i = 0; i < 3; i++) {
+    value = value * 1000 + (i < parts.length ? int.tryParse(parts[i]) ?? 0 : 0);
+  }
+  return value;
+}
+
+@visibleForTesting
+int compareVersions(String a, String b) =>
+    _versionBits(a).compareTo(_versionBits(b));
+
+/// Non-null when the app must show the blocking gate screen.
+final appGateProvider = FutureProvider.autoDispose<AppInfo?>((ref) async {
+  final client = ref.watch(dioClientProvider);
+  try {
+    final info = await ModerationRepository(client).appConfig();
+    final outdated =
+        _versionBits(_currentVersion) < _versionBits(info.minVersion);
+    if (info.maintenance || outdated) return info;
+    return null;
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Blocking screen for maintenance mode / forced update.
+/// Rendered above MaterialApp, so strings are loaded directly for the
+/// default locale (Bangla) instead of coming from the widget tree.
+class MaintenanceScreen extends StatelessWidget {
+  const MaintenanceScreen({super.key, required this.info});
+
+  final AppInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.delegate.load(const Locale('bn'));
+    final maintenance = info.maintenance;
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  maintenance ? Icons.engineering : Icons.system_update,
+                  size: 64,
+                  color: const Color(0xFFC62828),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  maintenance ? l.maintenanceTitle : l.updateRequiredTitle,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  info.message != null && info.message!.isNotEmpty
+                      ? info.message!
+                      : maintenance
+                          ? l.maintenanceBody
+                          : l.updateRequiredBody,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: () {
+                    // Re-run the gate check; the app continues when lifted.
+                    appGateRetry?.call();
+                  },
+                  child: Text(l.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Wired by the app shell so the gate's retry button can invalidate the
+/// provider even though the gate renders above the ProviderScope consumers
+/// of MaterialApp.
+VoidCallback? appGateRetry;

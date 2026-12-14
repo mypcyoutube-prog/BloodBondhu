@@ -1,5 +1,6 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { pool } from '../../config/db';
+import { env } from '../../config/env';
 import { Assignment } from '../roles/roles.constants';
 import { applyScopeFilter } from '../roles/scope.service';
 import { cacheGet, cacheSet } from '../../utils/cache';
@@ -217,4 +218,12 @@ export async function publicStats(): Promise<Record<string, unknown>> {
   };
   cacheSet(key, data, PUBLIC_TTL_MS);
   return data;
+}
+
+export function appConfig() {
+  return {
+    min_version: env.APP_MIN_VERSION,
+    maintenance: env.MAINTENANCE_MODE === 'true',
+    message: env.MAINTENANCE_MESSAGE
+  };
 }

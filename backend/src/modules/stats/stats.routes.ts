@@ -50,4 +50,13 @@ publicStatsRouter.get('/stats', optionalAuth, asyncHandler(async (_req, res) => 
   ok(res, await service.publicStats());
 }));
 
+let appConfigCache: { value: ReturnType<typeof service.appConfig>; at: number } | null = null;
+publicStatsRouter.get('/app-config', optionalAuth, asyncHandler(async (_req, res) => {
+  const now = Date.now();
+  if (!appConfigCache || now - appConfigCache.at > 60_000) {
+    appConfigCache = { value: service.appConfig(), at: now };
+  }
+  ok(res, appConfigCache.value);
+}));
+
 export { statsRouter as adminStatsRoutes, publicStatsRouter as publicStatsRoutes };

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useDistrictsQuery, useUpazilasQuery, useUnionsQuery } from '@/api/publicApi';
+import { locName, sortByName } from '@/lib/locations';
 import { Label, Select } from './ui';
 
 export function LocationCascade({
@@ -35,9 +36,9 @@ export function LocationCascade({
           }
         >
           <option value="">{t('donors.select')}</option>
-          {(districts.data?.items ?? []).map((d) => (
+          {sortByName(districts.data?.items ?? []).map((d) => (
             <option key={d.id} value={d.id}>
-              {d.name_bn}
+              {locName(d)}
             </option>
           ))}
         </Select>
@@ -57,9 +58,9 @@ export function LocationCascade({
           }
         >
           <option value="">{t('donors.any')}</option>
-          {(upazilas.data?.items ?? []).map((u) => (
+          {sortByName(upazilas.data?.items ?? []).map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name_bn}
+              {locName(u)}
             </option>
           ))}
         </Select>
@@ -80,9 +81,9 @@ export function LocationCascade({
             }
           >
             <option value="">{t('donors.any')}</option>
-            {(unions.data?.items ?? []).map((u) => (
+            {sortByName(unions.data?.items ?? []).map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name_bn}
+                {locName(u)}
               </option>
             ))}
           </Select>

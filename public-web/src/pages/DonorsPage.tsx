@@ -9,6 +9,7 @@ import { useSession } from '@/app/hooks';
 import { formatNumber } from '@/lib/utils';
 import { Button, Card, EmptyState, Label, Select, Skeleton } from '@/components/ui';
 import { BloodGroupPicker } from '@/components/LocationCascade';
+import { locName, sortByName } from '@/lib/locations';
 
 export function DonorsPage() {
   const { t, i18n } = useTranslation();
@@ -99,8 +100,8 @@ export function DonorsPage() {
               onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); setUnionId(null); setSubmitted(false); }}
             >
               <option value="">{t('donors.select')}</option>
-              {(districts.data?.items ?? []).map((d) => (
-                <option key={d.id} value={d.id}>{d.name_bn}</option>
+              {sortByName(districts.data?.items ?? []).map((d) => (
+                <option key={d.id} value={d.id}>{locName(d)}</option>
               ))}
             </Select>
           </div>
@@ -113,8 +114,8 @@ export function DonorsPage() {
               onChange={(e) => { setUpazilaId(e.target.value ? Number(e.target.value) : null); setUnionId(null); setSubmitted(false); }}
             >
               <option value="">{t('donors.any')}</option>
-              {(upazilas.data?.items ?? []).map((u) => (
-                <option key={u.id} value={u.id}>{u.name_bn}</option>
+              {sortByName(upazilas.data?.items ?? []).map((u) => (
+                <option key={u.id} value={u.id}>{locName(u)}</option>
               ))}
             </Select>
           </div>
@@ -127,8 +128,8 @@ export function DonorsPage() {
               onChange={(e) => { setUnionId(e.target.value ? Number(e.target.value) : null); setSubmitted(false); }}
             >
               <option value="">{t('donors.any')}</option>
-              {(unions.data?.items ?? []).map((u) => (
-                <option key={u.id} value={u.id}>{u.name_bn}</option>
+              {sortByName(unions.data?.items ?? []).map((u) => (
+                <option key={u.id} value={u.id}>{locName(u)}</option>
               ))}
             </Select>
           </div>

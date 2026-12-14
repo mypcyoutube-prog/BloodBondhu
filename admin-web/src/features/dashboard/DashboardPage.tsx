@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { locName, sortByName } from '@/lib/locations';
 import {
   Droplets,
   BadgeCheck,
@@ -192,9 +193,9 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {(byArea.data?.items ?? []).map((a) => (
+                {sortByName(byArea.data?.items ?? []).map((a) => (
                   <tr key={a.id} className="border-b">
-                    <Td>{i18n.language.startsWith('bn') ? a.name_bn : a.name_en}</Td>
+                    <Td>{locName(a)}</Td>
                     <Td>{formatNumber(a.donors, locale)}</Td>
                     <Td>{formatNumber(a.requests, locale)}</Td>
                     <Td>{formatNumber(a.fulfilled, locale)}</Td>

@@ -7,10 +7,10 @@ import { useSession } from '@/app/hooks';
 import { Button, Card, Input, Label, Select, Textarea } from '@/components/ui';
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/auth-store';
+import { locName, sortByName } from '@/lib/locations';
 
 export function RequestBloodPage() {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith('bn') ? 'bn' : 'en';
+  const { t } = useTranslation();
   const session = useSession();
   const navigate = useNavigate();
 
@@ -155,8 +155,8 @@ export function RequestBloodPage() {
             <Label htmlFor="rb-district">{t('requestBlood.district')}</Label>
             <Select id="rb-district" value={districtId ?? ''} onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); setUnionId(null); }}>
               <option value="">—</option>
-              {(districts.data?.items ?? []).map((d) => (
-                <option key={d.id} value={d.id}>{lang === 'bn' ? d.name_bn : d.name_en}</option>
+              {sortByName(districts.data?.items ?? []).map((d) => (
+                <option key={d.id} value={d.id}>{locName(d)}</option>
               ))}
             </Select>
           </div>
@@ -164,8 +164,8 @@ export function RequestBloodPage() {
             <Label htmlFor="rb-upazila">{t('requestBlood.upazila')}</Label>
             <Select id="rb-upazila" value={upazilaId ?? ''} disabled={!districtId} onChange={(e) => { setUpazilaId(e.target.value ? Number(e.target.value) : null); setUnionId(null); }}>
               <option value="">—</option>
-              {(upazilas.data?.items ?? []).map((u) => (
-                <option key={u.id} value={u.id}>{lang === 'bn' ? u.name_bn : u.name_en}</option>
+              {sortByName(upazilas.data?.items ?? []).map((u) => (
+                <option key={u.id} value={u.id}>{locName(u)}</option>
               ))}
             </Select>
           </div>
@@ -173,8 +173,8 @@ export function RequestBloodPage() {
             <Label htmlFor="rb-union">{t('requestBlood.union')}</Label>
             <Select id="rb-union" value={unionId ?? ''} disabled={!upazilaId} onChange={(e) => setUnionId(e.target.value ? Number(e.target.value) : null)}>
               <option value="">—</option>
-              {(unions.data?.items ?? []).map((u) => (
-                <option key={u.id} value={u.id}>{lang === 'bn' ? u.name_bn : u.name_en}</option>
+              {sortByName(unions.data?.items ?? []).map((u) => (
+                <option key={u.id} value={u.id}>{locName(u)}</option>
               ))}
             </Select>
           </div>

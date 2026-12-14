@@ -4,6 +4,7 @@ import { useDistrictsQuery, useUpazilasQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { API_BASE_URL } from '@/lib/constants';
 import { Button, Card, Input, Label, Select, Textarea } from '@/components/ui';
+import { locName, sortByName } from '@/lib/locations';
 
 export function VolunteerPage() {
   const { t } = useTranslation();
@@ -68,8 +69,8 @@ export function VolunteerPage() {
                 <Label htmlFor="v-district">{t('volunteer.district')}</Label>
                 <Select id="v-district" value={districtId ?? ''} onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); }}>
                   <option value="">—</option>
-                  {(districts.data?.items ?? []).map((d) => (
-                    <option key={d.id} value={d.id}>{d.name_bn}</option>
+                  {sortByName(districts.data?.items ?? []).map((d) => (
+                    <option key={d.id} value={d.id}>{locName(d)}</option>
                   ))}
                 </Select>
               </div>
@@ -77,8 +78,8 @@ export function VolunteerPage() {
                 <Label htmlFor="v-upazila">—</Label>
                 <Select id="v-upazila" value={upazilaId ?? ''} disabled={!districtId} onChange={(e) => setUpazilaId(e.target.value ? Number(e.target.value) : null)}>
                   <option value="">—</option>
-                  {(upazilas.data?.items ?? []).map((u) => (
-                    <option key={u.id} value={u.id}>{u.name_bn}</option>
+                  {sortByName(upazilas.data?.items ?? []).map((u) => (
+                    <option key={u.id} value={u.id}>{locName(u)}</option>
                   ))}
                 </Select>
               </div>

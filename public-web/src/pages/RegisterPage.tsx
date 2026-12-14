@@ -7,6 +7,7 @@ import { setSession, getSession } from '@/lib/auth-store';
 import { useSeo } from '@/lib/seo';
 import { Button, Card, Input, Label, Select } from '@/components/ui';
 import { errMessage, errCode } from '@/api/baseApi';
+import { locName, sortByName } from '@/lib/locations';
 
 const STEPS = [1, 2, 3] as const;
 
@@ -205,9 +206,9 @@ export function RegisterPage() {
                   }}
                 >
                   <option value="">—</option>
-                  {(districts.data?.items ?? []).map((d) => (
+                  {sortByName(districts.data?.items ?? []).map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name_bn}
+                      {locName(d)}
                     </option>
                   ))}
                 </Select>
@@ -224,9 +225,9 @@ export function RegisterPage() {
                   }}
                 >
                   <option value="">—</option>
-                  {(upazilas.data?.items ?? []).map((u) => (
+                  {sortByName(upazilas.data?.items ?? []).map((u) => (
                     <option key={u.id} value={u.id}>
-                      {u.name_bn}
+                      {locName(u)}
                     </option>
                   ))}
                 </Select>
@@ -240,9 +241,9 @@ export function RegisterPage() {
                   onChange={(e) => setUnionId(e.target.value ? Number(e.target.value) : null)}
                 >
                   <option value="">—</option>
-                  {(unions.data?.items ?? []).map((u) => (
+                  {sortByName(unions.data?.items ?? []).map((u) => (
                     <option key={u.id} value={u.id}>
-                      {u.name_bn}
+                      {locName(u)}
                     </option>
                   ))}
                 </Select>
@@ -335,11 +336,11 @@ export function RegisterPage() {
                 <span className="font-bold text-red-600">{blood || '—'}</span>
                 <span>{t('donors.district')}</span>
                 <span className="font-medium text-gray-800">
-                  {(districts.data?.items ?? []).find((d) => d.id === districtId)?.name_bn ?? '—'}
+                  {locName((districts.data?.items ?? []).find((d) => d.id === districtId)) || '—'}
                 </span>
                 <span>{t('donors.upazila')}</span>
                 <span className="font-medium text-gray-800">
-                  {(upazilas.data?.items ?? []).find((u) => u.id === upazilaId)?.name_bn ?? '—'}
+                  {locName((upazilas.data?.items ?? []).find((u) => u.id === upazilaId)) || '—'}
                 </span>
               </div>
             </div>

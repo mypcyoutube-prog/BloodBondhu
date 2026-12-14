@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Select } from '@/components/ui/input';
 import { Label } from '@/components/ui/input';
 import { useDistrictsQuery, useUpazilasQuery, useUnionsQuery } from '@/api/locationsApi';
+import { locName, sortByName } from '@/lib/locations';
 
 export function AreaPicker({
   districtId,
@@ -39,9 +40,9 @@ export function AreaPicker({
           onChange={(e) => onChange({ districtId: Number(e.target.value), upazilaId: null, unionId: null })}
         >
           <option value="">—</option>
-          {(districts.data?.items ?? []).map((d) => (
+          {sortByName(districts.data?.items ?? []).map((d) => (
             <option key={d.id} value={d.id}>
-              {d.name_bn}
+              {locName(d)}
             </option>
           ))}
         </Select>
@@ -60,9 +61,9 @@ export function AreaPicker({
           }
         >
           <option value="">—</option>
-          {(upazilas.data?.items ?? []).map((u) => (
+          {sortByName(upazilas.data?.items ?? []).map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name_bn}
+              {locName(u)}
             </option>
           ))}
         </Select>
@@ -82,9 +83,9 @@ export function AreaPicker({
             }
           >
             <option value="">—</option>
-            {(unions.data?.items ?? []).map((u) => (
+            {sortByName(unions.data?.items ?? []).map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name_bn}
+                {locName(u)}
               </option>
             ))}
           </Select>

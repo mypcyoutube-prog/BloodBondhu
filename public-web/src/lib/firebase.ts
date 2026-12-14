@@ -1,5 +1,5 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
@@ -8,5 +8,18 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID ?? ''
 };
 
-export const firebaseApp = initializeApp(firebaseConfig);
-export const auth = getAuth(firebaseApp);
+export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.appId);
+
+let app: FirebaseApp | null = null;
+let authInstance: Auth | null = null;
+
+export function getFirebaseAuth(): Auth {
+  if (!isFirebaseConfigured) {
+    throw new Error('Firebase is not configured');
+  }
+  if (!authInstance) {
+    app = app ?? initializeApp(firebaseConfig);
+    authInstance = getAuth(app);
+  }
+  return authInstance;
+}

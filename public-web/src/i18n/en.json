@@ -131,6 +131,7 @@
     }
   },
   "auth": {
+    "firebaseNotConfigured": "OTP login is not configured yet. Please use the mobile app for now.",
     "title": "Log in / Register",
     "subtitle": "Log in with your phone number using OTP",
     "phone": "Phone number",

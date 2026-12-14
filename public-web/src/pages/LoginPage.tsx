@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import { authApi } from '@/api/authApi';
 import { setSession, setRegistrationToken, setAccessToken } from '@/lib/auth-store';
 import { Button, Card, Input, Label } from '@/components/ui';
@@ -23,13 +23,17 @@ export function LoginPage() {
 
   const setupRecaptcha = React.useCallback(() => {
     if (!verifierRef.current) {
-      verifierRef.current = new RecaptchaVerifier(auth, 'web-recaptcha', { size: 'invisible' });
+      verifierRef.current = new RecaptchaVerifier(getFirebaseAuth(), 'web-recaptcha', { size: 'invisible' });
     }
     return verifierRef.current;
   }, []);
 
   const sendOtp = async () => {
     setError(null);
+    if (!isFirebaseConfigured) {
+      setError(t('auth.firebaseNotConfigured'));
+      return;
+    }
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 10) {
       setError(t('auth.phone'));
@@ -39,7 +43,7 @@ export function LoginPage() {
     try {
       const verifier = setupRecaptcha();
       const e164 = `+880${digits.replace(/^0+/, '')}`;
-      setConfirmation(await signInWithPhoneNumber(auth, e164, verifier));
+      setConfirmation(await signInWithPhoneNumber(getFirebaseAuth(), e164, verifier));
       setStep('otp');
     } catch (e) {
       setError(errMessage(e));

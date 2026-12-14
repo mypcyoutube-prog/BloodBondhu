@@ -29,6 +29,7 @@ import { hospitalsPublicRoutes, hospitalsAdminRoutes } from './modules/hospitals
 import { eventsPublicRoutes, eventsAdminRoutes } from './modules/events/events.routes';
 import { adminStatsRoutes, publicStatsRoutes } from './modules/stats/stats.routes';
 import settingsRoutes from './modules/settings/settings.routes';
+import publicRoutes from './modules/public/public.routes';
 
 export function buildApp(): express.Express {
   const app = express();
@@ -79,6 +80,7 @@ export function buildApp(): express.Express {
   app.use('/api/v1/admin', adminStatsRoutes);
   app.use('/api/v1/admin', settingsRoutes);
   app.use('/api/v1/public', publicStatsRoutes);
+  app.use('/api/v1/public', publicRoutes);
 
   if (env.NODE_ENV !== 'test') {
     app.use(

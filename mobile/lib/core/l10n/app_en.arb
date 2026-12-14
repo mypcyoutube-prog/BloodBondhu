@@ -114,5 +114,191 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tabHome": "Home",
+  "tabFindDonor": "Find Donor",
+  "tabRequest": "Request",
+  "tabNotifications": "Notifications",
+  "tabProfile": "Profile",
+  "sosTitle": "Emergency? Need blood now?",
+  "sosSubtitle": "Post an urgent request",
+  "requestsInArea": "Requests in your area",
+  "noRequests": "No requests right now",
+  "noRequestsSubtitle": "Good news - no one needs blood in your area",
+  "statDonors": "Donors",
+  "statFulfilled": "Fulfilled",
+  "statDistricts": "Districts",
+  "areaFilter": "Area",
+  "urgentOnly": "Urgent only",
+  "filter": "Filter",
+  "all": "All",
+  "timeLeftHours": "{hours}h left",
+  "@timeLeftHours": {
+    "placeholders": {
+      "hours": {
+        "type": "num"
+      }
+    }
+  },
+  "timeLeftDays": "{days}d left",
+  "@timeLeftDays": {
+    "placeholders": {
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "overdue": "Overdue",
+  "iWillCome": "I will come",
+  "iWillComeCancel": "Cancel response",
+  "call": "Call",
+  "share": "Share",
+  "report": "Report",
+  "responders": "Responders",
+  "markFulfilled": "Mark fulfilled",
+  "closeRequest": "Close request",
+  "editRequest": "Edit",
+  "statusActive": "Active",
+  "statusFulfilled": "Fulfilled",
+  "statusClosed": "Closed",
+  "statusHidden": "Hidden",
+  "statusDeleteRequested": "Delete requested",
+  "statusDeleted": "Deleted",
+  "reportTitle": "Report this request",
+  "reportReason": "Reason",
+  "reportSubmitted": "Report submitted. Moderators will review it.",
+  "fulfillPickDonors": "Who donated? (select responders)",
+  "fulfillSubmitted": "Marked as fulfilled",
+  "closeConfirmTitle": "Close this request?",
+  "closeConfirmBody": "The request will be closed and donors can no longer respond.",
+  "requestCreated": "Request posted",
+  "shareRequestText": "Blood needed: {group} ({bags} bags) at {hospital}, {area}. Please help!",
+  "@shareRequestText": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      " ({bags": {
+        "type": "String"
+      },
+      " bags) at {hospital": {
+        "type": "String"
+      },
+      ", {area": {
+        "type": "String"
+      }
+    }
+  },
+  "createRequestTitle": "Request blood",
+  "patientName": "Patient name (optional)",
+  "hospitalSearch": "Search hospital",
+  "hospitalName": "Hospital name (or search)",
+  "contactPhone": "Contact phone",
+  "neededByDate": "Needed by (date)",
+  "neededByTime": "Needed by (time)",
+  "noteLabel": "Note",
+  "noteHint": "Ward, cabin, special instructions...",
+  "bagsLabel": "Bags needed",
+  "urgentLabel": "Urgent",
+  "submitRequest": "Post request",
+  "errorRequestLimit": "Daily request limit reached. Try again tomorrow.",
+  "errorInvalidDate": "Choose a future date and time",
+  "errorLocationRequired": "Select district and upazila",
+  "myRequests": "My requests",
+  "findDonorTitle": "Find a donor",
+  "districtSadarOnly": "District sadar only",
+  "upazilaSadarOnly": "Upazila sadar (pourashava) only",
+  "onlyAvailable": "Only available now",
+  "searchDonors": "Search donors",
+  "widenedBanner": "Not enough donors here, showing donors from a wider area ({level})",
+  "@widenedBanner": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "levelUnion": "union",
+  "levelUpazila": "upazila",
+  "levelDistrict": "district",
+  "noDonors": "No donors found",
+  "createRequestInstead": "Post a blood request instead",
+  "badgesCount": "{count} badges",
+  "@badgesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "donorDetail": "Donor",
+  "contactNotAllowed": "This donor did not allow contact",
+  "notificationsTitle": "Notifications",
+  "markAllRead": "Mark all read",
+  "emptyNotifications": "No notifications yet",
+  "profileTitle": "Profile",
+  "myDonations": "Donation history",
+  "addDonation": "Add a donation",
+  "badgesTitle": "Badges",
+  "nextBadgeProgress": "{remaining} more donations to earn \"{title}\"",
+  "@nextBadgeProgress": {
+    "placeholders": {
+      "remaining": {
+        "type": "num"
+      },
+      " more donations to earn \"{title": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDonationIn": "You can donate again in {days} days",
+  "@nextDonationIn": {
+    "placeholders": {
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "eligibleNow": "You are eligible to donate",
+  "editProfile": "Edit profile",
+  "deleteAccount": "Delete my account",
+  "deleteAccountConfirmTitle": "Delete account?",
+  "deleteAccountConfirmBody": "Your profile will be hidden immediately and removed after 30 days. This cannot be undone.",
+  "language": "Language",
+  "certificate": "Donation certificate",
+  "certificateTitle": "Certificate of Appreciation",
+  "certificateBody": "has completed {count} life-saving blood donations with BloodBD.",
+  "@certificateBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "certificateShare": "Share certificate",
+  "donorLabel": "Blood donor",
+  "photoChange": "Change photo",
+  "save": "Save",
+  "saved": "Saved",
+  "confirm": "Confirm",
+  "errorForbidden": "You do not have permission for this action",
+  "errorNotFound": "Not found",
+  "errorRevealLimit": "Daily contact limit reached. Try again tomorrow.",
+  "callingEllipsis": "Opening dialer...",
+  "selectResponders": "Select donors who donated",
+  "noResponders": "No responders yet",
+  "responderStatusResponded": "Coming",
+  "responderStatusConfirmed": "Donated",
+  "responderStatusCancelled": "Cancelled",
+  "donatedOnce": "donation",
+  "donationsCount": "{count} donations",
+  "@donationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "exitConfirm": "Press back again to exit",
+  "iWillComeOwn": "This is your own request"
 }

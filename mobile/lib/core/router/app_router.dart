@@ -5,13 +5,31 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
+import '../../features/donors/presentation/donor_detail_screen.dart';
+import '../../features/donors/presentation/find_donor_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
+import '../../features/profile/presentation/edit_profile_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/requests/presentation/create_request_screen.dart';
+import '../../features/requests/presentation/my_requests_screen.dart';
+import '../../features/requests/presentation/request_detail_screen.dart';
 import '../../features/session/session_controller.dart';
+import '../../features/shell/main_shell.dart';
 import '../l10n/app_localizations.dart';
 import '../storage/providers.dart';
 
-const _publicPaths = {'/language', '/intro', '/login', '/otp', '/register'};
+const _publicPaths = {
+  '/', '/language', '/intro', '/login', '/otp', '/register', '/privacy',
+};
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
+final _donorsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'donors');
+final _notificationsNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'notifications');
+final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -24,12 +42,56 @@ class SplashScreen extends StatelessWidget {
   }
 }
 
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.privacyPolicy)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(l.terms, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(l.errorAccountRemoved),
+          const SizedBox(height: 8),
+          Text(l.deleteAccountConfirmBody),
+        ],
+      ),
+    );
+  }
+}
+
+class DarkModeScreen extends ConsumerWidget {
+  const DarkModeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context)!;
+    final dark = ref.watch(darkModeProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.darkMode)),
+      body: SwitchListTile(
+        title: Text(l.darkMode),
+        value: dark,
+        onChanged: (v) {
+          ref.read(darkModeProvider.notifier).state = v;
+          ref.read(prefsProvider).setDarkMode(v);
+        },
+      ),
+    );
+  }
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, __) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     refreshListenable: refresh,
     initialLocation: '/',
     redirect: (context, state) {
@@ -43,7 +105,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isAuthenticated = session.isAuthenticated;
 
       if (isAuthenticated) {
-        return path == '/' || _publicPaths.contains(path) ? '/home' : null;
+        return path == '/' || _publicPaths.contains(path) && path != '/privacy'
+            ? '/home'
+            : null;
       }
 
       final introSeen = ref.read(prefsProvider).introSeen;
@@ -65,7 +129,91 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/otp', builder: (_, __) => const OtpScreen()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
-      GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
+      GoRoute(path: '/privacy', builder: (_, __) => const PrivacyScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, __, navigationShell) =>
+            MainShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            navigatorKey: _homeNavigatorKey,
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (_, __) => const HomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'my-requests',
+                    builder: (_, __) => const MyRequestsScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _donorsNavigatorKey,
+            routes: [
+              GoRoute(
+                path: '/donors',
+                builder: (_, __) => const FindDonorScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _notificationsNavigatorKey,
+            routes: [
+              GoRoute(
+                path: '/notifications',
+                builder: (_, __) => const NotificationsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            navigatorKey: _profileNavigatorKey,
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, __) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/requests/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => RequestDetailScreen(
+          requestId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/request-new',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) {
+          final urgent = state.uri.queryParameters['urgent'] == '1';
+          final editRaw = state.uri.queryParameters['edit'];
+          return CreateRequestScreen(
+            urgent: urgent,
+            editId: editRaw == null ? null : int.tryParse(editRaw),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/donors/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => DonorDetailScreen(
+          userId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/profile/edit',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/settings/dark-mode',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const DarkModeScreen(),
+      ),
     ],
   );
 });

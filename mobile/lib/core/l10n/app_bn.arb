@@ -114,5 +114,191 @@
   "logout": "লগআউট",
   "darkMode": "ডার্ক মোড",
   "savedOffline": "সংরক্ষিত ডেটা দেখানো হচ্ছে (অফলাইন)",
-  "continueText": "এগিয়ে যান"
+  "continueText": "এগিয়ে যান",
+  "tabHome": "হোম",
+  "tabFindDonor": "দাতা খুঁজুন",
+  "tabRequest": "রক্তের আবেদন",
+  "tabNotifications": "নোটিফিকেশন",
+  "tabProfile": "প্রোফাইল",
+  "sosTitle": "জরুরি? এখনই রক্ত দরকার?",
+  "sosSubtitle": "জরুরি আবেদন পোস্ট করুন",
+  "requestsInArea": "আপনার এলাকার আবেদন",
+  "noRequests": "এখন কোনো আবেদন নেই",
+  "noRequestsSubtitle": "ভালো খবর - আপনার এলাকায় কারো রক্ত লাগছে না",
+  "statDonors": "দাতা",
+  "statFulfilled": "পূরণ হয়েছে",
+  "statDistricts": "জেলা",
+  "areaFilter": "এলাকা",
+  "urgentOnly": "শুধু জরুরি",
+  "filter": "ফিল্টার",
+  "all": "সব",
+  "timeLeftHours": "{hours} ঘণ্টা বাকি",
+  "@timeLeftHours": {
+    "placeholders": {
+      "hours": {
+        "type": "num"
+      }
+    }
+  },
+  "timeLeftDays": "{days} দিন বাকি",
+  "@timeLeftDays": {
+    "placeholders": {
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "overdue": "সময় শেষ",
+  "iWillCome": "আমি আসব",
+  "iWillComeCancel": "রেসপন্স বাতিল",
+  "call": "কল করুন",
+  "share": "শেয়ার",
+  "report": "রিপোর্ট",
+  "responders": "রেসপন্ডকারী",
+  "markFulfilled": "পূরণ হয়েছে",
+  "closeRequest": "আবেদন বন্ধ করুন",
+  "editRequest": "সম্পাদনা",
+  "statusActive": "চলমান",
+  "statusFulfilled": "পূরণ হয়েছে",
+  "statusClosed": "বন্ধ",
+  "statusHidden": "লুকানো",
+  "statusDeleteRequested": "ডিলিটের অনুরোধ",
+  "statusDeleted": "মুছে ফেলা",
+  "reportTitle": "এই আবেদন রিপোর্ট করুন",
+  "reportReason": "কারণ",
+  "reportSubmitted": "রিপোর্ট জমা হয়েছে। মডারেটর দেখবেন।",
+  "fulfillPickDonors": "কারা রক্ত দিয়েছেন? (রেসপন্ডকারী নির্বাচন করুন)",
+  "fulfillSubmitted": "পূরণ হিসেবে চিহ্নিত হয়েছে",
+  "closeConfirmTitle": "আবেদন বন্ধ করবেন?",
+  "closeConfirmBody": "আবেদন বন্ধ হয়ে যাবে এবং দাতারা আর রেসপন্স করতে পারবেন না।",
+  "requestCreated": "আবেদন পোস্ট হয়েছে",
+  "shareRequestText": "রক্ত প্রয়োজন: {group} ({bags} ব্যাগ), {hospital}, {area}। দয়া করে সাহায্য করুন!",
+  "@shareRequestText": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      " ({bags": {
+        "type": "String"
+      },
+      " ব্যাগ), {hospital": {
+        "type": "String"
+      },
+      ", {area": {
+        "type": "String"
+      }
+    }
+  },
+  "createRequestTitle": "রক্তের আবেদন",
+  "patientName": "রোগীর নাম (ঐচ্ছিক)",
+  "hospitalSearch": "হাসপাতাল খুঁজুন",
+  "hospitalName": "হাসপাতালের নাম",
+  "contactPhone": "যোগাযোগের নম্বর",
+  "neededByDate": "যে তারিখে দরকার",
+  "neededByTime": "যে সময়ে দরকার",
+  "noteLabel": "নোট",
+  "noteHint": "ওয়ার্ড, কেবিন, বিশেষ নির্দেশনা...",
+  "bagsLabel": "ব্যাগ সংখ্যা",
+  "urgentLabel": "জরুরি",
+  "submitRequest": "আবেদন পোস্ট করুন",
+  "errorRequestLimit": "দিনের আবেদনের সীমা শেষ। আগামীকাল আবার চেষ্টা করুন।",
+  "errorInvalidDate": "ভবিষ্যতের তারিখ ও সময় বেছে নিন",
+  "errorLocationRequired": "জেলা ও উপজেলা নির্বাচন করুন",
+  "myRequests": "আমার আবেদন",
+  "findDonorTitle": "দাতা খুঁজুন",
+  "districtSadarOnly": "শুধু জেলা সদর",
+  "upazilaSadarOnly": "শুধু উপজেলা সদর (পৌরসভা)",
+  "onlyAvailable": "শুধু এখন উপলব্ধ",
+  "searchDonors": "দাতা খুঁজুন",
+  "widenedBanner": "এখানে যথেষ্ট দাতা নেই, বড় এলাকা থেকে দেখানো হচ্ছে ({level})",
+  "@widenedBanner": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "levelUnion": "ইউনিয়ন",
+  "levelUpazila": "উপজেলা",
+  "levelDistrict": "জেলা",
+  "noDonors": "কোনো দাতা পাওয়া যায়নি",
+  "createRequestInstead": "এর বদলে রক্তের আবেদন করুন",
+  "badgesCount": "{count}টি ব্যাজ",
+  "@badgesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "donorDetail": "দাতা",
+  "contactNotAllowed": "এই দাতা যোগাযোগের অনুমতি দেননি",
+  "notificationsTitle": "নোটিফিকেশন",
+  "markAllRead": "সব পড়া হয়েছে",
+  "emptyNotifications": "এখনো কোনো নোটিফিকেশন নেই",
+  "profileTitle": "প্রোফাইল",
+  "myDonations": "রক্তদানের ইতিহাস",
+  "addDonation": "রক্তদান যোগ করুন",
+  "badgesTitle": "ব্যাজ",
+  "nextBadgeProgress": "\"{title}\" ব্যাজের জন্য আরও {remaining} বার রক্ত দিন",
+  "@nextBadgeProgress": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "\" ব্যাজের জন্য আরও {remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDonationIn": "আবার রক্ত দিতে পারবেন {days} দিন পর",
+  "@nextDonationIn": {
+    "placeholders": {
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "eligibleNow": "আপনি এখন রক্ত দিতে পারবেন",
+  "editProfile": "প্রোফাইল সম্পাদনা",
+  "deleteAccount": "আমার একাউন্ট মুছে ফেলুন",
+  "deleteAccountConfirmTitle": "একাউন্ট মুছে ফেলবেন?",
+  "deleteAccountConfirmBody": "আপনার প্রোফাইল সাথে সাথে লুকানো হবে এবং ৩০ দিন পর মুছে যাবে। এটা ফেরানো যাবে না।",
+  "language": "ভাষা",
+  "certificate": "রক্তদান সনদ",
+  "certificateTitle": "কৃতজ্ঞতা সনদ",
+  "certificateBody": "BloodBD-এর সাথে {count} বার জীবনবাঁচানো রক্ত দান সম্পন্ন করেছেন।",
+  "@certificateBody": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "certificateShare": "সনদ শেয়ার করুন",
+  "donorLabel": "রক্তদাতা",
+  "photoChange": "ছবি বদলান",
+  "save": "সেভ",
+  "saved": "সেভ হয়েছে",
+  "confirm": "নিশ্চিত করুন",
+  "errorForbidden": "এই কাজের অনুমতি আপনার নেই",
+  "errorNotFound": "পাওয়া যায়নি",
+  "errorRevealLimit": "দিনে যোগাযোগের সীমা শেষ। আগামীকাল চেষ্টা করুন।",
+  "callingEllipsis": "ডায়ালার খুলছে...",
+  "selectResponders": "যাঁরা রক্ত দিয়েছেন নির্বাচন করুন",
+  "noResponders": "এখনো কেউ রেসপন্স করেননি",
+  "responderStatusResponded": "আসছেন",
+  "responderStatusConfirmed": "রক্ত দিয়েছেন",
+  "responderStatusCancelled": "বাতিল",
+  "donatedOnce": "বার রক্ত দিয়েছেন",
+  "donationsCount": "{count} বার রক্ত দিয়েছেন",
+  "@donationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "exitConfirm": "বের হতে আবার ব্যাক চাপুন",
+  "iWillComeOwn": "এটি আপনার নিজের রিকোয়েস্ট"
 }

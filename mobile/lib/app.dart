@@ -2,18 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/l10n/app_localizations.dart';
+import 'core/notifications/fcm_service.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/presentation/notifications_providers.dart';
+import 'features/session/session_controller.dart';
 
-class BloodApp extends ConsumerWidget {
+class BloodApp extends ConsumerStatefulWidget {
   const BloodApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BloodApp> createState() => _BloodAppState();
+}
+
+class _BloodAppState extends ConsumerState<BloodApp> {
+  final _fcm = const FcmService();
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(() async {
+      final router = ref.read(routerProvider);
+      await _fcm.init(
+        onOpenRef: (refType, refId) {
+          if (refType == 'request') {
+            router.push('/requests/$refId');
+          }
+        },
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final dark = ref.watch(darkModeProvider);
     final bangla = ref.watch(localeIsBanglaProvider);
     final router = ref.watch(routerProvider);
+
+    ref.listen<SessionSnapshot>(sessionProvider, (previous, next) {
+      final becameAuthenticated =
+          next.isAuthenticated && previous?.isAuthenticated != true;
+      if (becameAuthenticated) {
+        ref.read(unreadCountProvider.notifier).refresh();
+      } else if (!next.isAuthenticated && previous?.isAuthenticated == true) {
+        ref.read(unreadCountProvider.notifier).clear();
+      }
+    });
 
     return MaterialApp.router(
       title: 'BloodBD',

@@ -8,7 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'core/network/dio_client.dart';
+import 'core/notifications/fcm_service.dart';
 import 'core/storage/providers.dart';
 import 'core/storage/prefs.dart';
 import 'core/storage/secure_storage.dart';
@@ -29,6 +31,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
   // opens, but OTP login needs Firebase configured first.
   try {
     await Firebase.initializeApp();
+    FirebaseMessaging.onBackgroundMessage(fcmBackgroundHandler);
   } catch (_) {
     debugPrint('Firebase not configured yet; OTP login disabled.');
   }

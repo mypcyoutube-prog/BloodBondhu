@@ -47,6 +47,10 @@ export const responders = asyncHandler(async (req: Request, res: Response) => {
   ok(res, await svc.listResponders(req.user!.id, Number(req.params.id)));
 });
 
+export const contact = asyncHandler(async (req: Request, res: Response) => {
+  ok(res, await svc.revealRequesterContact(req.user!.id, Number(req.params.id)));
+});
+
 export const report = asyncHandler(async (req: Request, res: Response) => {
   const { reason, details } = req.body as { reason: string; details?: string };
   ok(res, await svc.reportRequest(req.user!.id, Number(req.params.id), reason, details, req.ip ?? null), 201);

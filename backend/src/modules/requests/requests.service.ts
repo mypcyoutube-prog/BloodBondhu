@@ -574,3 +574,63 @@ export async function reportRequest(
 
   return { id: requestId, reported_count: reportedCount };
 }
+
+export interface RequestContactResult {
+  phone: string;
+  logged: boolean;
+}
+
+/**
+ * Reveals the requester's contact phone for a request.
+ * - The owner gets their own number without a reveal row.
+ * - Everyone else: active users only, per-user daily cap (scope moderators
+ *   are exempt from the cap but still logged, same as donor reveals).
+ */
+export async function revealRequesterContact(
+  callerId: number,
+  requestId: number
+): Promise<RequestContactResult> {
+  const row = await loadRequest(requestId);
+  if (row.status === 'deleted') {
+    throw new AppError(404, 'not_found', 'Request does not exist');
+  }
+
+  if (Number(row.requester_id) === callerId) {
+    return { phone: String(row.contact_phone), logged: false };
+  }
+
+  const [requesterRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT id, phone, district_id, upazila_id, union_id, status
+       FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1`,
+    [row.requester_id]
+  );
+  const requester = requesterRows[0];
+  if (!requester || requester.status !== 'active') {
+    throw new AppError(404, 'not_found', 'Requester is not available');
+  }
+
+  const { getActiveAssignments, hasAnyAccess } = await import('../roles/scope.service');
+  const assignments = await getActiveAssignments(callerId);
+  const isScopeModerator = hasAnyAccess(assignments, {
+    district_id: Number(requester.district_id),
+    upazila_id: requester.upazila_id == null ? null : Number(requester.upazila_id),
+    union_id: requester.union_id == null ? null : Number(requester.union_id)
+  });
+
+  if (!isScopeModerator) {
+    const [countRows] = await pool.execute<RowDataPacket[]>(
+      'SELECT COUNT(*) AS c FROM contact_reveals WHERE caller_id = ? AND created_at >= CURDATE()',
+      [callerId]
+    );
+    if (Number(countRows[0].c) >= env.MAX_CONTACT_REVEALS_PER_DAY) {
+      throw new AppError(429, 'reveal_limit_reached', 'Daily contact reveal limit reached. Try again tomorrow.');
+    }
+  }
+
+  await pool.execute('INSERT INTO contact_reveals (caller_id, donor_id) VALUES (?, ?)', [
+    callerId,
+    row.requester_id
+  ]);
+
+  return { phone: String(row.contact_phone), logged: true };
+}

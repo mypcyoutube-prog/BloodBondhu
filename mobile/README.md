@@ -82,3 +82,39 @@ lib/
     session/              SessionController (Riverpod)
     home/                 placeholder (Part 9)
 ```
+
+## Part 9 — Android manifest notes
+
+Add these to `android/app/src/main/AndroidManifest.xml` before running:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+<queries>
+  <intent>
+    <action android:name="android.intent.action.DIAL" />
+    <data android:scheme="tel" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.SEND" />
+    <data android:mimeType="*/*" />
+  </intent>
+</queries>
+```
+
+- `INTERNET` — API traffic (Dio) and FCM.
+- `POST_NOTIFICATIONS` — Android 13+ runtime notification permission (requested
+  by the auth controller after login / registration).
+- `queries` — visible intent resolution for `url_launcher` (`tel:`) and
+  `share_plus` (system share sheet).
+
+First run from a fresh clone:
+
+```
+flutter create .          # generates android/ios platform folders
+flutter pub get
+flutter gen-l10n          # regenerates lib/core/l10n from the ARB files
+flutter test
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api/v1
+```

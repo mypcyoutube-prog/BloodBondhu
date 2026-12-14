@@ -40,6 +40,15 @@ class SessionController extends StateNotifier<SessionSnapshot> {
     return true;
   }
 
+  Future<void> refreshUser() async {
+    try {
+      final user = await _repo.me();
+      state = SessionSnapshot.authenticated(user, state.roles);
+    } on ApiException {
+      // Keep the last known profile (e.g. brief network failure).
+    }
+  }
+
   Future<void> logout() async {
     await _repo.logout();
     state = const SessionSnapshot.unauthenticated();

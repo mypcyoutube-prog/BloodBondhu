@@ -26,6 +26,7 @@ router.post('/:id/close', validate(idParamSchema, 'params'), ctrl.close);
 router.post('/:id/respond', validate(idParamSchema, 'params'), validate(respondSchema), ctrl.respond);
 router.delete('/:id/respond', validate(idParamSchema, 'params'), ctrl.cancelRespond);
 router.get('/:id/responders', validate(idParamSchema, 'params'), ctrl.responders);
+router.post('/:id/contact', validate(idParamSchema, 'params'), ctrl.contact);
 router.post('/:id/report', validate(idParamSchema, 'params'), validate(reportSchema), ctrl.report);
 
 export default router;

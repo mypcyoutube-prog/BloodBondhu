@@ -68,4 +68,10 @@ export const devLoginSchema = z.object({
   phone: z.string().min(10).max(20)
 });
 
+export const adminLoginSchema = z.object({
+  phone: z.string().trim().regex(/^\+8801[3-9]\d{8}$/, 'phone must be +8801XXXXXXXXX'),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+  deviceInfo: z.string().max(255).optional()
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;

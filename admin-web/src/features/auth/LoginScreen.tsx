@@ -5,7 +5,7 @@ import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } fro
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
-import { authApi } from '@/api/authApi';
+import { authApi, useAdminLoginMutation } from '@/api/authApi';
 import { setSession, type AdminRoleRow } from '@/lib/auth-store';
 import { highestRole } from '@/lib/permissions';
 import { extractErrorMessage } from '@/api/baseApi';
@@ -15,6 +15,8 @@ export function LoginScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const [step, setStep] = React.useState<'phone' | 'otp'>('phone');
+  const [mode, setMode] = React.useState<'otp' | 'password'>('password');
+  const [password, setPassword] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [otp, setOtp] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
@@ -22,6 +24,7 @@ export function LoginScreen() {
   const [confirmation, setConfirmation] = React.useState<ConfirmationResult | null>(null);
   const [verifyToken] = authApi.useVerifyTokenMutation();
   const [devLogin] = authApi.useDevLoginMutation();
+  const [adminLogin] = useAdminLoginMutation();
   const devMode = import.meta.env.VITE_DEV_LOGIN === '1';
 
   const verifierRef = React.useRef<RecaptchaVerifier | null>(null);
@@ -86,6 +89,23 @@ export function LoginScreen() {
     }
   };
 
+  const passwordLoginHandler = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await adminLogin({ phone: phone.trim(), password }).unwrap();
+      if (!result.user || !result.accessToken || !result.refreshToken) {
+        setError(t('auth.noAccess'));
+        return;
+      }
+      await enterAdmin(result.accessToken, result.refreshToken, result.user);
+    } catch (e) {
+      setError(extractErrorMessage(e) ?? t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const devLoginHandler = async () => {
     setError(null);
     setBusy(true);
@@ -133,6 +153,22 @@ export function LoginScreen() {
 
         {step === 'phone' ? (
           <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant={mode === 'password' ? 'default' : 'outline'}
+                onClick={() => setMode('password')}
+              >
+                {t('auth.passwordMode')}
+              </Button>
+              <Button
+                type="button"
+                variant={mode === 'otp' ? 'default' : 'outline'}
+                onClick={() => setMode('otp')}
+              >
+                {t('auth.otpMode')}
+              </Button>
+            </div>
             <div className="space-y-1.5">
               <Label htmlFor="phone">{t('auth.phoneLabel')}</Label>
               <Input
@@ -142,16 +178,42 @@ export function LoginScreen() {
                 placeholder={t('auth.phonePlaceholder')}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && sendOtp()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    if (mode === 'password') passwordLoginHandler();
+                    else sendOtp();
+                  }
+                }}
               />
             </div>
-            <Button className="w-full" onClick={sendOtp} disabled={busy}>
-              {t('auth.sendOtp')}
-            </Button>
-            {devMode && (
-              <Button variant="outline" className="w-full" onClick={devLoginHandler} disabled={busy}>
-                {t('auth.devLogin')}
-              </Button>
+            {mode === 'password' ? (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password">{t('auth.passwordLabel')}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    dir="ltr"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && passwordLoginHandler()}
+                  />
+                </div>
+                <Button className="w-full" onClick={passwordLoginHandler} disabled={busy}>
+                  {t('auth.login')}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button className="w-full" onClick={sendOtp} disabled={busy}>
+                  {t('auth.sendOtp')}
+                </Button>
+                {devMode && (
+                  <Button variant="outline" className="w-full" onClick={devLoginHandler} disabled={busy}>
+                    {t('auth.devLogin')}
+                  </Button>
+                )}
+              </>
             )}
           </div>
         ) : (

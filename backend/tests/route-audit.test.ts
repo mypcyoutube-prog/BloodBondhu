@@ -63,6 +63,7 @@ const AUTH_PUBLIC_PATHS = new Set([
   '/api/v1/auth/register',
   '/api/v1/auth/refresh',
   '/api/v1/auth/logout',
+  '/api/v1/auth/admin-login',
   '/api/v1/auth/dev-login'
 ]);
 

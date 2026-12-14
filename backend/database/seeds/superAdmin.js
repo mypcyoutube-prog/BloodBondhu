@@ -1,9 +1,17 @@
 /* Super admin seed: creates the first super_admin from env vars.
-   Required: SUPER_ADMIN_PHONE (+8801XXXXXXXXX). Optional: SUPER_ADMIN_NAME.
+   Required: SUPER_ADMIN_PHONE (+8801XXXXXXXXX). Optional: SUPER_ADMIN_NAME,
+   SUPER_ADMIN_PASSWORD (min 8 chars) for phone+password admin login.
    Never hard-code a real phone number here. Safe to re-run. */
 const mysql = require('mysql2/promise');
+const { randomBytes, scryptSync } = require('crypto');
 
 const PHONE_RE = /^\+8801[3-9]\d{8}$/;
+
+function hashPassword(plain) {
+  const salt = randomBytes(16).toString('hex');
+  const hash = scryptSync(plain, salt, 64).toString('hex');
+  return `scrypt$${salt}$${hash}`;
+}
 
 async function seedSuperAdmin(conn) {
   const phone = process.env.SUPER_ADMIN_PHONE;
@@ -53,6 +61,18 @@ async function seedSuperAdmin(conn) {
       [user.id, existing.id]
     );
     console.log(`superAdmin seed: user #${user.id} already has the super_admin role (kept active)`);
+  }
+
+  const password = process.env.SUPER_ADMIN_PASSWORD;
+  if (password) {
+    if (password.length < 8) {
+      throw new Error('SUPER_ADMIN_PASSWORD must be at least 8 characters.');
+    }
+    await conn.query('UPDATE users SET password_hash = ? WHERE id = ? AND status = \'active\'', [
+      hashPassword(password),
+      user.id
+    ]);
+    console.log(`superAdmin seed: password login enabled for user #${user.id}`);
   }
 }
 

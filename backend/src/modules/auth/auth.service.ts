@@ -3,6 +3,7 @@ import { pool } from '../../config/db';
 import { verifyFirebaseIdToken } from '../../config/firebase';
 import { AppError } from '../../utils/AppError';
 import { normalizePhone } from '../../utils/phone';
+import { verifyPassword } from '../../utils/password';
 import {
   generateRefreshToken,
   persistRefreshToken,
@@ -30,6 +31,7 @@ export interface UserRow extends RowDataPacket {
   is_available: number;
   is_verified: number;
   status: string;
+  password_hash?: string | null;
   deleted_at: Date | null;
   created_at: Date;
 }
@@ -223,6 +225,16 @@ export async function devLogin(rawPhone: string, deviceInfo?: string) {
   const user = await findUserByPhone(phone);
   if (!user) {
     throw new AppError(404, 'user_not_found', 'No user exists with this phone. Seed a user first.');
+  }
+  assertLoginAllowed(user);
+  return issueSession(user, deviceInfo);
+}
+
+export async function adminLogin(rawPhone: string, password: string, deviceInfo?: string) {
+  const phone = normalizePhone(rawPhone);
+  const user = await findUserByPhone(phone);
+  if (!user || !verifyPassword(password, user.password_hash)) {
+    throw new AppError(401, 'invalid_credentials', 'Phone or password is incorrect.');
   }
   assertLoginAllowed(user);
   return issueSession(user, deviceInfo);

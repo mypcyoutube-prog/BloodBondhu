@@ -5,6 +5,7 @@ import { authLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import * as ctrl from './auth.controller';
 import {
+  adminLoginSchema,
   devLoginSchema,
   fcmTokenSchema,
   logoutSchema,
@@ -22,6 +23,9 @@ router.post('/logout', authLimiter, validate(logoutSchema), ctrl.logout);
 router.post('/logout-all', authenticate, ctrl.logoutAll);
 router.post('/fcm-token', authenticate, validate(fcmTokenSchema), ctrl.saveFcmToken);
 router.get('/me', authenticate, ctrl.me);
+
+// Admin password login (owner): works in production without Firebase OTP.
+router.post('/admin-login', authLimiter, validate(adminLoginSchema), ctrl.adminLogin);
 
 // Dev-only OTP bypass: impossible in production (env.ts refuses to boot).
 if (env.NODE_ENV === 'development' && env.DEV_AUTH_BYPASS === 'true') {

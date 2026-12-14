@@ -16,7 +16,27 @@ export interface WebSession {
   registrationToken?: string;
 }
 
-let session: WebSession | null = null;
+const STORAGE_KEY = 'web-session';
+
+function loadSession(): WebSession | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as WebSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistSession(): void {
+  try {
+    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    return;
+  }
+}
+
+let session: WebSession | null = loadSession();
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -37,12 +57,14 @@ export function getRefreshToken(): string | null {
 
 export function setSession(next: WebSession): void {
   session = next;
+  persistSession();
   notify();
 }
 
 export function setAccessToken(accessToken: string): void {
   if (session) {
     session = { ...session, accessToken };
+    persistSession();
     notify();
   }
 }
@@ -50,12 +72,14 @@ export function setAccessToken(accessToken: string): void {
 export function setRegistrationToken(registrationToken: string): void {
   if (session) {
     session = { ...session, registrationToken };
+    persistSession();
     notify();
   }
 }
 
 export function clearSession(): void {
   session = null;
+  persistSession();
   notify();
 }
 

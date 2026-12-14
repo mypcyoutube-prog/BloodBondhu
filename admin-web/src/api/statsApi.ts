@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope } from './baseApi';
+import { baseQueryWithReauth } from './baseApi';
 import { toQuery } from './baseApi';
 
 export interface OverviewStats {
@@ -47,32 +47,29 @@ export const statsApi = createApi({
   tagTypes: ['Overview', 'Timeseries', 'BloodGroups', 'ByArea', 'Moderators'],
   endpoints: (builder) => ({
     overview: builder.query<OverviewStats, void>({
-      query: () => ({ url: '/admin/stats/overview', transformResponse: transformEnvelope<OverviewStats> }),
+      query: () => ({ url: '/admin/stats/overview' }),
       providesTags: ['Overview'],
     }),
     timeseries: builder.query<{ items: TimeseriesItem[] }, { metric: string; days: number }>({
       query: ({ metric, days }) => ({
         url: `/admin/stats/timeseries${toQuery({ metric, days })}`,
-        transformResponse: transformEnvelope<{ items: TimeseriesItem[] }>,
       }),
       providesTags: ['Timeseries'],
     }),
     bloodGroups: builder.query<{ items: BloodGroupStat[] }, { district_id?: number; upazila_id?: number }>({
       query: (params) => ({
         url: `/admin/stats/blood-groups${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: BloodGroupStat[] }>,
       }),
       providesTags: ['BloodGroups'],
     }),
     byArea: builder.query<{ items: AreaStat[] }, { level: string; parent_id?: number }>({
       query: (params) => ({
         url: `/admin/stats/by-area${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: AreaStat[] }>,
       }),
       providesTags: ['ByArea'],
     }),
     moderators: builder.query<{ items: ModeratorStat[] }, void>({
-      query: () => ({ url: '/admin/stats/moderators', transformResponse: transformEnvelope<{ items: ModeratorStat[] }> }),
+      query: () => ({ url: '/admin/stats/moderators' }),
       providesTags: ['Moderators'],
     }),
   }),

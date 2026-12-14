@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface AdminRequest {
   id: number;
@@ -47,12 +47,11 @@ export const requestsApi = createApi({
     listRequests: builder.query<Paginated<AdminRequest>, RequestFilters | void>({
       query: (filters) => ({
         url: `/admin/requests${toQuery(filters ?? {})}`,
-        transformResponse: transformEnvelope<Paginated<AdminRequest>>,
       }),
       providesTags: ['AdminRequests'],
     }),
     getRequest: builder.query<AdminRequest, number>({
-      query: (id) => ({ url: `/admin/requests/${id}`, transformResponse: transformEnvelope<AdminRequest> }),
+      query: (id) => ({ url: `/admin/requests/${id}` }),
       providesTags: (_r, _e, id) => [{ type: 'AdminRequest', id }],
     }),
     hideRequest: builder.mutation<void, { id: number; reason: string }>({
@@ -78,7 +77,6 @@ export const requestsApi = createApi({
     listDeleted: builder.query<Paginated<AdminRequest>, { page?: number; limit?: number }>({
       query: (params) => ({
         url: `/admin/requests${toQuery({ status: 'deleted', ...params })}`,
-        transformResponse: transformEnvelope<Paginated<AdminRequest>>,
       }),
       providesTags: ['AdminRequests'],
     }),

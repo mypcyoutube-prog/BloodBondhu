@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface AssignmentRow {
   id: number;
@@ -45,14 +45,12 @@ export const appointmentsApi = createApi({
     >({
       query: (params) => ({
         url: `/assignments${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<AssignmentRow>>,
       }),
       providesTags: ['Assignments'],
     }),
     pendingAssignments: builder.query<{ items: AssignmentRow[] }, void>({
       query: () => ({
         url: '/assignments/pending',
-        transformResponse: transformEnvelope<{ items: AssignmentRow[] }>,
       }),
       providesTags: ['PendingAssignments'],
     }),
@@ -78,7 +76,6 @@ export const appointmentsApi = createApi({
     searchCandidates: builder.query<{ items: CandidateRow[] }, { q: string; page?: number; limit?: number }>({
       query: (params) => ({
         url: `/users/search-candidates${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: CandidateRow[] }>,
       }),
     }),
   }),

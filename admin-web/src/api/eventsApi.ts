@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface EventRow {
   id: number;
@@ -43,7 +43,6 @@ export const eventsApi = createApi({
     >({
       query: (params) => ({
         url: `/admin/events${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<EventRow>>,
       }),
       providesTags: ['AdminEvents'],
     }),
@@ -62,7 +61,6 @@ export const eventsApi = createApi({
     publicList: builder.query<{ items: EventRow[] }, { district_id?: number; days?: number }>({
       query: (params) => ({
         url: `/events${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: EventRow[] }>,
       }),
       providesTags: ['PublicEvents'],
     }),

@@ -1,4 +1,4 @@
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 import { createApi } from '@reduxjs/toolkit/query/react';
 
 export interface AuditLogRow {
@@ -36,7 +36,6 @@ export const auditApi = createApi({
     >({
       query: (params) => ({
         url: `/admin/audit-logs${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<AuditLogRow>>,
       }),
       providesTags: ['AuditLogs'],
     }),

@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface ReportRow {
   id: number;
@@ -24,7 +24,6 @@ export const reportsApi = createApi({
     list: builder.query<Paginated<ReportRow>, { status?: string; page?: number; limit?: number }>({
       query: (params) => ({
         url: `/admin/reports${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<ReportRow>>,
       }),
       providesTags: ['Reports'],
     }),

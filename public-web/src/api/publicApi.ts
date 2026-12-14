@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQuery, transformEnvelope, transformListEnvelope, toQuery } from './baseApi';
+import { baseQuery, toQuery } from './baseApi';
 
 export interface PublicStats {
   donors: number;
@@ -78,7 +78,7 @@ export const publicApi = createApi({
   tagTypes: [],
   endpoints: (builder) => ({
     stats: builder.query<PublicStats, void>({
-      query: () => ({ url: '/public/stats', transformResponse: transformEnvelope<PublicStats> })
+      query: () => ({ url: '/public/stats' })
     }),
     requests: builder.query<
       { items: PublicRequest[]; total: number },
@@ -86,11 +86,10 @@ export const publicApi = createApi({
     >({
       query: (params) => ({
         url: `/public/requests${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: PublicRequest[]; total: number }>
       })
     }),
     request: builder.query<PublicRequest, number>({
-      query: (id) => ({ url: `/public/requests/${id}`, transformResponse: transformEnvelope<PublicRequest> })
+      query: (id) => ({ url: `/public/requests/${id}` })
     }),
     hospitals: builder.query<
       { items: PublicHospital[]; total: number },
@@ -98,28 +97,24 @@ export const publicApi = createApi({
     >({
       query: (params) => ({
         url: `/public/hospitals${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: PublicHospital[]; total: number }>
       })
     }),
     events: builder.query<{ items: PublicEvent[] }, { district_id?: number; days?: number }>({
       query: (params) => ({
         url: `/public/events${toQuery(params)}`,
-        transformResponse: transformEnvelope<{ items: PublicEvent[] }>
       })
     }),
     districts: builder.query<{ items: LocationRow[] }, void>({
-      query: () => ({ url: '/locations/districts', transformResponse: transformListEnvelope<LocationRow> })
+      query: () => ({ url: '/locations/districts' })
     }),
     upazilas: builder.query<{ items: LocationRow[] }, number>({
       query: (districtId) => ({
         url: `/locations/districts/${districtId}/upazilas`,
-        transformResponse: transformListEnvelope<LocationRow>
       })
     }),
     unions: builder.query<{ items: LocationRow[] }, number>({
       query: (upazilaId) => ({
         url: `/locations/upazilas/${upazilaId}/unions`,
-        transformResponse: transformListEnvelope<LocationRow>
       })
     }),
     donors: builder.query<
@@ -139,10 +134,6 @@ export const publicApi = createApi({
     >({
       query: (params) => ({
         url: `/donors${toQuery(params)}`,
-        transformResponse: transformEnvelope<{
-          items: DonorResult[];
-          meta: { searched_level: string; widened: boolean; total: number };
-        }>
       })
     })
   })

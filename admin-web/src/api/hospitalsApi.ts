@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface HospitalRow {
   id: number;
@@ -39,7 +39,6 @@ export const hospitalsApi = createApi({
     >({
       query: (params) => ({
         url: `/hospitals${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<HospitalRow>>,
       }),
       providesTags: ['Hospitals'],
     }),

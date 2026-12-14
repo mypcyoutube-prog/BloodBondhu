@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface BroadcastRow {
   id: number;
@@ -23,14 +23,12 @@ export const broadcastsApi = createApi({
     list: builder.query<Paginated<BroadcastRow>, { status?: string; page?: number; limit?: number }>({
       query: (params) => ({
         url: `/admin/broadcasts${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<BroadcastRow>>,
       }),
       providesTags: ['Broadcasts'],
     }),
     pending: builder.query<{ items: BroadcastRow[] }, void>({
       query: () => ({
         url: '/admin/broadcasts/pending',
-        transformResponse: transformEnvelope<{ items: BroadcastRow[] }>,
       }),
       providesTags: ['PendingBroadcasts'],
     }),

@@ -54,6 +54,9 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryE
   extraOptions
 ) => {
   let result = await rawBaseQuery(args, api, extraOptions);
+  if (result.data !== undefined) {
+    result = { ...result, data: unwrapEnvelope(result.data) };
+  }
   if (result.error && result.error.status === 401 && getRefreshToken()) {
     const okRefresh = await tryRefresh();
     if (okRefresh) {
@@ -67,6 +70,18 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryE
 
 export function transformEnvelope<T>(res: unknown): T {
   return (res as { data: T }).data;
+}
+
+function unwrapEnvelope(data: unknown): unknown {
+  if (
+    data &&
+    typeof data === 'object' &&
+    'success' in (data as Record<string, unknown>) &&
+    'data' in (data as Record<string, unknown>)
+  ) {
+    return (data as { data: unknown }).data ?? null;
+  }
+  return data;
 }
 
 export function transformListEnvelope<T>(res: unknown): { items: T[] } {

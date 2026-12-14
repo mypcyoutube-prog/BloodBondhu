@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface AdminUserRow {
   id: number;
@@ -43,12 +43,11 @@ export const usersApi = createApi({
     listUsers: builder.query<Paginated<AdminUserRow>, UserFilters | void>({
       query: (filters) => ({
         url: `/admin/users${toQuery(filters ?? {})}`,
-        transformResponse: transformEnvelope<Paginated<AdminUserRow>>,
       }),
       providesTags: ['AdminUsers'],
     }),
     getUser: builder.query<AdminUserDetail, number>({
-      query: (id) => ({ url: `/admin/users/${id}`, transformResponse: transformEnvelope<AdminUserDetail> }),
+      query: (id) => ({ url: `/admin/users/${id}` }),
       providesTags: (_r, _e, id) => [{ type: 'AdminUser', id }],
     }),
     verifyUser: builder.mutation<void, number>({

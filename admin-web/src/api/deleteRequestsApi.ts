@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformEnvelope, toQuery, type Paginated } from './baseApi';
+import { baseQueryWithReauth, toQuery, type Paginated } from './baseApi';
 
 export interface DeleteRequestRow {
   id: number;
@@ -26,7 +26,6 @@ export const deleteRequestsApi = createApi({
     list: builder.query<Paginated<DeleteRequestRow>, { status?: string; page?: number; limit?: number }>({
       query: (params) => ({
         url: `/admin/delete-requests${toQuery(params)}`,
-        transformResponse: transformEnvelope<Paginated<DeleteRequestRow>>,
       }),
       providesTags: ['DeleteRequests'],
     }),

@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQueryWithReauth, transformListEnvelope } from './baseApi';
+import { baseQueryWithReauth } from './baseApi';
 
 export interface District {
   id: number;
@@ -30,20 +30,18 @@ export const locationsApi = createApi({
   tagTypes: ['Districts', 'Upazilas', 'Unions'],
   endpoints: (builder) => ({
     districts: builder.query<{ items: District[] }, void>({
-      query: () => ({ url: '/locations/districts', transformResponse: transformListEnvelope<District> }),
+      query: () => ({ url: '/locations/districts' }),
       providesTags: ['Districts'],
     }),
     upazilas: builder.query<{ items: Upazila[] }, number>({
       query: (districtId) => ({
         url: `/locations/districts/${districtId}/upazilas`,
-        transformResponse: transformListEnvelope<Upazila>,
       }),
       providesTags: (_r, _e, id) => [{ type: 'Upazilas', id }],
     }),
     unions: builder.query<{ items: Union[] }, number>({
       query: (upazilaId) => ({
         url: `/locations/upazilas/${upazilaId}/unions`,
-        transformResponse: transformListEnvelope<Union>,
       }),
       providesTags: (_r, _e, id) => [{ type: 'Unions', id }],
     }),

@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/app_localizations.dart';
+import '../../../core/utils/validators.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/primary_button.dart';
+import 'controllers/auth_controller.dart';
+
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _phoneController = TextEditingController();
+
+  bool _touched = false;
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  String? _localize(String? key) {
+    final l = AppLocalizations.of(context)!;
+    switch (key) {
+      case 'phone_required':
+        return l.errorPhoneRequired;
+      case 'phone_invalid':
+        return l.errorPhoneInvalid;
+      default:
+        return null;
+    }
+  }
+
+  void _sendOtp() {
+    setState(() => _touched = true);
+    final valid = Validators.phone(_phoneController.text) == null;
+    if (!valid) return;
+    FocusScope.of(context).unfocus();
+    ref.read(authControllerProvider.notifier).sendOtp(_phoneController.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final auth = ref.watch(authControllerProvider);
+    final backendError = _mapAuthError(l, auth.errorKey);
+    final fieldError =
+        _touched ? _localize(Validators.phone(_phoneController.text)) : null;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l.loginTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(l.loginSubtitle, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 32),
+            AppTextField(
+              controller: _phoneController,
+              label: l.phoneLabel,
+              hint: l.phoneHint,
+              errorText: fieldError ?? backendError,
+              keyboardType: TextInputType.phone,
+              maxLength: 14,
+              prefix: const Padding(
+                padding: EdgeInsets.only(left: 12, right: 4),
+                child: Text('+880', style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) {
+                if (_touched) setState(() {});
+              },
+            ),
+            const SizedBox(height: 24),
+            PrimaryButton(
+              label: l.sendOtp,
+              loading: auth.phase == AuthPhase.sendingOtp,
+              onPressed: auth.busy ? null : _sendOtp,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String? _mapAuthError(AppLocalizations l, String? key) {
+  switch (key) {
+    case 'errorPhoneInvalid':
+      return l.errorPhoneInvalid;
+    case 'errorTooManyRequests':
+      return l.errorTooManyRequests;
+    case 'errorNetwork':
+      return l.errorNetwork;
+    case 'errorUnknown':
+      return l.errorUnknown;
+    default:
+      return null;
+  }
+}

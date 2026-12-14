@@ -1,0 +1,118 @@
+{
+  "@@locale": "en",
+  "appTitle": "BloodBD",
+  "skip": "Skip",
+  "next": "Next",
+  "back": "Back",
+  "submit": "Submit",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "loading": "Loading...",
+  "languageSelectTitle": "Choose your language",
+  "languageSelectSubtitle": "Which language do you want to use",
+  "bangla": "বাংলা",
+  "english": "English",
+  "introTitle1": "One drop can save a life",
+  "introBody1": "Get matched quickly with people who need blood in your area.",
+  "introTitle2": "Find donors nearby",
+  "introBody2": "Search available donors by blood group and location.",
+  "introTitle3": "Safe and private",
+  "introBody3": "Your phone number is only shown to verified users.",
+  "getStarted": "Get started",
+  "loginTitle": "Login with phone",
+  "loginSubtitle": "We will send you an OTP code",
+  "phoneLabel": "Phone number",
+  "phoneHint": "01XXXXXXXXX",
+  "sendOtp": "Send OTP",
+  "resendIn": "Resend in {seconds}s",
+  "resend": "Resend",
+  "otpTitle": "Enter OTP",
+  "otpSubtitle": "Type the 6-digit code sent to {phone}",
+  "verify": "Verify",
+  "wrongOtp": "Wrong code, try again",
+  "codeSent": "Code sent",
+  "registerTitle": "Registration",
+  "stepOf": "Step {current}/{total}",
+  "stepName": "Your information",
+  "stepBlood": "Blood group",
+  "stepLocation": "Your area",
+  "stepDonation": "Donation history",
+  "stepConsent": "Consents",
+  "nameLabel": "Full name",
+  "genderLabel": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "birthDateLabel": "Date of birth",
+  "selectDate": "Select date",
+  "bloodGroupLabel": "Blood group",
+  "districtLabel": "District",
+  "upazilaLabel": "Upazila",
+  "unionLabel": "Union (optional)",
+  "selectDistrict": "Select district",
+  "selectUpazila": "Select upazila",
+  "selectUnion": "Select union",
+  "search": "Search",
+  "lastDonationQuestion": "Have you donated blood before?",
+  "neverDonated": "Never donated",
+  "lastDonationDate": "Last donation date",
+  "availableNow": "I can donate now",
+  "weightLabel": "Weight (kg, optional)",
+  "consentPrivacy": "I read and accept the Privacy Policy",
+  "consentDonorListing": "I agree to appear in donor listings",
+  "consentNotifications": "I agree to receive push notifications",
+  "consentAge18": "I am 18 years or older",
+  "privacyPolicy": "Privacy Policy",
+  "terms": "Terms",
+  "finish": "Finish registration",
+  "registrationSuccess": "Welcome! Your account has been created.",
+  "errorPhoneRequired": "Enter your phone number",
+  "errorPhoneInvalid": "Enter a valid Bangladeshi number (01XXXXXXXXX)",
+  "errorOtpInvalid": "Enter the 6-digit code",
+  "errorNameInvalid": "Name must be at least 3 characters",
+  "errorAgeUnder18": "You must be 18+ to donate",
+  "errorBirthdateRequired": "Select your date of birth",
+  "errorWeightInvalid": "Weight must be 20-200 kg",
+  "errorNetwork": "No internet connection",
+  "errorTimeout": "Timed out, please retry",
+  "errorUnknown": "Something went wrong",
+  "errorTooManyRequests": "Too many attempts, try again later",
+  "errorSessionExpired": "Session expired, please login again",
+  "errorAccountSuspended": "Your account is suspended",
+  "errorAccountRemoved": "This account has been removed",
+  "errorInvalidArea": "Invalid area, select again",
+  "errorValidation": "Please check the form",
+  "emptyGeneric": "Nothing found",
+  "errorGeneric": "Something went wrong",
+  "homeTitle": "Home",
+  "homePlaceholder": "Home screen arrives in Part 9",
+  "logout": "Logout",
+  "darkMode": "Dark mode",
+  "savedOffline": "Showing saved data (offline)",
+  "continueText": "Continue",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+import '../../../core/utils/validators.dart';
+import '../../location/data/location_models.dart';
+
+/// Pure registration form logic (no widgets) so step validation and the
+/// location cascade reset can be unit-tested without the Flutter SDK.
+class RegisterFormState {
+  RegisterFormState();
+
+  // Step 1
+  String name = '';
+  String? gender;
+  DateTime? birthDate;
+
+  // Step 2
+  String? bloodGroup;
+
+  // Step 3
+  District? district;
+  Upazila? upazila;
+  UnionArea? unionArea;
+
+  // Step 4
+  bool neverDonated = true;
+  DateTime? lastDonationDate;
+  bool isAvailable = true;
+  String weightKg = '';
+
+  // Step 5
+  bool consentPrivacy = false;
+  bool consentDonorListing = false;
+  bool consentNotifications = false;
+  bool consentAge18 = false;
+
+  String? nameError;
+  String? birthDateError;
+  String? weightError;
+
+  /// Changing the parent always resets the children.
+  void selectDistrict(District? value) {
+    if (district?.id == value?.id) return;
+    district = value;
+    upazila = null;
+    unionArea = null;
+  }
+
+  void selectUpazila(Upazila? value) {
+    if (upazila?.id == value?.id) return;
+    upazila = value;
+    unionArea = null;
+  }
+
+  void selectUnion(UnionArea? value) {
+    unionArea = value;
+  }
+
+  /// Returns true when the step can be left; fills *Error fields.
+  bool validateStep(int step, {DateTime? now}) {
+    switch (step) {
+      case 1:
+        nameError = Validators.name(name);
+        birthDateError = Validators.birthDate(birthDate, now: now);
+        return nameError == null && birthDateError == null;
+      case 2:
+        return bloodGroup != null;
+      case 3:
+        return district != null && upazila != null;
+      case 4:
+        weightError = Validators.weight(weightKg);
+        if (!neverDonated && lastDonationDate == null) return false;
+        return weightError == null;
+      case 5:
+        return consentPrivacy && consentAge18;
+      default:
+        return false;
+    }
+  }
+
+  Map<String, dynamic> toPayload() {
+    final hasDonated = !neverDonated && lastDonationDate != null;
+    final weight = int.tryParse(weightKg.trim());
+    return {
+      'name': name.trim(),
+      'blood_group': bloodGroup,
+      'gender': gender,
+      'birth_date': birthDate!.toIso8601String().substring(0, 10),
+      'district_id': district!.id,
+      'upazila_id': upazila!.id,
+      if (unionArea != null) 'union_id': unionArea!.id,
+      'last_donation_date':
+          hasDonated ? lastDonationDate!.toIso8601String().substring(0, 10) : null,
+      'is_available': isAvailable,
+      if (weight != null) 'weight_kg': weight,
+      'consents': {
+        'privacy': true,
+        'donor_listing': consentDonorListing,
+        'notifications': consentNotifications,
+        'age18': consentAge18,
+      },
+    };
+  }
+}

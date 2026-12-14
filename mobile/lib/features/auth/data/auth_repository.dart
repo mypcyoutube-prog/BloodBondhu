@@ -1,0 +1,100 @@
+import 'package:dio/dio.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/dio_client.dart';
+import '../../../core/storage/secure_storage.dart';
+import 'user_model.dart';
+
+class AuthRepository {
+  AuthRepository(this._client, this._secure);
+
+  final DioClient _client;
+  final SecureStorage _secure;
+
+  Future<VerifyResult> verifyIdToken(String idToken, {String? deviceInfo}) async {
+    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/verify-token',
+        body: {'idToken': idToken, 'deviceInfo': deviceInfo});
+    final isNew = data['isNewUser'] as bool;
+    if (isNew) {
+      final regToken = data['registrationToken'] as String;
+      await _secure.saveRegistrationToken(regToken);
+      return VerifyResult(isNewUser: true);
+    }
+    await _secure.saveTokens(
+      accessToken: data['accessToken'] as String,
+      refreshToken: data['refreshToken'] as String,
+    );
+    return VerifyResult(
+      isNewUser: false,
+      user: UserModel.fromJson(data['user'] as Map<String, dynamic>),
+    );
+  }
+
+  Future<UserModel> register(Map<String, dynamic> payload) async {
+    final regToken = await _secure.readRegistrationToken();
+    if (regToken == null || regToken.isEmpty) {
+      throw ApiException(statusCode: 401, code: 'session_expired', message: 'registration token missing');
+    }
+    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/register',
+        body: {'registrationToken': regToken, ...payload});
+    await _secure.saveTokens(
+      accessToken: data['accessToken'] as String,
+      refreshToken: data['refreshToken'] as String,
+    );
+    await _secure.saveRegistrationToken('');
+    return UserModel.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
+  Future<String?> refreshTokens() async {
+    final refreshToken = await _secure.readRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) return null;
+    try {
+      final res = await _client.dio.post<dynamic>('/auth/refresh',
+          data: {'refreshToken': refreshToken},
+          options: Options(extra: {'__skipAuth__': true}));
+      final data = DioClient.unwrap<Map<String, dynamic>>(res.data);
+      await _secure.saveTokens(
+        accessToken: data['accessToken'] as String,
+        refreshToken: data['refreshToken'] as String,
+      );
+      return data['accessToken'] as String;
+    } on DioException {
+      return null;
+    }
+  }
+
+  Future<UserModel?> me() async {
+    final data = await _client.request<Map<String, dynamic>>('GET', '/auth/me');
+    return UserModel.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
+  Future<List<RoleSnapshot>> myRoles() async {
+    final data = await _client.request<dynamic>('GET', '/roles/my');
+    final items = (data as List)
+        .map((e) => RoleSnapshot.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return items;
+  }
+
+  Future<void> logout() async {
+    final refreshToken = await _secure.readRefreshToken();
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      try {
+        await _client.request<void>('POST', '/auth/logout', body: {'refreshToken': refreshToken});
+      } on ApiException {
+        // Token may already be invalid; clearing local state is enough.
+      }
+    }
+    await _secure.clearAll();
+  }
+
+  Future<void> saveFcmToken(String token) async {
+    await _client.request<void>('POST', '/auth/fcm-token', body: {'fcmToken': token});
+  }
+}
+
+class VerifyResult {
+  const VerifyResult({required this.isNewUser, this.user});
+
+  final bool isNewUser;
+  final UserModel? user;
+}

@@ -1,0 +1,118 @@
+{
+  "@@locale": "bn",
+  "appTitle": "BloodBD",
+  "skip": "এড়িয়ে যান",
+  "next": "পরবর্তী",
+  "back": "পেছনে",
+  "submit": "জমা দিন",
+  "retry": "আবার চেষ্টা করুন",
+  "cancel": "বাতিল",
+  "ok": "ঠিক আছে",
+  "loading": "লোড হচ্ছে...",
+  "languageSelectTitle": "আপনার ভাষা বেছে নিন",
+  "languageSelectSubtitle": "যে ভাষায় অ্যাপ ব্যবহার করতে চান",
+  "bangla": "বাংলা",
+  "english": "English",
+  "introTitle1": "একটি রক্ত বাঁচাতে পারে",
+  "introBody1": "আপনার এলাকায় যাদের রক্ত দরকার, তাদের সাথে দ্রুত মিলিত হন।",
+  "introTitle2": "কাছের ডোনার খুঁজুন",
+  "introBody2": "রক্তের গ্রুপ ও এলাকা দিয়ে উপলব্ধ ডোনার খুঁজুন।",
+  "introTitle3": "নিরাপদ ও ব্যক্তিগত",
+  "introBody3": "আপনার ফোন নম্বর শুধু অনুমোদিত ব্যবহারকারীরা দেখতে পাবে।",
+  "getStarted": "শুরু করুন",
+  "loginTitle": "ফোন নম্বর দিয়ে লগইন",
+  "loginSubtitle": "আমরা একটি OTP কোড পাঠাবো",
+  "phoneLabel": "ফোন নম্বর",
+  "phoneHint": "01XXXXXXXXX",
+  "sendOtp": "OTP পাঠান",
+  "resendIn": "আবার পাঠান {seconds} সেকেন্ড পরে",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resend": "আবার পাঠান",
+  "otpTitle": "OTP দিন",
+  "otpSubtitle": "{phone} নম্বরে পাঠানো ৬ ডিজিটের কোড লিখুন",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "verify": "যাচাই করুন",
+  "wrongOtp": "কোড ভুল, আবার চেষ্টা করুন",
+  "codeSent": "কোড পাঠানো হয়েছে",
+  "registerTitle": "নিবন্ধন",
+  "stepOf": "ধাপ {current}/{total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepName": "আপনার তথ্য",
+  "stepBlood": "রক্তের গ্রুপ",
+  "stepLocation": "আপনার এলাকা",
+  "stepDonation": "দানের ইতিহাস",
+  "stepConsent": "সম্মতি",
+  "nameLabel": "পুরো নাম",
+  "genderLabel": "লিঙ্গ",
+  "genderMale": "পুরুষ",
+  "genderFemale": "মহিলা",
+  "genderOther": "অন্যান্য",
+  "birthDateLabel": "জন্ম তারিখ",
+  "selectDate": "তারিখ নির্বাচন করুন",
+  "bloodGroupLabel": "রক্তের গ্রুপ",
+  "districtLabel": "জেলা",
+  "upazilaLabel": "উপজেলা",
+  "unionLabel": "ইউনিয়ন (ঐচ্ছিক)",
+  "selectDistrict": "জেলা নির্বাচন করুন",
+  "selectUpazila": "উপজেলা নির্বাচন করুন",
+  "selectUnion": "ইউনিয়ন নির্বাচন করুন",
+  "search": "খুঁজুন",
+  "lastDonationQuestion": "আগে কি কখনো রক্ত দিয়েছেন?",
+  "neverDonated": "কখনো দিইনি",
+  "lastDonationDate": "সর্বশেষ দানের তারিখ",
+  "availableNow": "আমি এখন রক্ত দিতে পারি",
+  "weightLabel": "ওজন (কেজি, ঐচ্ছিক)",
+  "consentPrivacy": "গোপনীয়তা নীতি পড়েছি ও সম্মত",
+  "consentDonorListing": "ডোনার তালিকায় আমার নাম দেখাতে সম্মত",
+  "consentNotifications": "পুশ নোটিফিকেশন নিতে সম্মত",
+  "consentAge18": "আমি ১৮ বছর বা তার বেশি",
+  "privacyPolicy": "গোপনীয়তা নীতি",
+  "terms": "শর্তাবলী",
+  "finish": "নিবন্ধন সম্পন্ন",
+  "registrationSuccess": "স্বাগতম! আপনার অ্যাকাউন্ট তৈরি হয়েছে।",
+  "errorPhoneRequired": "ফোন নম্বর দিন",
+  "errorPhoneInvalid": "সঠিক বাংলাদেশি নম্বর দিন (01XXXXXXXXX)",
+  "errorOtpInvalid": "৬ ডিজিটের কোড দিন",
+  "errorNameInvalid": "নাম কমপক্ষে ৩ অক্ষরের হতে হবে",
+  "errorAgeUnder18": "রক্ত দিতে হলে ১৮+ হতে হবে",
+  "errorBirthdateRequired": "জন্ম তারিখ নির্বাচন করুন",
+  "errorWeightInvalid": "ওজন ২০-২০০ কেজির মধ্যে হতে হবে",
+  "errorNetwork": "ইন্টারনেট সংযোগ নেই",
+  "errorTimeout": "সময় শেষ, আবার চেষ্টা করুন",
+  "errorUnknown": "অপ্রত্যাশিত সমস্যা হয়েছে",
+  "errorTooManyRequests": "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন",
+  "errorSessionExpired": "সেশন শেষ, আবার লগইন করুন",
+  "errorAccountSuspended": "আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ",
+  "errorAccountRemoved": "এই অ্যাকাউন্টটি সরিয়ে ফেলা হয়েছে",
+  "errorInvalidArea": "এলাকা ভুল, আবার নির্বাচন করুন",
+  "errorValidation": "ফর্মের তথ্য যাচাই করুন",
+  "emptyGeneric": "কিছু পাওয়া যায়নি",
+  "errorGeneric": "কিছু একটা ভুল হয়েছে",
+  "homeTitle": "হোম",
+  "homePlaceholder": "হোম স্ক্রিন Part 9 এ আসবে",
+  "logout": "লগআউট",
+  "darkMode": "ডার্ক মোড",
+  "savedOffline": "সংরক্ষিত ডেটা দেখানো হচ্ছে (অফলাইন)",
+  "continueText": "এগিয়ে যান"
+}

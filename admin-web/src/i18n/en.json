@@ -95,6 +95,7 @@
     "verifying": "Verifying...",
     "noAccess": "No admin access",
     "firebaseNotConfigured": "Firebase is not configured — add the VITE_FIREBASE_* variables to admin-web/.env",
+    "devLogin": "Dev login (no OTP, local test)",
     "noAccessHint": "This account has no active moderator role.",
     "otpSent": "OTP sent"
   },

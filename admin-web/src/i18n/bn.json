@@ -94,7 +94,8 @@
     "resendIn": "আবার পাঠাতে পারবেন",
     "verifying": "যাচাই হচ্ছে...",
     "noAccess": "অ্যাডমিন প্রবেশাধিকার নেই",
-    "firebaseNotConfigured": "ফায়ারবেজ সেট আপ করা হয়নি — admin-web/.env ফাইলে VITE_FIREBASE_* ভ্যারিয়েবল যোগ করুন",
+    "firebaseNotConfigured": "ফায়ারবেজ সেট আপ করা হয়েছেনি — admin-web/.env ফাইলে VITE_FIREBASE_* ভ্যারিয়েবল যোগ করুন",
+    "devLogin": "Dev লগইন (OTP ছাড়া, লোকাল টেস্ট)",
     "noAccessHint": "এই অ্যাকাউন্টে কোনো সক্রিয় মডারেটর ভূমিকা নেই।",
     "otpSent": "ওটিপি পাঠানো হয়েছে"
   },

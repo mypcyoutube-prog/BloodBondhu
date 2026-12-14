@@ -23,6 +23,14 @@ export const authApi = createApi({
         transformResponse: transformEnvelope<VerifyTokenResult>,
       }),
     }),
+    devLogin: builder.mutation<VerifyTokenResult, { phone: string }>({
+      query: (body) => ({
+        url: '/auth/dev-login',
+        method: 'POST',
+        body,
+        transformResponse: transformEnvelope<VerifyTokenResult>,
+      }),
+    }),
     refresh: builder.mutation<{ accessToken: string; refreshToken?: string }, { refreshToken: string }>(
       {
         query: (body) => ({
@@ -40,4 +48,4 @@ export const authApi = createApi({
   }),
 });
 
-export const { useVerifyTokenMutation, useRefreshMutation, useRolesMyQuery } = authApi;
+export const { useVerifyTokenMutation, useDevLoginMutation, useRefreshMutation, useRolesMyQuery } = authApi;

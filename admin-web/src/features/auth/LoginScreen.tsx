@@ -21,6 +21,8 @@ export function LoginScreen() {
   const [busy, setBusy] = React.useState(false);
   const [confirmation, setConfirmation] = React.useState<ConfirmationResult | null>(null);
   const [verifyToken] = authApi.useVerifyTokenMutation();
+  const [devLogin] = authApi.useDevLoginMutation();
+  const devMode = import.meta.env.VITE_DEV_LOGIN === '1';
 
   const verifierRef = React.useRef<RecaptchaVerifier | null>(null);
 
@@ -84,6 +86,23 @@ export function LoginScreen() {
     }
   };
 
+  const devLoginHandler = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await devLogin({ phone: phone.trim() }).unwrap();
+      if (!result.user || !result.accessToken || !result.refreshToken) {
+        setError(t('auth.noAccess'));
+        return;
+      }
+      await enterAdmin(result.accessToken, result.refreshToken, result.user);
+    } catch (e) {
+      setError(extractErrorMessage(e) ?? t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const verifyOtp = async () => {
     if (!confirmation) return;
     setError(null);
@@ -129,6 +148,11 @@ export function LoginScreen() {
             <Button className="w-full" onClick={sendOtp} disabled={busy}>
               {t('auth.sendOtp')}
             </Button>
+            {devMode && (
+              <Button variant="outline" className="w-full" onClick={devLoginHandler} disabled={busy}>
+                {t('auth.devLogin')}
+              </Button>
+            )}
           </div>
         ) : (
           <div className="space-y-3">

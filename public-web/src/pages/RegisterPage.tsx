@@ -6,7 +6,6 @@ import { useRegisterMutation } from '@/api/authApi';
 import { setSession, getSession } from '@/lib/auth-store';
 import { useSeo } from '@/lib/seo';
 import { Button, Card, Input, Label, Select } from '@/components/ui';
-import { BloodGroupSelector } from '@/components/BloodGroupSelector';
 import { errMessage, errCode } from '@/api/baseApi';
 
 const STEPS = [1, 2, 3] as const;
@@ -183,8 +182,15 @@ export function RegisterPage() {
         {step === 2 ? (
           <>
             <div className="space-y-1.5">
-              <Label>{t('auth.bloodGroup')}</Label>
-              <BloodGroupSelector value={blood} onChange={setBlood} />
+              <Label htmlFor="reg-blood">{t('auth.bloodGroup')}</Label>
+              <Select id="reg-blood" value={blood} onChange={(e) => setBlood(e.target.value)}>
+                <option value="">—</option>
+                {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </Select>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">

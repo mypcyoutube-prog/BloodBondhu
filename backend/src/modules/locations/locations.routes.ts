@@ -19,7 +19,7 @@ const searchQuery = z.object({ q: z.string().trim().min(1).max(80), limit: z.coe
 router.get(
   '/districts',
   asyncHandler(async (_req, res) => {
-    ok(res, await listDistricts());
+    ok(res, { items: await listDistricts() });
   })
 );
 
@@ -29,7 +29,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const rows = await listUpazilas(Number(req.params.id));
     if (rows.length === 0) throw new AppError(404, 'not_found', 'District does not exist');
-    ok(res, rows);
+    ok(res, { items: rows });
   })
 );
 
@@ -39,7 +39,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const rows = await listUnions(Number(req.params.id));
     if (rows.length === 0) throw new AppError(404, 'not_found', 'Upazila does not exist');
-    ok(res, rows);
+    ok(res, { items: rows });
   })
 );
 

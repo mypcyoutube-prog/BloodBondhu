@@ -37,6 +37,30 @@ export interface AdminSession {
 let session: AdminSession | null = null;
 const listeners = new Set<() => void>();
 
+const REFRESH_TOKEN_KEY = 'bloodbd_admin_rt';
+
+function persistRefreshToken(refreshToken: string): void {
+  try {
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  } catch {
+  }
+}
+
+export function getStoredRefreshToken(): string | null {
+  try {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function removeStoredRefreshToken(): void {
+  try {
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+  } catch {
+  }
+}
+
 function notify() {
   for (const fn of listeners) fn();
 }
@@ -55,6 +79,7 @@ export function getRefreshToken(): string | null {
 
 export function setSession(next: AdminSession): void {
   session = next;
+  persistRefreshToken(next.refreshToken);
   notify();
 }
 
@@ -74,6 +99,7 @@ export function setRoles(roles: AdminRoleRow[]): void {
 
 export function clearSession(): void {
   session = null;
+  removeStoredRefreshToken();
   notify();
 }
 

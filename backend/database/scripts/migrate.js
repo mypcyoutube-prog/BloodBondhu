@@ -26,7 +26,8 @@ async function runMigrations(log = console.log) {
     port: Number(DB_PORT),
     user: DB_USER,
     password: DB_PASSWORD,
-    multipleStatements: true
+    multipleStatements: true,
+    allowPublicKeyRetrieval: true
   });
 
   await conn.query(

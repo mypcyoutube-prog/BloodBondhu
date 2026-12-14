@@ -30,7 +30,8 @@ async function main() {
     port: DB_PORT,
     user: DB_USER,
     password: DB_PASSWORD,
-    multipleStatements: true
+    multipleStatements: true,
+    allowPublicKeyRetrieval: true
   });
 
   console.log(`Dropping database ${DB_NAME} ...`);
@@ -46,7 +47,8 @@ async function main() {
     user: DB_USER,
     password: DB_PASSWORD,
     database: DB_NAME,
-    charset: 'utf8mb4'
+    charset: 'utf8mb4',
+    allowPublicKeyRetrieval: true
   });
   await seedLocations(seeded);
   await seedBadges(seeded);

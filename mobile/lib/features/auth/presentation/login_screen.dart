@@ -24,6 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   bool _touched = false;
   AppInfo? _config;
+  bool _configFailed = false;
 
   @override
   void initState() {
@@ -33,19 +34,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   /// The admin panel Settings decides the login mode: when the SMS gateway
   /// OTP is enabled we use Firebase OTP, otherwise phone + password.
-  /// Defaults to the OTP flow while loading or when the check fails, so the
-  /// screen never gets stuck.
+  /// Same rule as the public website: only an explicit otp_enabled=true
+  /// switches to OTP; loading or a failed check falls back to password mode.
   Future<void> _loadConfig() async {
     try {
       final info = await ref.read(moderationRepositoryProvider).appConfig();
       if (!mounted) return;
       setState(() => _config = info);
     } catch (_) {
-      // Keep the default (OTP) mode.
+      if (!mounted) return;
+      setState(() => _configFailed = true);
     }
   }
 
-  bool get _otpMode => _config?.otpEnabled ?? true;
+  bool get _loadingConfig => _config == null && !_configFailed;
+  bool get _otpMode => _config?.otpEnabled == true;
 
   @override
   void dispose() {
@@ -91,6 +94,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final backendError = _mapAuthError(l, auth.errorKey);
     final fieldError =
         _touched ? _localize(Validators.phone(_phoneController.text)) : null;
+
+    if (_loadingConfig) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l.loginTitle)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l.loginTitle)),

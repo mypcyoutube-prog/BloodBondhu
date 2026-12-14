@@ -18,7 +18,14 @@ const envSchema = z.object({
   FIREBASE_SERVICE_ACCOUNT_PATH: z.string().optional(),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
 
-  DEV_AUTH_BYPASS: z.enum(['true', 'false']).default('false')
+  DEV_AUTH_BYPASS: z.enum(['true', 'false']).default('false'),
+
+  // Part 5: donor search, contact privacy, uploads
+  DONATION_GAP_DAYS: z.coerce.number().int().positive().default(90),
+  FEMALE_GAP_DAYS: z.coerce.number().int().positive().optional(),
+  MAX_CONTACT_REVEALS_PER_DAY: z.coerce.number().int().positive().default(20),
+  UPLOAD_DIR: z.string().default('./uploads'),
+  PUBLIC_BASE_URL: z.string().default('')
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,0 +1,107 @@
+import { Request, Response } from 'express';
+import { pool } from '../../config/db';
+import { ok } from '../../utils/response';
+import { asyncHandler } from '../../utils/asyncHandler';
+import { writeAudit } from '../audit/audit';
+import {
+  findSelfUser,
+  getPublicUser,
+  listMyDonations,
+  myBadges,
+  requestAccountDeletion,
+  toPublicCard,
+  updateProfile
+} from './users.service';
+import { assertValidImage, photoStorage } from './photo.service';
+
+export const getMe = asyncHandler(async (req: Request, res: Response) => {
+  ok(res, await findSelfUser(req.user!.id));
+});
+
+export const patchMe = asyncHandler(async (req: Request, res: Response) => {
+  const updated = await updateProfile(req.user!.id, req.body as Record<string, unknown>);
+  await writeAudit({
+    actorId: req.user!.id,
+    action: 'user.profile_updated',
+    targetType: 'user',
+    targetId: req.user!.id,
+    details: { fields: Object.keys(req.body as Record<string, unknown>) },
+    ip: req.ip ?? null
+  });
+  ok(res, updated);
+});
+
+export const patchAvailability = asyncHandler(async (req: Request, res: Response) => {
+  const { is_available } = req.body as { is_available: boolean };
+  await poolUpdate(req.user!.id, { is_available: is_available ? 1 : 0 });
+  ok(res, { is_available });
+});
+
+export const patchLastDonation = asyncHandler(async (req: Request, res: Response) => {
+  const { date } = req.body as { date: string };
+  if (new Date(date) > new Date(new Date().toDateString())) {
+    res.status(422).json({
+      success: false,
+      error: { code: 'invalid_date', message: 'Last donation date cannot be in the future' }
+    });
+    return;
+  }
+  await poolUpdate(req.user!.id, { last_donation_date: date });
+  ok(res, { last_donation_date: date });
+});
+
+function poolUpdate(userId: number, fields: Record<string, unknown>): Promise<unknown> {
+  const columns = Object.keys(fields);
+  const sets = columns.map((c) => `\`${c}\` = ?`).join(', ');
+  return pool.execute(`UPDATE users SET ${sets} WHERE id = ?`, [...columns.map((c) => fields[c]), userId] as any[]);
+}
+
+export const deleteMe = asyncHandler(async (req: Request, res: Response) => {
+  const { reason } = (req.body ?? {}) as { reason?: string };
+  const result = await requestAccountDeletion(req.user!.id, reason);
+  ok(res, result);
+});
+
+export const myDonations = asyncHandler(async (req: Request, res: Response) => {
+  const page = Number(req.query.page ?? 1);
+  const limit = Number(req.query.limit ?? 20);
+  ok(res, await listMyDonations(req.user!.id, page, limit));
+});
+
+export const myBadgesHandler = asyncHandler(async (req: Request, res: Response) => {
+  ok(res, await myBadges(req.user!.id));
+});
+
+export const getPublicUserHandler = asyncHandler(async (req: Request, res: Response) => {
+  const row = await getPublicUser(Number(req.params.id));
+  ok(res, toPublicCard(row));
+});
+
+export const uploadPhoto = asyncHandler(async (req: Request, res: Response) => {
+  const file = req.file;
+  if (!file) {
+    res.status(422).json({
+      success: false,
+      error: { code: 'file_required', message: 'Attach an image file in the photo field' }
+    });
+    return;
+  }
+  assertValidImage(file.mimetype, file.size);
+
+  const self = await findSelfUser(req.user!.id);
+  const oldUrl = self.photo_url;
+  const url = await photoStorage.save(file.buffer, file.originalname);
+  await poolUpdate(req.user!.id, { photo_url: url });
+  await photoStorage.deleteIfOwned(oldUrl);
+
+  await writeAudit({
+    actorId: req.user!.id,
+    action: 'user.photo_updated',
+    targetType: 'user',
+    targetId: req.user!.id,
+    details: {},
+    ip: req.ip ?? null
+  });
+
+  ok(res, { photo_url: url });
+});

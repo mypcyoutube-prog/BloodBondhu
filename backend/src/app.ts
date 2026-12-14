@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
+import path from 'path';
 import { env } from './config/env';
 import { pool } from './config/db';
 import { generalLimiter } from './middleware/rateLimit';
@@ -12,6 +13,11 @@ import { asyncHandler } from './utils/asyncHandler';
 import { ok } from './utils/response';
 import authRoutes from './modules/auth/auth.routes';
 import rolesRoutes from './modules/roles/roles.routes';
+import locationsRoutes from './modules/locations/locations.routes';
+import usersRoutes from './modules/users/users.routes';
+import donorsRoutes from './modules/donors/donors.routes';
+import donationsRoutes from './modules/donations/donations.routes';
+import adminUsersRoutes from './modules/admin/admin.users.routes';
 
 export function buildApp(): express.Express {
   const app = express();
@@ -42,6 +48,18 @@ export function buildApp(): express.Express {
 
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1', rolesRoutes);
+  app.use('/api/v1/locations', locationsRoutes);
+  app.use('/api/v1/users', usersRoutes);
+  app.use('/api/v1/donors', donorsRoutes);
+  app.use('/api/v1/donations', donationsRoutes);
+  app.use('/api/v1/admin', adminUsersRoutes);
+
+  if (env.NODE_ENV !== 'test') {
+    app.use(
+      '/uploads',
+      express.static(path.resolve(env.UPLOAD_DIR), { maxAge: '7d', fallthrough: false })
+    );
+  }
 
   app.use(notFound);
   app.use(errorHandler);

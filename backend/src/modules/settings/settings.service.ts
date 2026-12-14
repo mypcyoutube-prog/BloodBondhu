@@ -1,0 +1,137 @@
+import { z } from 'zod';
+import { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import { pool } from '../../config/db';
+import { AppError } from '../../utils/AppError';
+import { env } from '../../config/env';
+import { writeAudit } from '../audit/audit';
+
+/*
+ * Runtime settings overrides for the values that used to be env-only.
+ * GET  /admin/settings  -> merged view (env default <- DB override) + meta
+ * PUT  /admin/settings  -> upsert overrides (validated), audit-logged.
+ *
+ * NOTE: services still read env directly; wiring getValue() into every
+ * consumer is deliberately left as a follow-up so no behaviour changes
+ * silently when a value is edited.
+ */
+
+export const SETTING_KEYS = [
+  'donation_gap_days',
+  'female_gap_days',
+  'max_requests_per_day',
+  'report_threshold',
+  'escalate_union_minutes',
+  'escalate_upazila_minutes',
+  'purge_after_days',
+  'max_broadcasts_per_day',
+  'broadcast_needs_approval',
+  'max_assistants_per_district',
+  'max_contact_reveals_per_day',
+  'shortage_threshold'
+] as const;
+
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
+const ENV_DEFAULTS: Record<SettingKey, string> = {
+  donation_gap_days: String(env.DONATION_GAP_DAYS),
+  female_gap_days: env.FEMALE_GAP_DAYS ? String(env.FEMALE_GAP_DAYS) : '',
+  max_requests_per_day: String(env.MAX_REQUESTS_PER_DAY),
+  report_threshold: String(env.REPORT_THRESHOLD),
+  escalate_union_minutes: String(env.ESCALATE_UNION_MINUTES),
+  escalate_upazila_minutes: String(env.ESCALATE_UPAZILA_MINUTES),
+  purge_after_days: String(env.PURGE_AFTER_DAYS),
+  max_broadcasts_per_day: String(env.MAX_BROADCASTS_PER_DAY),
+  broadcast_needs_approval: env.BROADCAST_NEEDS_APPROVAL,
+  max_assistants_per_district: '3',
+  max_contact_reveals_per_day: String(env.MAX_CONTACT_REVEALS_PER_DAY),
+  shortage_threshold: String(env.SHORTAGE_THRESHOLD)
+};
+
+const VALUE_SCHEMA: Record<SettingKey, z.ZodTypeAny> = {
+  donation_gap_days: z.coerce.number().int().min(30).max(365),
+  female_gap_days: z.union([z.literal(''), z.coerce.number().int().min(30).max(365)]),
+  max_requests_per_day: z.coerce.number().int().min(1).max(20),
+  report_threshold: z.coerce.number().int().min(1).max(20),
+  escalate_union_minutes: z.coerce.number().int().min(5).max(720),
+  escalate_upazila_minutes: z.coerce.number().int().min(15).max(1440),
+  purge_after_days: z.coerce.number().int().min(7).max(365),
+  max_broadcasts_per_day: z.coerce.number().int().min(1).max(20),
+  broadcast_needs_approval: z.enum(['true', 'false']),
+  max_assistants_per_district: z.coerce.number().int().min(1).max(10),
+  max_contact_reveals_per_day: z.coerce.number().int().min(1).max(100),
+  shortage_threshold: z.coerce.number().int().min(1).max(100)
+};
+
+type MetaRow = RowDataPacket & {
+  setting_key: string;
+  setting_value: string;
+  updated_by: number | null;
+  updated_at: Date;
+};
+
+export async function listSettings() {
+  const [rows] = await pool.execute<MetaRow[]>(
+    'SELECT setting_key, setting_value, updated_by, updated_at FROM app_settings'
+  );
+  const overrides = new Map(rows.map((r) => [r.setting_key, r]));
+  return SETTING_KEYS.map((key) => {
+    const override = overrides.get(key);
+    return {
+      key,
+      value: override ? override.setting_value : ENV_DEFAULTS[key],
+      overridden: Boolean(override),
+      updated_by: override ? override.updated_by : null,
+      updated_at: override ? override.updated_at : null
+    };
+  });
+}
+
+export async function updateSettings(
+  actorId: number,
+  input: Record<string, string | number | boolean>
+) {
+  const entries = Object.entries(input);
+  if (entries.length === 0) {
+    throw new AppError(422, 'validation_error', 'No settings provided');
+  }
+  for (const [key, rawValue] of entries) {
+    if (!(SETTING_KEYS as readonly string[]).includes(key)) {
+      throw new AppError(422, 'validation_error', `Unknown setting: ${key}`);
+    }
+    const value = rawValue === true ? 'true' : rawValue === false ? 'false' : String(rawValue);
+    const parsed = VALUE_SCHEMA[key as SettingKey].safeParse(value);
+    if (!parsed.success) {
+      throw new AppError(422, 'validation_error', `Invalid value for ${key}`);
+    }
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    for (const [key, rawValue] of entries) {
+      const value =
+        rawValue === true ? 'true' : rawValue === false ? 'false' : String(rawValue);
+      await connection.execute<ResultSetHeader>(
+        `INSERT INTO app_settings (setting_key, setting_value, updated_by)
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)`,
+        [key, value, actorId]
+      );
+    }
+    await connection.commit();
+  } catch (err) {
+    await connection.rollback();
+    throw err;
+  } finally {
+    connection.release();
+  }
+
+  await writeAudit({
+    actorId,
+    action: 'settings.update',
+    targetType: 'settings',
+    details: { settings: input }
+  });
+
+  return listSettings();
+}

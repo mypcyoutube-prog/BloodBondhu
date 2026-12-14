@@ -232,3 +232,52 @@ export async function markInterest(userId: number, eventId: number): Promise<voi
     // duplicate interest is fine
   }
 }
+
+export async function adminList(
+  assignments: Assignment[],
+  filters: { status?: string; days?: number },
+  page: number,
+  limit: number
+): Promise<{ items: EventRow[]; total: number }> {
+  const where: string[] = ['e.deleted_at IS NULL'];
+  const params: unknown[] = [];
+  if (filters.status) {
+    where.push('e.status = ?');
+    params.push(filters.status);
+  }
+  if (filters.days !== undefined) {
+    where.push('e.starts_at >= DATE_SUB(NOW(), INTERVAL ? DAY)');
+    params.push(filters.days);
+  }
+  if (!assignments.some((a) => a.scope_type === 'country')) {
+    const scopeParts: string[] = [];
+    for (const a of assignments) {
+      if (a.scope_type === 'district') {
+        scopeParts.push('e.district_id = ?');
+        params.push(a.scope_id);
+      } else if (a.scope_type === 'upazila') {
+        scopeParts.push('e.upazila_id = ?');
+        params.push(a.scope_id);
+      } else if (a.scope_type === 'union') {
+        scopeParts.push('e.union_id = ?');
+        params.push(a.scope_id);
+      }
+    }
+    if (scopeParts.length === 0) {
+      return { items: [], total: 0 };
+    }
+    where.push(`(${scopeParts.join(' OR ')})`);
+  }
+  const whereSql = `WHERE ${where.join(' AND ')}`;
+  const offset = (page - 1) * limit;
+  const [items] = await pool.query<RowDataPacket[]>(
+    `SELECT e.*, (SELECT COUNT(*) FROM event_interests i WHERE i.event_id = e.id) AS interest_count
+       FROM events e ${whereSql} ORDER BY e.starts_at DESC LIMIT ? OFFSET ?`,
+    [...params, limit, offset]
+  );
+  const [totals] = await pool.query<RowDataPacket[]>(
+    `SELECT COUNT(*) AS c FROM events e ${whereSql}`,
+    params
+  );
+  return { items: items as EventRow[], total: Number(totals[0].c) };
+}

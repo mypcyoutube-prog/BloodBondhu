@@ -1,0 +1,133 @@
+import * as React from 'react';
+import { useTranslation } from 'react-i18next';
+import { useGetQuery, useUpdateMutation, type SettingRow } from '@/api/settingsApi';
+import { auditApi } from '@/api/auditApi';
+import { Card, CardContent, CardHeader, CardTitle, Table, Th, Td } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input, Label } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/card';
+import { EmptyState } from '@/components/EmptyState';
+import { formatDateTime } from '@/lib/utils';
+
+const BOOLEAN_KEYS = new Set(['broadcast_needs_approval']);
+
+export function SettingsPage() {
+  const { t } = useTranslation();
+  const { data, isLoading } = useGetQuery();
+  const [update, { isLoading: saving }] = useUpdateMutation();
+  const [draft, setDraft] = React.useState<Record<string, string>>({});
+  const [saved, setSaved] = React.useState(false);
+
+  const items = data?.items ?? [];
+
+  React.useEffect(() => {
+    if (items.length > 0) {
+      const d: Record<string, string> = {};
+      items.forEach((s) => {
+        d[s.key] = s.value;
+      });
+      setDraft(d);
+    }
+  }, [data]);
+
+  const history = auditApi.useListQuery({ action: 'settings.update', limit: 10 });
+
+  const dirty = items.filter((s) => draft[s.key] !== undefined && draft[s.key] !== s.value);
+
+  const save = async () => {
+    const settings: Record<string, string> = {};
+    dirty.forEach((s) => {
+      settings[s.key] = draft[s.key];
+    });
+    await update({ settings });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+        <div className="flex items-center gap-2">
+          {saved ? <span className="text-sm text-green-600">{t('settings.saved')}</span> : null}
+          <Button onClick={save} disabled={saving || dirty.length === 0}>
+            {t('common.save')} ({dirty.length})
+          </Button>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (
+        <Card>
+          <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
+            {items.map((s: SettingRow) => (
+              <div key={s.key} className="space-y-1.5">
+                <Label htmlFor={s.key}>
+                  {t(`settings.keys.${s.key}`, s.key)}
+                  {s.overridden ? (
+                    <span className="ml-2 text-xs text-amber-600">{t('settings.override')}</span>
+                  ) : (
+                    <span className="ml-2 text-xs text-muted-foreground">{t('settings.default')}</span>
+                  )}
+                </Label>
+                {BOOLEAN_KEYS.has(s.key) ? (
+                  <select
+                    id={s.key}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={draft[s.key] ?? s.value}
+                    onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })}
+                  >
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                  </select>
+                ) : (
+                  <Input
+                    id={s.key}
+                    dir="ltr"
+                    type={s.key.includes('minutes') || s.key.includes('days') || s.key.includes('max_') || s.key.includes('threshold') ? 'number' : 'text'}
+                    value={draft[s.key] ?? s.value}
+                    onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })}
+                  />
+                )}
+                {s.updated_at ? (
+                  <p className="text-xs text-muted-foreground">{formatDateTime(s.updated_at)}</p>
+                ) : null}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('settings.history')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {(history.data?.items ?? []).length === 0 ? (
+            <EmptyState title={t('settings.history')} />
+          ) : (
+            <Table>
+              <thead className="border-b bg-muted/50">
+                <tr>
+                  <Th>{t('common.date')}</Th>
+                  <Th>{t('auditLogs.details')}</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {(history.data?.items ?? []).map((h) => (
+                  <tr key={h.id} className="border-b">
+                    <Td className="whitespace-nowrap">{formatDateTime(h.created_at)}</Td>
+                    <Td className="text-xs" dir="ltr">
+                      {h.details}
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

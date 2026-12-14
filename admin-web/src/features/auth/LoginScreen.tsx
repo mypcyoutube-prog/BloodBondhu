@@ -1,0 +1,164 @@
+import * as React from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { Button } from '@/components/ui/button';
+import { Input, Label } from '@/components/ui/input';
+import { authApi } from '@/api/authApi';
+import { setSession, type AdminRoleRow } from '@/lib/auth-store';
+import { highestRole } from '@/lib/permissions';
+import { extractErrorMessage } from '@/api/baseApi';
+
+export function LoginScreen() {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [step, setStep] = React.useState<'phone' | 'otp'>('phone');
+  const [phone, setPhone] = React.useState('');
+  const [otp, setOtp] = React.useState('');
+  const [error, setError] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [confirmation, setConfirmation] = React.useState<ConfirmationResult | null>(null);
+  const [verifyToken] = authApi.useVerifyTokenMutation();
+
+  const verifierRef = React.useRef<RecaptchaVerifier | null>(null);
+
+  const setupRecaptcha = React.useCallback(() => {
+    if (!verifierRef.current) {
+      verifierRef.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+      });
+    }
+    return verifierRef.current;
+  }, []);
+
+  const enterAdmin = React.useCallback(
+    async (accessToken: string, refreshToken: string, user: NonNullable<Parameters<typeof setSession>[0]['user']>) => {
+      let roles: AdminRoleRow[] = [];
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1'}/roles/my`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (res.ok) {
+          const json = await res.json();
+          roles = json?.data ?? [];
+        }
+      } catch {
+        roles = [];
+      }
+      const activeRoles = roles.filter((r) => r.status === 'active');
+      if (highestRole(activeRoles.map((r) => r.role)) === null) {
+        setError(t('auth.noAccess'));
+        return;
+      }
+      setSession({ user, accessToken, refreshToken, roles });
+      const from = (location.state as { from?: string } | null)?.from ?? '/';
+      navigate(from, { replace: true });
+    },
+    [navigate, location.state, t]
+  );
+
+  const sendOtp = async () => {
+    setError(null);
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setError(t('auth.phonePlaceholder'));
+      return;
+    }
+    setBusy(true);
+    try {
+      const verifier = setupRecaptcha();
+      const e164 = `+880${digits.replace(/^0+/, '')}`;
+      const conf = await signInWithPhoneNumber(auth, e164, verifier);
+      setConfirmation(conf);
+      setStep('otp');
+    } catch (e) {
+      setError(extractErrorMessage(e) ?? t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyOtp = async () => {
+    if (!confirmation) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const cred = await confirmation.confirm(otp);
+      const idToken = await cred.user.getIdToken();
+      const result = await verifyToken({ idToken, deviceInfo: 'admin-web' }).unwrap();
+      if (result.isNewUser || !result.user || !result.accessToken || !result.refreshToken) {
+        setError(t('auth.noAccess'));
+        return;
+      }
+      await enterAdmin(result.accessToken, result.refreshToken, result.user);
+    } catch (e) {
+      setError(extractErrorMessage(e) ?? t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+      <div className="w-full max-w-sm space-y-6 rounded-lg border bg-card p-6 shadow-sm">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-primary">{t('auth.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('auth.subtitle')}</p>
+        </div>
+
+        {step === 'phone' ? (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="phone">{t('auth.phoneLabel')}</Label>
+              <Input
+                id="phone"
+                dir="ltr"
+                inputMode="tel"
+                placeholder={t('auth.phonePlaceholder')}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && sendOtp()}
+              />
+            </div>
+            <Button className="w-full" onClick={sendOtp} disabled={busy}>
+              {t('auth.sendOtp')}
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="otp">{t('auth.otpLabel')}</Label>
+              <Input
+                id="otp"
+                dir="ltr"
+                inputMode="numeric"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && verifyOtp()}
+              />
+            </div>
+            <Button className="w-full" onClick={verifyOtp} disabled={busy || otp.length < 6}>
+              {busy ? t('auth.verifying') : t('auth.verify')}
+            </Button>
+            <Button variant="link" className="w-full" onClick={() => setStep('phone')}>
+              {t('auth.resend')}
+            </Button>
+          </div>
+        )}
+
+        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        <div id="recaptcha-container" />
+        <button
+          type="button"
+          className="hidden"
+          onClick={() => i18n.changeLanguage(i18n.language.startsWith('bn') ? 'en' : 'bn')}
+        >
+          lang
+        </button>
+      </div>
+    </div>
+  );
+}

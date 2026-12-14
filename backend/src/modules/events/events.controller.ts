@@ -52,3 +52,18 @@ export const interest = asyncHandler(async (req: Request, res: Response): Promis
   await service.markInterest(req.user!.id, Number(req.params.id));
   ok(res, { event_id: Number(req.params.id), interested: true });
 });
+
+export const listAdmin = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const page = Number(req.query.page ?? 1);
+  const limit = Number(req.query.limit ?? 20);
+  const { items, total } = await service.adminList(
+    scopeOf(req),
+    {
+      status: req.query.status ? String(req.query.status) : undefined,
+      days: req.query.days !== undefined ? Number(req.query.days) : undefined
+    },
+    page,
+    limit
+  );
+  ok(res, { items, page, limit, total });
+});

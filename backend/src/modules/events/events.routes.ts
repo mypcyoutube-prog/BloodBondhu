@@ -12,6 +12,11 @@ publicRouter.post('/:id/interest', validate(idParamSchema, 'params'), ctrl.inter
 
 const adminRouter = Router();
 adminRouter.use(authenticate);
+adminRouter.get(
+  '/events',
+  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  ctrl.listAdmin
+);
 adminRouter.post(
   '/events',
   requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),

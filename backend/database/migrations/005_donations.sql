@@ -16,7 +16,6 @@ CREATE TABLE donations (
   KEY idx_donations_donor (donor_id, donated_at),
   KEY idx_donations_request (request_id),
   KEY idx_donations_area_date (district_id, donated_at),
-  CONSTRAINT chk_donations_date CHECK (donated_at <= CURDATE()),
   CONSTRAINT fk_donations_donor
     FOREIGN KEY (donor_id) REFERENCES users (id)
     ON DELETE CASCADE ON UPDATE CASCADE,

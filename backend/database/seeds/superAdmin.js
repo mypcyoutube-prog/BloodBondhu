@@ -15,13 +15,19 @@ async function seedSuperAdmin(conn) {
     );
   }
 
+  const [[district]] = await conn.query('SELECT id FROM districts ORDER BY id LIMIT 1');
+  const [[upazila]] = await conn.query(
+    'SELECT id FROM upazilas WHERE district_id = ? ORDER BY is_district_sadar DESC, id LIMIT 1',
+    [district.id]
+  );
+
   await conn.query(
     `INSERT INTO users
        (phone, name, blood_group, gender, birth_date, district_id, upazila_id,
         is_available, status, consent_privacy, consent_donor_listing, consent_notifications, consent_age18)
-     VALUES (?, ?, 'O+', 'other', '1990-01-01', 1, 1, 0, 'active', 1, 0, 1, 1)
+     VALUES (?, ?, 'O+', 'other', '1990-01-01', ?, ?, 0, 'active', 1, 0, 1, 1)
      ON DUPLICATE KEY UPDATE name = VALUES(name), status = 'active'`,
-    [phone, name]
+    [phone, name, district.id, upazila.id]
   );
 
   const [[user]] = await conn.query('SELECT id FROM users WHERE phone = ? LIMIT 1', [phone]);

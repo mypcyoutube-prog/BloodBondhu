@@ -1,5 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQuery, transformEnvelope, toQuery } from './baseApi';
+import { baseQuery, transformEnvelope, transformListEnvelope, toQuery } from './baseApi';
 
 export interface PublicStats {
   donors: number;
@@ -108,18 +108,18 @@ export const publicApi = createApi({
       })
     }),
     districts: builder.query<{ items: LocationRow[] }, void>({
-      query: () => ({ url: '/locations/districts', transformResponse: transformEnvelope<{ items: LocationRow[] }> })
+      query: () => ({ url: '/locations/districts', transformResponse: transformListEnvelope<LocationRow> })
     }),
     upazilas: builder.query<{ items: LocationRow[] }, number>({
       query: (districtId) => ({
         url: `/locations/districts/${districtId}/upazilas`,
-        transformResponse: transformEnvelope<{ items: LocationRow[] }>
+        transformResponse: transformListEnvelope<LocationRow>
       })
     }),
     unions: builder.query<{ items: LocationRow[] }, number>({
       query: (upazilaId) => ({
         url: `/locations/upazilas/${upazilaId}/unions`,
-        transformResponse: transformEnvelope<{ items: LocationRow[] }>
+        transformResponse: transformListEnvelope<LocationRow>
       })
     }),
     donors: builder.query<

@@ -21,7 +21,7 @@ export interface PublicRequestRow {
 }
 
 const PUBLIC_REQUEST_FIELDS = `
-  br.id, br.blood_group, br.bags, br.hospital_name, br.is_urgent,
+  br.id, br.blood_group, br.bags_needed AS bags, br.hospital_name, br.is_urgent,
   br.needed_by, br.created_at, br.status,
   d.name_bn AS district_bn, d.name_en AS district_en,
   u.name_bn AS upazila_bn, u.name_en AS upazila_en,
@@ -110,7 +110,7 @@ export async function publicHospitals(opts: {
     params.push(opts.type);
   }
   if (opts.q) {
-    where.push('(h.name LIKE ? OR h.name_bn LIKE ?)');
+    where.push('(h.name_bn LIKE ? OR h.name_en LIKE ?)');
     const like = `%${opts.q}%`;
     params.push(like, like);
   }
@@ -121,14 +121,14 @@ export async function publicHospitals(opts: {
   );
   const offset = (opts.page - 1) * opts.limit;
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT h.id, h.name, h.name_bn, h.type, h.map_link,
+    `SELECT h.id, h.name_en AS name, h.name_bn, h.type, h.map_link,
             d.name_bn AS district_bn, d.name_en AS district_en,
             up.name_bn AS upazila_bn, up.name_en AS upazila_en
      FROM hospitals h
      LEFT JOIN districts d ON d.id = h.district_id
      LEFT JOIN upazilas up ON up.id = h.upazila_id
      WHERE ${whereSql}
-     ORDER BY h.name
+     ORDER BY h.name_bn
      LIMIT ? OFFSET ?`,
     [...params, opts.limit, offset]
   );
@@ -156,7 +156,8 @@ export async function publicEvents(opts: { district_id?: number; days: number })
     params.push(opts.district_id);
   }
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT e.id, e.title, e.description, e.venue, e.starts_at, e.interest_count,
+    `SELECT e.id, COALESCE(e.title_en, e.title_bn) AS title, e.description, e.venue, e.starts_at,
+            (SELECT COUNT(*) FROM event_interests ei WHERE ei.event_id = e.id) AS interest_count,
             d.name_bn AS district_bn, d.name_en AS district_en,
             up.name_bn AS upazila_bn, up.name_en AS upazila_en
      FROM events e

@@ -36,3 +36,4 @@ android/.gradle/
 # Database dumps
 *.sql.gz
 *.dump
+.local-mysql/

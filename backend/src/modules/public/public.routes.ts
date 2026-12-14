@@ -26,7 +26,7 @@ const idParam = z.object({ id: z.coerce.number().int().positive() });
 
 const hospitalQuery = z.object({
   district_id: z.coerce.number().int().positive().optional(),
-  type: z.enum(['hospital', 'blood_bank', 'diagnostic']).optional(),
+  type: z.enum(['hospital', 'blood_bank', 'clinic']).optional(),
   q: z.string().trim().max(120).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(20)

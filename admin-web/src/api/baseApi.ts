@@ -96,6 +96,11 @@ export function transformEnvelope<T>(res: unknown): T {
   return (res as { data: T }).data;
 }
 
+export function transformListEnvelope<T>(res: unknown): { items: T[] } {
+  const d = transformEnvelope<unknown>(res);
+  return Array.isArray(d) ? { items: d as T[] } : (d as { items: T[] });
+}
+
 export interface Paginated<T> {
   items: T[];
   page: number;

@@ -29,7 +29,7 @@ export function HospitalsPage() {
           <option value="">{t('common.viewAll')}</option>
           <option value="hospital">{t('hospitals.hospital')}</option>
           <option value="blood_bank">{t('hospitals.blood_bank')}</option>
-          <option value="diagnostic">{t('hospitals.diagnostic')}</option>
+          <option value="clinic">{t('hospitals.clinic')}</option>
         </Select>
       </div>
       {isLoading ? (

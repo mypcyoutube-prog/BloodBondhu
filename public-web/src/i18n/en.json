@@ -97,7 +97,14 @@
     "submit": "Submit request",
     "success": "Request created",
     "viewRequest": "View request",
-    "limitReached": "You have reached today's request limit. Please try again tomorrow."
+    "limitReached": "You have reached today's request limit. Please try again tomorrow.",
+    "bloodRequired": "Select a blood group",
+    "districtRequired": "Select a district",
+    "upazilaRequired": "Select an upazila",
+    "hospitalRequired": "Enter the hospital name (at least 2 characters)",
+    "neededByRequired": "Choose when the blood is needed",
+    "neededByFuture": "The needed-by time must be in the future",
+    "phoneRequired": "Enter a valid contact phone number"
   },
   "hospitals": {
     "title": "Hospitals & blood banks",

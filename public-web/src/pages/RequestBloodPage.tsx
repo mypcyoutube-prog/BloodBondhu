@@ -42,8 +42,32 @@ export function RequestBloodPage() {
 
   const submit = async () => {
     setError(null);
-    if (!blood || !districtId || !neededBy || phone.trim().length < 10) {
-      setError(t('common.error'));
+    if (!blood) {
+      setError(t('requestBlood.bloodRequired'));
+      return;
+    }
+    if (!districtId) {
+      setError(t('requestBlood.districtRequired'));
+      return;
+    }
+    if (!upazilaId) {
+      setError(t('requestBlood.upazilaRequired'));
+      return;
+    }
+    if (hospital.trim().length < 2) {
+      setError(t('requestBlood.hospitalRequired'));
+      return;
+    }
+    if (!neededBy) {
+      setError(t('requestBlood.neededByRequired'));
+      return;
+    }
+    if (new Date(neededBy).getTime() <= Date.now()) {
+      setError(t('requestBlood.neededByFuture'));
+      return;
+    }
+    if (phone.trim().length < 10) {
+      setError(t('requestBlood.phoneRequired'));
       return;
     }
     setBusy(true);
@@ -70,7 +94,14 @@ export function RequestBloodPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json?.error?.code === 'REQUEST_LIMIT_REACHED' ? t('requestBlood.limitReached') : t('common.error'));
+        const code = String(json?.error?.code ?? '');
+        const details = json?.error?.details as Record<string, string[]> | undefined;
+        if (code.toLowerCase() === 'request_limit_reached') setError(t('requestBlood.limitReached'));
+        else if (code === 'invalid_date') setError(t('requestBlood.neededByFuture'));
+        else if (code === 'account_suspended') setError(t('auth.accountSuspended'));
+        else if (code === 'validation_error' && details?.hospital_name) setError(t('requestBlood.hospitalRequired'));
+        else if (code === 'validation_error' && details?.needed_by) setError(t('requestBlood.neededByFuture'));
+        else setError(t('common.error'));
         return;
       }
       setSuccessId(json.data.id);

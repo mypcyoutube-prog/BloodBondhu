@@ -78,7 +78,8 @@
     "openApp": "অ্যাপে খুলুন",
     "bloodGroup": "রক্তের গ্রুপ",
     "area": "এলাকা",
-    "posted": "পোস্ট"
+    "posted": "পোস্ট",
+    "loginToSee": "রিকোয়েস্ট দেখতে লগইন করুন"
   },
   "requestBlood": {
     "title": "রক্তের আবেদন করুন",

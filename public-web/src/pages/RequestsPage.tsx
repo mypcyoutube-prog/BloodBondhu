@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useRequestsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { timeAgo } from '@/lib/utils';
-import { Card, EmptyState, Skeleton } from '@/components/ui';
+import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
 
 export function RequestsPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith('bn') ? 'bn' : 'en';
-  const { data, isLoading } = useRequestsQuery({ limit: 20 });
+  const { data, isLoading, isError } = useRequestsQuery({ limit: 20 });
 
   useSeo({
     title: `${t('requests.title')} — BloodBD`,
@@ -25,6 +25,8 @@ export function RequestsPage() {
             <Skeleton key={i} className="h-20 w-full" />
           ))}
         </div>
+      ) : isError ? (
+        <EmptyState title={t('requests.loginToSee')} action={<Link to="/login"><Button>{t('nav.login')}</Button></Link>} />
       ) : (data?.items ?? []).length === 0 ? (
         <EmptyState title={t('requests.empty')} />
       ) : (

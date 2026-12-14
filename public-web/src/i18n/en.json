@@ -78,7 +78,8 @@
     "openApp": "Open in app",
     "bloodGroup": "Blood group",
     "area": "Area",
-    "posted": "Posted"
+    "posted": "Posted",
+    "loginToSee": "Log in to see blood requests"
   },
   "requestBlood": {
     "title": "Request blood",

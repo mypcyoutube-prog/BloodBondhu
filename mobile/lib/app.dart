@@ -18,7 +18,7 @@ class BloodApp extends ConsumerStatefulWidget {
 }
 
 class _BloodAppState extends ConsumerState<BloodApp> {
-  final _fcm = const FcmService();
+  final _fcm = FcmService();
 
   @override
   void initState() {

@@ -11,10 +11,9 @@ final moderationRepositoryProvider = Provider<ModerationRepository>((ref) {
 });
 
 /// Active moderator role of the signed-in user (widest one), or null.
-String? myRole(Iterable<RoleSnapshot> roles) {
+String? myRole(Iterable<String> roles) {
   for (final r in roles) {
-    if (r.status != 'active') continue;
-    if (RolePermissions.isModerator(r.role)) return r.role;
+    if (RolePermissions.isModerator(r)) return r;
   }
   return null;
 }

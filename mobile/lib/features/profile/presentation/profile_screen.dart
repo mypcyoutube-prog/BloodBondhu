@@ -66,11 +66,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final l = AppLocalizations.of(context)!;
     try {
       await ref.read(profileRepositoryProvider).setAvailability(value);
-      final session = ref.read(sessionProvider);
-      final user = session.user;
-      if (user != null) {
-        await session.refreshUser();
-      }
+      await ref.read(sessionProvider.notifier).refreshUser();
       if (!mounted) return;
       _snack(l.saved);
     } catch (e) {
@@ -273,8 +269,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 trailing: nextBadge == null
                     ? null
                     : Text(l.nextBadgeProgress(
-                        nextBadge.donationsRemaining,
                         nextBadge.donationCount.toString(),
+                        nextBadge.donationsRemaining,
                       )),
               ),
             ),

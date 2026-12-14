@@ -143,6 +143,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _pickDistrict() async {
     final repo = ref.read(locationRepositoryProvider);
     final result = await showLocationPicker<District>(
+      context: context,
       title: AppLocalizations.of(context)!.selectDistrict,
       loader: repo.districts,
       nameOf: (d) => d.nameBn,
@@ -158,6 +159,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final district = _form.district;
     if (district == null) return;
     final result = await showLocationPicker<Upazila>(
+      context: context,
       title: AppLocalizations.of(context)!.selectUpazila,
       loader: () => repo.upazilas(district.id),
       nameOf: (u) => u.nameBn,
@@ -173,6 +175,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final upazila = _form.upazila;
     if (upazila == null) return;
     final result = await showLocationPicker<UnionArea>(
+      context: context,
       title: AppLocalizations.of(context)!.selectUnion,
       loader: () => repo.unions(upazila.id),
       nameOf: (u) => u.nameBn,

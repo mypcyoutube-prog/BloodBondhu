@@ -48,7 +48,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
       overrides: [
         dioClientProvider.overrideWithValue(dioClient),
         prefsProvider.overrideWithValue(prefs),
-        sessionProvider.overrideWithValue(session),
+        sessionProvider.overrideWith((ref) => session),
       ],
       child: const BloodApp(),
     ),

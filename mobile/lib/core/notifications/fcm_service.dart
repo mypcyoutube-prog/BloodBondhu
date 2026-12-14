@@ -10,7 +10,7 @@ Future<void> fcmBackgroundHandler(RemoteMessage message) async {
 }
 
 class FcmService {
-  const FcmService();
+  FcmService();
 
   final _plugin = FlutterLocalNotificationsPlugin();
 

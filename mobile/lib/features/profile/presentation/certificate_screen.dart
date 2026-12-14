@@ -29,7 +29,7 @@ class CertificateScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
-            onPressed: () => Share.share(l.certificateBody(count: donationCount)),
+            onPressed: () => Share.share(l.certificateBody(donationCount)),
           ),
         ],
       ),
@@ -63,7 +63,7 @@ class CertificateScreen extends ConsumerWidget {
                   Text('${l.bloodGroupLabel}: ${user.bloodGroup}'),
                 ],
                 const SizedBox(height: 16),
-                Text(l.certificateBody(count: donationCount),
+                Text(l.certificateBody(donationCount),
                     textAlign: TextAlign.center),
                 const SizedBox(height: 24),
                 Text(formattedDate),

@@ -52,7 +52,7 @@ class MaintenanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.delegate.load(const Locale('bn'));
+    final l = lookupAppLocalizations(const Locale('bn'));
     final maintenance = info.maintenance;
     return Directionality(
       textDirection: TextDirection.ltr,

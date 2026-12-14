@@ -171,7 +171,7 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                                   : l.notAvailableNow),
                             ),
                             const SizedBox(height: 8),
-                            Text(l.badgesCount(count: user.badges)),
+                            Text(l.badgesCount(user.badges)),
                           ],
                         ),
                       ),

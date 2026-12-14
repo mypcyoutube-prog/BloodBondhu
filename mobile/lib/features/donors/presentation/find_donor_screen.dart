@@ -187,7 +187,7 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       'upazila' => l.levelUpazila,
       _ => l.levelDistrict,
     };
-    return l.widenedBanner(level: level);
+    return l.widenedBanner(level);
   }
 
   @override

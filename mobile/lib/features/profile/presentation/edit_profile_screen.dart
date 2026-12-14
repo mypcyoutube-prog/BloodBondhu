@@ -97,7 +97,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (_lastDonation != null) {
         await repo.setLastDonation(_lastDonation!);
       }
-      await ref.read(sessionProvider).refreshUser();
+      await ref.read(sessionProvider.notifier).refreshUser();
       if (!mounted) return;
       _snack(l.saved);
       Navigator.of(context).pop();

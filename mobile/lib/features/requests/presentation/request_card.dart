@@ -91,7 +91,7 @@ class RequestCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  _StatusChip(status: request.status),
+                  StatusChip(status: request.status),
                   const SizedBox(width: 8),
                   Expanded(child: _timeLeft(context)),
                   if (onEdit != null)
@@ -150,9 +150,9 @@ class RequestCard extends StatelessWidget {
     if (diff.isNegative) {
       text = l.overdue;
     } else if (diff.inHours < 48) {
-      text = l.timeLeftHours(hours: diff.inHours);
+      text = l.timeLeftHours(diff.inHours);
     } else {
-      text = l.timeLeftDays(days: diff.inDays);
+      text = l.timeLeftDays(diff.inDays);
     }
     return Text(
       text,
@@ -163,8 +163,8 @@ class RequestCard extends StatelessWidget {
   }
 }
 
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
+class StatusChip extends StatelessWidget {
+  const StatusChip({super.key, required this.status});
 
   final String status;
 

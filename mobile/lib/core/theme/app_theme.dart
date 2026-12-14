@@ -74,7 +74,7 @@ class AppTheme {
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 0,
         color: isLight ? AppColors.surfaceLight : AppColors.surfaceDark,
         shape: RoundedRectangleBorder(

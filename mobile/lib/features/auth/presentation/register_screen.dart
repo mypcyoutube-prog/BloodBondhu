@@ -143,7 +143,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _pickDistrict() async {
     final repo = ref.read(locationRepositoryProvider);
     final result = await showLocationPicker<District>(
-      context,
       title: AppLocalizations.of(context)!.selectDistrict,
       loader: repo.districts,
       nameOf: (d) => d.nameBn,
@@ -159,7 +158,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final district = _form.district;
     if (district == null) return;
     final result = await showLocationPicker<Upazila>(
-      context,
       title: AppLocalizations.of(context)!.selectUpazila,
       loader: () => repo.upazilas(district.id),
       nameOf: (u) => u.nameBn,
@@ -175,7 +173,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final upazila = _form.upazila;
     if (upazila == null) return;
     final result = await showLocationPicker<UnionArea>(
-      context,
       title: AppLocalizations.of(context)!.selectUnion,
       loader: () => repo.unions(upazila.id),
       nameOf: (u) => u.nameBn,
@@ -209,7 +206,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  l.stepOf(current: _step + 1, total: _totalSteps),
+                  l.stepOf(_step + 1, _totalSteps),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -362,7 +359,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         const SizedBox(height: 16),
         BloodGroupSelector(
           selected: _form.bloodGroup,
-          onSelect: (g) => setState(() => _form.bloodGroup = g),
+          onSelected: (g) => setState(() => _form.bloodGroup = g),
         ),
       ],
     );
@@ -508,7 +505,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 }
 
-String? _mapError(AppLocalizations l, String? key) {
+String _mapError(AppLocalizations l, String? key) {
   switch (key) {
     case 'errorSessionExpired':
       return l.errorSessionExpired;

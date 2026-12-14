@@ -13,6 +13,7 @@ import '../../../core/widgets/blood_group_selector.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../location/data/location_models.dart';
 import '../../location/data/location_repository.dart';
+import '../../donors/data/donor_repository.dart';
 import '../data/request_models.dart';
 import '../data/request_repository.dart';
 import 'request_card.dart';
@@ -54,7 +55,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       setState(() {
         _areaLabel = [
           if (upazila != null) upazila.nameBn,
-          district.nameBn,
+          if (district != null) district.nameBn,
         ].join(', ');
       });
     } catch (_) {
@@ -164,10 +165,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
 
   Future<void> _share(AppLocalizations l, BloodRequest request) async {
     final text = l.shareRequestText(
-      group: request.bloodGroup,
-      bags: request.bagsNeeded,
-      hospital: request.hospitalName ?? '-',
-      area: _areaLabel,
+      request.bloodGroup,
+      request.bagsNeeded,
+      request.hospitalName ?? '-',
+      _areaLabel,
     );
     await Share.share(text);
   }
@@ -363,7 +364,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      _StatusChip(status: request.status),
+                      StatusChip(status: request.status),
                       if (request.isUrgent) ...[
                         const SizedBox(width: 8),
                         Text(l.urgentLabel,

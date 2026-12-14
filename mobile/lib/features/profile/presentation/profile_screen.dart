@@ -88,7 +88,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (picked == null) return;
       final url =
           await ref.read(profileRepositoryProvider).uploadPhoto(picked.path);
-      await ref.read(sessionProvider).refreshUser();
+      await ref.read(sessionProvider.notifier).refreshUser();
       if (!mounted) return;
       _snack(l.saved);
       debugPrint('photo_url: $url');
@@ -111,7 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       await ref.read(profileRepositoryProvider).addDonation(date);
       await _loadExtras();
-      await ref.read(sessionProvider).refreshUser();
+      await ref.read(sessionProvider.notifier).refreshUser();
       if (!mounted) return;
       _snack(l.saved);
     } catch (e) {
@@ -143,7 +143,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (confirmed != true) return;
     try {
       await ref.read(profileRepositoryProvider).deleteAccount();
-      await ref.read(sessionProvider).logout();
+      await ref.read(sessionProvider.notifier).logout();
     } catch (e) {
       if (!mounted) return;
       _snack(_apiMessage(l, e));
@@ -152,7 +152,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _shareCertificate(AppLocalizations l) async {
     final count = _badges?.donationCount ?? 0;
-    await Share.share(l.certificateBody(count: count));
+    await Share.share(l.certificateBody(count));
   }
 
   int _daysUntilEligible(DateTime? lastDonation, int gapDays) {
@@ -260,7 +260,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 subtitle: Text(
                   daysLeft == 0
                       ? l.eligibleNow
-                      : l.nextDonationIn(days: daysLeft),
+                      : l.nextDonationIn(daysLeft),
                 ),
                 value: user.isAvailable,
                 onChanged: (v) => _toggleAvailability(v),
@@ -269,12 +269,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Card(
               child: ListTile(
                 title: Text(l.badgesTitle),
-                subtitle: Text(l.donationsCount(count: badgeCount)),
+                subtitle: Text(l.donationsCount(badgeCount)),
                 trailing: nextBadge == null
                     ? null
                     : Text(l.nextBadgeProgress(
-                        remaining: nextBadge.donationsRemaining,
-                        title: nextBadge.donationCount.toString(),
+                        nextBadge.donationsRemaining,
+                        nextBadge.donationCount.toString(),
                       )),
               ),
             ),
@@ -328,7 +328,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   onTap: () async {
                     await context.push('/moderator');
                     if (mounted) {
-                      await ref.read(sessionProvider).refreshRoles();
+                      await ref.read(sessionProvider.notifier).refreshRoles();
                     }
                   },
                 ),
@@ -363,7 +363,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 title: Text(l.editProfile),
                 onTap: () async {
                   await context.push('/profile/edit');
-                  if (mounted) await ref.read(sessionProvider).refreshUser();
+                  if (mounted) await ref.read(sessionProvider.notifier).refreshUser();
                 },
               ),
             ),
@@ -404,7 +404,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: ListTile(
                 leading: const Icon(Icons.logout),
                 title: Text(l.logout),
-                onTap: () => ref.read(sessionProvider).logout(),
+                onTap: () => ref.read(sessionProvider.notifier).logout(),
               ),
             ),
             Card(

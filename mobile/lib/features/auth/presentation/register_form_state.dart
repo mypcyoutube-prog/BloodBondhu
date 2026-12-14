@@ -102,10 +102,10 @@ class RegisterFormState {
     final weight = int.tryParse(weightKg.trim());
     final digits = phone.trim();
     return {
-      if (passwordMode) ...[
+      if (passwordMode) ...{
         'phone': digits.isNotEmpty ? '+88$digits' : '',
         'password': password,
-      ],
+      },
       'name': name.trim(),
       'blood_group': bloodGroup,
       'gender': gender,

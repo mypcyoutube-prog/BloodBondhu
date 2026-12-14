@@ -53,7 +53,7 @@ class PagedNotifier<T> extends StateNotifier<PagedState<T>> {
     this.toJsonOf,
     this.cacheBoxName,
     this.cacheKey,
-  });
+  }) : super(const PagedState<T>());
 
   final Future<({List<T> items, int total})> Function(int page, int limit) fetchPage;
   final T Function(dynamic json)? fromJsonOf;

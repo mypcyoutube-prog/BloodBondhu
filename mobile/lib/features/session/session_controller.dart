@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/network/dio_client.dart';
-import '../core/storage/prefs.dart';
+import '../../core/network/api_exception.dart';
+import '../../core/network/dio_client.dart';
+import '../../core/storage/prefs.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/user_model.dart';
 

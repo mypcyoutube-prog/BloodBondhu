@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../../session/session_controller.dart';
+import '../domain/permissions.dart';
+import 'moderation_models.dart';
 import 'moderation_repository.dart';
 
 final moderationRepositoryProvider = Provider<ModerationRepository>((ref) {

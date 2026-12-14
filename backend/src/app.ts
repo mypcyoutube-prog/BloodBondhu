@@ -20,6 +20,14 @@ import donationsRoutes from './modules/donations/donations.routes';
 import adminUsersRoutes from './modules/admin/admin.users.routes';
 import requestsRoutes from './modules/requests/requests.routes';
 import moderationRoutes from './modules/requests/moderation.routes';
+import notificationsRoutes from './modules/notifications/notifications.routes';
+import broadcastsRoutes from './modules/broadcasts/broadcasts.routes';
+import reportsRoutes from './modules/reports/reports.routes';
+import { userReportRoutes } from './modules/reports/reports.routes';
+import auditRoutes from './modules/audit/audit.routes';
+import { hospitalsPublicRoutes, hospitalsAdminRoutes } from './modules/hospitals/hospitals.routes';
+import { eventsPublicRoutes, eventsAdminRoutes } from './modules/events/events.routes';
+import { adminStatsRoutes, publicStatsRoutes } from './modules/stats/stats.routes';
 
 export function buildApp(): express.Express {
   const app = express();
@@ -57,6 +65,17 @@ export function buildApp(): express.Express {
   app.use('/api/v1/admin', adminUsersRoutes);
   app.use('/api/v1/requests', requestsRoutes);
   app.use('/api/v1/admin', moderationRoutes);
+  app.use('/api/v1/notifications', notificationsRoutes);
+  app.use('/api/v1/admin', broadcastsRoutes);
+  app.use('/api/v1/admin', reportsRoutes);
+  app.use('/api/v1/users', userReportRoutes);
+  app.use('/api/v1/admin', auditRoutes);
+  app.use('/api/v1/hospitals', hospitalsPublicRoutes);
+  app.use('/api/v1/admin', hospitalsAdminRoutes);
+  app.use('/api/v1/events', eventsPublicRoutes);
+  app.use('/api/v1/admin', eventsAdminRoutes);
+  app.use('/api/v1/admin', adminStatsRoutes);
+  app.use('/api/v1/public', publicStatsRoutes);
 
   if (env.NODE_ENV !== 'test') {
     app.use(

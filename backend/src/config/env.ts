@@ -34,7 +34,15 @@ const envSchema = z.object({
   ESCALATE_UPAZILA_MINUTES: z.coerce.number().int().positive().default(60),
   PURGE_AFTER_DAYS: z.coerce.number().int().positive().default(30),
   COMPATIBLE_MATCH: z.enum(['true', 'false']).default('false'),
-  DELETE_REJECT_RESTORE: z.enum(['active', 'hidden']).default('active')
+  DELETE_REJECT_RESTORE: z.enum(['active', 'hidden']).default('active'),
+
+  // Part 7: notifications, broadcasts, reminders, stats
+  MAX_MATCH_NOTIFY: z.coerce.number().int().positive().default(200),
+  QUIET_ALERTS_PER_DAY: z.coerce.number().int().positive().default(5),
+  MAX_BROADCASTS_PER_DAY: z.coerce.number().int().positive().default(3),
+  BROADCAST_NEEDS_APPROVAL: z.enum(['true', 'false']).default('true'),
+  SHORTAGE_THRESHOLD: z.coerce.number().int().positive().default(5),
+  SHORTAGE_MAX_PER_RUN: z.coerce.number().int().positive().default(200)
 });
 
 const parsed = envSchema.safeParse(process.env);

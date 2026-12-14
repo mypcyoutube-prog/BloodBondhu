@@ -28,3 +28,57 @@ export async function verifyFirebaseIdToken(idToken: string): Promise<string> {
   }
   return phone;
 }
+
+/* FCM delivery. Returns null when Firebase is not configured so callers can
+   skip sending without crashing (push is best-effort in this system). */
+export function getMessaging(): admin.messaging.Messaging | null {
+  try {
+    ensureFirebase();
+    return admin.messaging();
+  } catch {
+    return null;
+  }
+}
+
+export interface MulticastResult {
+  successCount: number;
+  failureCount: number;
+  invalidTokens: string[];
+}
+
+export async function sendMulticastChunks(
+  tokens: string[],
+  message: { title: string; body: string; data?: Record<string, string> },
+  chunkSize = 500
+): Promise<MulticastResult> {
+  const messaging = getMessaging();
+  const result: MulticastResult = { successCount: 0, failureCount: 0, invalidTokens: [] };
+  if (!messaging || tokens.length === 0) return result;
+
+  for (let i = 0; i < tokens.length; i += chunkSize) {
+    const chunk = tokens.slice(i, i + chunkSize);
+    try {
+      const response = await messaging.sendEachForMulticast(
+        {
+          tokens: chunk,
+          notification: { title: message.title, body: message.body },
+          data: message.data ?? {}
+        },
+        false
+      );
+      result.successCount += response.successCount;
+      result.failureCount += response.failureCount;
+      response.responses.forEach((r, idx) => {
+        if (!r.success && r.error) {
+          const code = (r.error as { code?: string }).code ?? '';
+          if (code === 'messaging/invalid-registration-token' || code === 'messaging/registration-token-not-registered') {
+            result.invalidTokens.push(chunk[idx]);
+          }
+        }
+      });
+    } catch (err) {
+      result.failureCount += chunk.length;
+    }
+  }
+  return result;
+}

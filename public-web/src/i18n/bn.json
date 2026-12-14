@@ -182,7 +182,19 @@
     "notifications": "নোটিফিকেশন",
     "empty": "কিছু নেই",
     "lastDonation": "সর্বশেষ রক্তদান",
-    "area": "এলাকা"
+    "area": "এলাকা",
+    "phone": "ফোন নম্বর",
+    "weight": "ওজন",
+    "village": "গ্রাম / এলাকা",
+    "availability": "ডোনেশনের জন্য",
+    "availableNow": "এখন রক্ত দিতে পারব",
+    "paused": "এখন পারব না",
+    "verification": "ভেরিফিকেশন",
+    "verified": "ভেরিফায়েড",
+    "notVerified": "ভেরিফায়েড নয়",
+    "nextEligible": "পরবর্তী রক্তদানের তারিখ",
+    "yearsOld": "বছর",
+    "kg": "কেজি"
   },
   "volunteer": {
     "title": "স্বেচ্ছাসেবক / মডারেটর হন",

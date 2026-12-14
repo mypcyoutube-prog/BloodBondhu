@@ -5,6 +5,7 @@ import { AppError } from '../../utils/AppError';
 import { normalizePhone } from '../../utils/phone';
 import { hashPassword, verifyPassword } from '../../utils/password';
 import { getSetting } from '../settings/settings.service';
+import { getAreaNames } from '../locations/locations.service';
 import {
   generateRefreshToken,
   persistRefreshToken,
@@ -44,9 +45,20 @@ export interface PublicUser {
   blood_group: string;
   gender: string;
   birth_date: string;
+  photo_url: string | null;
+  address_line: string | null;
+  weight_kg: number | null;
+  language: 'bn' | 'en';
+  status: string;
   district_id: number;
   upazila_id: number;
   union_id: number | null;
+  district_bn?: string | null;
+  district_en?: string | null;
+  upazila_bn?: string | null;
+  upazila_en?: string | null;
+  union_bn?: string | null;
+  union_en?: string | null;
   last_donation_date: string | null;
   is_available: boolean;
   is_verified: boolean;
@@ -61,6 +73,11 @@ function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
     blood_group: user.blood_group,
     gender: user.gender,
     birth_date: typeof user.birth_date === 'string' ? user.birth_date : user.birth_date.toISOString().slice(0, 10),
+    photo_url: 'photo_url' in user ? (user.photo_url as string | null) : null,
+    address_line: 'address_line' in user ? (user.address_line as string | null) : null,
+    weight_kg: 'weight_kg' in user ? (user.weight_kg as number | null) : null,
+    language: ('language' in user ? user.language : 'bn') === 'en' ? 'en' : 'bn',
+    status: user.status,
     district_id: user.district_id,
     upazila_id: user.upazila_id,
     union_id: user.union_id,
@@ -236,7 +253,8 @@ export async function me(userId: number) {
   const user = await findUserById(userId);
   if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
   const roles = await getActiveRoles(userId);
-  return toPublicUser(user, roles);
+  const area = await getAreaNames(user.district_id, user.upazila_id, user.union_id);
+  return { ...toPublicUser(user, roles), ...area };
 }
 
 export async function devLogin(rawPhone: string, deviceInfo?: string) {

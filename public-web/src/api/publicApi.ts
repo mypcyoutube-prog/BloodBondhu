@@ -69,6 +69,8 @@ export interface AppConfig {
   maintenance: boolean;
   message: string;
   otp_enabled: boolean;
+  donation_gap_days?: number;
+  female_gap_days?: number | null;
 }
 
 export interface LocationRow {

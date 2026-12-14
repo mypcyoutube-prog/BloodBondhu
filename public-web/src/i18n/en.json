@@ -182,7 +182,19 @@
     "notifications": "Notifications",
     "empty": "Nothing here yet",
     "lastDonation": "Last donation",
-    "area": "Area"
+    "area": "Area",
+    "phone": "Phone number",
+    "weight": "Weight",
+    "village": "Village / Area",
+    "availability": "Donation status",
+    "availableNow": "Can donate now",
+    "paused": "Not available now",
+    "verification": "Verification",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "nextEligible": "Next eligible date",
+    "yearsOld": "yrs",
+    "kg": "kg"
   },
   "volunteer": {
     "title": "Become a volunteer / moderator",

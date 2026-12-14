@@ -61,6 +61,61 @@ export async function listUnions(upazilaId: number): Promise<UnionRow[]> {
   return rows;
 }
 
+export interface AreaNames {
+  district_bn: string | null;
+  district_en: string | null;
+  upazila_bn: string | null;
+  upazila_en: string | null;
+  union_bn: string | null;
+  union_en: string | null;
+}
+
+export async function getAreaNames(
+  districtId: number | null,
+  upazilaId: number | null,
+  unionId: number | null
+): Promise<AreaNames> {
+  const empty: AreaNames = {
+    district_bn: null,
+    district_en: null,
+    upazila_bn: null,
+    upazila_en: null,
+    union_bn: null,
+    union_en: null
+  };
+  if (districtId != null) {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      'SELECT name_bn, name_en FROM districts WHERE id = ? LIMIT 1',
+      [districtId]
+    );
+    if (rows[0]) {
+      empty.district_bn = String(rows[0].name_bn);
+      empty.district_en = String(rows[0].name_en);
+    }
+  }
+  if (upazilaId != null) {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      'SELECT name_bn, name_en FROM upazilas WHERE id = ? LIMIT 1',
+      [upazilaId]
+    );
+    if (rows[0]) {
+      empty.upazila_bn = String(rows[0].name_bn);
+      empty.upazila_en = String(rows[0].name_en);
+    }
+  }
+  if (unionId != null) {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      'SELECT name_bn, name_en FROM unions WHERE id = ? LIMIT 1',
+      [unionId]
+    );
+    if (rows[0]) {
+      empty.union_bn = String(rows[0].name_bn);
+      empty.union_en = String(rows[0].name_en);
+    }
+  }
+  return empty;
+}
+
 export interface LocationHit {
   district_id: number;
   district_bn: string;

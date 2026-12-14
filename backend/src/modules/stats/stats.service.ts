@@ -227,6 +227,8 @@ export async function appConfig() {
     min_version: env.APP_MIN_VERSION,
     maintenance: env.MAINTENANCE_MODE === 'true',
     message: env.MAINTENANCE_MESSAGE,
-    otp_enabled: otpEnabled === 'true'
+    otp_enabled: otpEnabled === 'true',
+    donation_gap_days: env.DONATION_GAP_DAYS,
+    female_gap_days: env.FEMALE_GAP_DAYS ?? null
   };
 }

@@ -89,7 +89,26 @@ export const authApi = createApi({
     }),
     me: builder.query<
       {
-        user: { id: number; name: string; blood_group: string; district_bn?: string | null; upazila_bn?: string | null; union_bn?: string | null; last_donation_date?: string | null; is_available?: number };
+        id: number;
+        name: string;
+        phone: string;
+        blood_group: string;
+        gender: string;
+        birth_date: string;
+        photo_url?: string | null;
+        address_line?: string | null;
+        weight_kg?: number | null;
+        language?: 'bn' | 'en';
+        status?: string;
+        district_bn?: string | null;
+        district_en?: string | null;
+        upazila_bn?: string | null;
+        upazila_en?: string | null;
+        union_bn?: string | null;
+        union_en?: string | null;
+        last_donation_date?: string | null;
+        is_available?: boolean | number;
+        is_verified?: boolean | number;
         roles: { id: number; role: string; scope_type: string; scope_id: number | null; status: string }[];
       },
       void

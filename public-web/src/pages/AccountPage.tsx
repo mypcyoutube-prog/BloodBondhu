@@ -1,11 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
+import { BadgeCheck, Phone } from 'lucide-react';
 import { useMeQuery, useMyRequestsQuery, useMyDonationsQuery, useMyNotificationsQuery } from '@/api/authApi';
+import { useAppConfigQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
+import { API_BASE_URL } from '@/lib/constants';
 import { formatDate, formatDateTime, ROLE_TITLES_BN_LABELS } from '@/lib/accountLabels';
 import { Card, EmptyState, Skeleton } from '@/components/ui';
 import { useSession } from '@/app/hooks';
 import * as React from 'react';
+
+function photoSrc(url: string): string {
+  if (url.startsWith('http')) return url;
+  try {
+    return `${new URL(API_BASE_URL).origin}${url}`;
+  } catch {
+    return url;
+  }
+}
 
 export function AccountPage() {
   const { t, i18n } = useTranslation();
@@ -15,14 +27,63 @@ export function AccountPage() {
   const requests = useMyRequestsQuery({ limit: 10 }, { skip: !session });
   const donations = useMyDonationsQuery({ limit: 10 }, { skip: !session });
   const notifications = useMyNotificationsQuery({ limit: 10 }, { skip: !session });
+  const { data: appConfig } = useAppConfigQuery(undefined, { skip: !session });
   const [tab, setTab] = React.useState<'requests' | 'donations' | 'notifications'>('requests');
 
   useSeo({ title: `${t('account.title')} — BloodBD`, path: '/account', noindex: true });
 
   if (!session) return <Navigate to="/login" replace />;
 
-  const user = me.data?.user;
+  const user = me.data;
   const activeRole = (me.data?.roles ?? []).find((r) => r.status === 'active');
+  const isAvailable = user ? user.is_available === true || user.is_available === 1 : false;
+  const isVerified = user ? user.is_verified === true || user.is_verified === 1 : false;
+  const areaBn = [user?.union_bn, user?.upazila_bn, user?.district_bn].filter(Boolean).join(', ');
+  const areaEn = [user?.union_en, user?.upazila_en, user?.district_en].filter(Boolean).join(', ');
+  const age = user?.birth_date
+    ? Math.floor((Date.now() - new Date(user.birth_date).getTime()) / (365.25 * 24 * 3600 * 1000))
+    : null;
+  const nextEligible = React.useMemo(() => {
+    if (!user?.last_donation_date) return null;
+    const gapDays =
+      user.gender === 'female' ? appConfig?.female_gap_days ?? appConfig?.donation_gap_days ?? 90 : appConfig?.donation_gap_days ?? 90;
+    const d = new Date(user.last_donation_date);
+    d.setDate(d.getDate() + gapDays);
+    return d.toISOString().slice(0, 10);
+  }, [user?.last_donation_date, user?.gender, appConfig]);
+
+  const rows: [string, React.ReactNode][] = user
+    ? [
+        [t('auth.bloodGroup'), <span key="bg" className="font-bold text-red-600">{user.blood_group}</span>],
+        [t('auth.gender'), t(`auth.${user.gender === 'female' ? 'female' : user.gender === 'other' ? 'other' : 'male'}`)],
+        [
+          t('auth.birthDate'),
+          `${formatDate(user.birth_date, lang)}${age !== null && age >= 0 ? ` · ${age} ${t('account.yearsOld')}` : ''}`
+        ],
+        [t('account.phone'), <span key="ph" dir="ltr" className="flex items-center gap-1"><Phone size={13} />{user.phone}</span>],
+        [t('account.area'), lang === 'bn' ? areaBn || '—' : areaEn || areaBn || '—'],
+        [t('account.village'), user.address_line || '—'],
+        [t('account.weight'), user.weight_kg ? `${user.weight_kg} ${t('account.kg')}` : '—'],
+        [t('account.lastDonation'), user.last_donation_date ? formatDate(user.last_donation_date, lang) : '—'],
+        [t('account.nextEligible'), nextEligible ? formatDate(nextEligible, lang) : '—'],
+        [
+          t('account.availability'),
+          <span
+            key="av"
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${isAvailable ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}
+          >
+            {isAvailable ? t('account.availableNow') : t('account.paused')}
+          </span>
+        ],
+        [
+          t('account.verification'),
+          <span key="vf" className={`inline-flex items-center gap-1 text-xs font-medium ${isVerified ? 'text-green-700' : 'text-gray-500'}`}>
+            {isVerified ? <BadgeCheck size={14} /> : null}
+            {isVerified ? t('account.verified') : t('account.notVerified')}
+          </span>
+        ]
+      ]
+    : [];
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -30,30 +91,42 @@ export function AccountPage() {
 
       <Card className="p-5">
         {me.isLoading ? (
-          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-64 w-full" />
         ) : user ? (
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">
-              {user.blood_group}
-            </div>
-            <div>
-              <p className="font-semibold">{user.name}</p>
-              <p className="text-sm text-gray-500">
-                {lang === 'bn'
-                  ? [user.union_bn, user.upazila_bn, user.district_bn].filter(Boolean).join(', ')
-                  : t('account.area')}
-              </p>
-              {activeRole ? (
-                <p className="mt-0.5 text-xs font-medium text-primary">
-                  {ROLE_TITLES_BN_LABELS[activeRole.role] ?? activeRole.role}
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              {user.photo_url ? (
+                <img
+                  src={photoSrc(user.photo_url)}
+                  alt={user.name}
+                  className="h-16 w-16 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">
+                  {user.blood_group}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 font-semibold">
+                  <span className="truncate">{user.name}</span>
+                  {isVerified ? <BadgeCheck size={16} className="shrink-0 text-green-600" /> : null}
                 </p>
-              ) : null}
-              {user.last_donation_date ? (
-                <p className="text-xs text-gray-400">
-                  {t('account.lastDonation')}: {formatDate(user.last_donation_date, lang)}
-                </p>
-              ) : null}
+                <p className="truncate text-sm text-gray-500">{lang === 'bn' ? areaBn || t('account.area') : areaEn || t('account.area')}</p>
+                {activeRole ? (
+                  <p className="mt-0.5 text-xs font-medium text-primary">
+                    {ROLE_TITLES_BN_LABELS[activeRole.role] ?? activeRole.role}
+                  </p>
+                ) : null}
+              </div>
             </div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg bg-gray-50 p-4 text-sm">
+              {rows.map(([label, value]) => (
+                <React.Fragment key={label}>
+                  <dt className="text-gray-500">{label}</dt>
+                  <dd className="text-right text-gray-800">{value}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
           </div>
         ) : null}
       </Card>

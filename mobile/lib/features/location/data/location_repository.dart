@@ -29,13 +29,19 @@ class LocationRepository {
 
   bool _isBoxOpen() => _box != null && _box!.isOpen;
 
+  Future<List<dynamic>> _fetchItems(String path) async {
+    final data = await _client.request<PagedData>('GET', path);
+    final items = ((data.data as Map)['items'] as List?) ?? const [];
+    return items;
+  }
+
   Future<List<District>> districts() async {
     final cached = await _loadCached('districts');
     if (cached != null) {
       return (cached as List).map((e) => District.fromJson(Map<String, dynamic>.from(e))).toList();
     }
-    final items = await _client.request<List<dynamic>>('GET', '/locations/districts');
-    final list = items.map((e) => District.fromJson(e as Map<String, dynamic>)).toList();
+    final items = await _fetchItems('/locations/districts');
+    final list = items.map((e) => District.fromJson(Map<String, dynamic>.from(e as Map))).toList();
     await _saveCached('districts', list.map((d) => d.toJson()).toList());
     return list;
   }
@@ -45,9 +51,8 @@ class LocationRepository {
     if (cached != null) {
       return (cached as List).map((e) => Upazila.fromJson(Map<String, dynamic>.from(e))).toList();
     }
-    final items =
-        await _client.request<List<dynamic>>('GET', '/locations/districts/$districtId/upazilas');
-    final list = items.map((e) => Upazila.fromJson(e as Map<String, dynamic>)).toList();
+    final items = await _fetchItems('/locations/districts/$districtId/upazilas');
+    final list = items.map((e) => Upazila.fromJson(Map<String, dynamic>.from(e as Map))).toList();
     await _saveCached('upazilas_$districtId', list.map((u) => u.toJson()).toList());
     return list;
   }
@@ -57,8 +62,8 @@ class LocationRepository {
     if (cached != null) {
       return (cached as List).map((e) => UnionArea.fromJson(Map<String, dynamic>.from(e))).toList();
     }
-    final items = await _client.request<List<dynamic>>('GET', '/locations/upazilas/$upazilaId/unions');
-    final list = items.map((e) => UnionArea.fromJson(e as Map<String, dynamic>)).toList();
+    final items = await _fetchItems('/locations/upazilas/$upazilaId/unions');
+    final list = items.map((e) => UnionArea.fromJson(Map<String, dynamic>.from(e as Map))).toList();
     await _saveCached('unions_$upazilaId', list.map((u) => u.toJson()).toList());
     return list;
   }

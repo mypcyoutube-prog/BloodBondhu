@@ -76,7 +76,7 @@ class AuthRepository {
 
   Future<UserModel?> me() async {
     final data = await _client.request<Map<String, dynamic>>('GET', '/auth/me');
-    return UserModel.fromJson(data['user'] as Map<String, dynamic>);
+    return UserModel.fromJson(data);
   }
 
   Future<List<RoleSnapshot>> myRoles() async {

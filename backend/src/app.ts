@@ -18,6 +18,8 @@ import usersRoutes from './modules/users/users.routes';
 import donorsRoutes from './modules/donors/donors.routes';
 import donationsRoutes from './modules/donations/donations.routes';
 import adminUsersRoutes from './modules/admin/admin.users.routes';
+import requestsRoutes from './modules/requests/requests.routes';
+import moderationRoutes from './modules/requests/moderation.routes';
 
 export function buildApp(): express.Express {
   const app = express();
@@ -53,6 +55,8 @@ export function buildApp(): express.Express {
   app.use('/api/v1/donors', donorsRoutes);
   app.use('/api/v1/donations', donationsRoutes);
   app.use('/api/v1/admin', adminUsersRoutes);
+  app.use('/api/v1/requests', requestsRoutes);
+  app.use('/api/v1/admin', moderationRoutes);
 
   if (env.NODE_ENV !== 'test') {
     app.use(

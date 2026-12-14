@@ -25,7 +25,16 @@ const envSchema = z.object({
   FEMALE_GAP_DAYS: z.coerce.number().int().positive().optional(),
   MAX_CONTACT_REVEALS_PER_DAY: z.coerce.number().int().positive().default(20),
   UPLOAD_DIR: z.string().default('./uploads'),
-  PUBLIC_BASE_URL: z.string().default('')
+  PUBLIC_BASE_URL: z.string().default(''),
+
+  // Part 6: requests, moderation, escalation
+  MAX_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(3),
+  REPORT_THRESHOLD: z.coerce.number().int().positive().default(3),
+  ESCALATE_UNION_MINUTES: z.coerce.number().int().positive().default(30),
+  ESCALATE_UPAZILA_MINUTES: z.coerce.number().int().positive().default(60),
+  PURGE_AFTER_DAYS: z.coerce.number().int().positive().default(30),
+  COMPATIBLE_MATCH: z.enum(['true', 'false']).default('false'),
+  DELETE_REJECT_RESTORE: z.enum(['active', 'hidden']).default('active')
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -3,12 +3,14 @@ import { env } from './config/env';
 import { logger } from './config/logger';
 import { testConnection } from './config/db';
 import { buildApp } from './app';
+import { startEscalationJob } from './modules/requests/escalation.job';
 
 async function main(): Promise<void> {
   await testConnection();
   logger.info('Database connection OK');
 
   const app = buildApp();
+  startEscalationJob();
   app.listen(env.PORT, () => {
     logger.info(`BloodBD API listening on :${env.PORT} (${env.NODE_ENV})`);
     if (env.DEV_AUTH_BYPASS === 'true') {

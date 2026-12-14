@@ -101,7 +101,10 @@
     "passwordLabel": "পাসওয়ার্ড",
     "login": "লগইন",
     "noAccessHint": "এই অ্যাকাউন্টে কোনো সক্রিয় মডারেটর ভূমিকা নেই।",
-    "otpSent": "ওটিপি পাঠানো হয়েছে"
+    "otpSent": "ওটিপি পাঠানো হয়েছে",
+    "otpDisabled": "OTP লগইন এখন বন্ধ আছে। পাসওয়ার্ড দিয়ে লগইন করুন।",
+    "smsNotConfigured": "SMS গেটওয়ে এখনো সেট করা হয়নি। Settings-এ গেটওয়ে যোগ করুন।",
+    "otpWrong": "কোডটি ভুল বা মেয়াদ শেষ হয়ে গেছে। আবার চেষ্টা করুন।"
   },
   "dashboard": {
     "title": "ড্যাশবোর্ড",
@@ -255,7 +258,11 @@
       "broadcast_needs_approval": "ব্রডকাস্টে অনুমোদন প্রয়োজন",
       "max_assistants_per_district": "জেলাপ্রতি সর্বোচ্চ সহকারী",
       "max_contact_reveals_per_day": "দিনে সর্বোচ্চ নম্বর রিভিল",
-      "shortage_threshold": "সংকট সতর্কতা সীমা"
+      "shortage_threshold": "সংকট সতর্কতা সীমা",
+      "otp_enabled": "OTP লগইন (SMS গেটওয়ে)",
+      "sms_gateway_url": "SMS গেটওয়ে URL ({api_key}, {number}, {sender}, {message})",
+      "sms_api_key": "SMS গেটওয়ে API কী (খালি রাখলে পুরনোটা থাকবে)",
+      "sms_sender_id": "SMS Sender ID"
     }
   }
 }

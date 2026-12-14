@@ -37,3 +37,6 @@ android/.gradle/
 *.sql.gz
 *.dump
 .local-mysql/
+
+# Sandbox-local test helpers
+.smsserver/

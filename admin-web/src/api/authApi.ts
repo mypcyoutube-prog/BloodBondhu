@@ -11,6 +11,20 @@ export interface VerifyTokenResult {
   registrationToken?: string;
 }
 
+export interface OtpRequestResult {
+  sent: boolean;
+  expires_in: number;
+}
+
+export interface OtpVerifyResult {
+  isNewUser: boolean;
+  user?: AdminUser;
+  roles?: { id?: number; role: string; scope_type: string; scope_id: number | null; status: string }[];
+  accessToken?: string;
+  refreshToken?: string;
+  registrationToken?: string;
+}
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: baseQueryWithReauth,
@@ -19,6 +33,20 @@ export const authApi = createApi({
     verifyToken: builder.mutation<VerifyTokenResult, { idToken: string; deviceInfo?: string }>({
       query: (body) => ({
         url: '/auth/verify-token',
+        method: 'POST',
+        body,
+      }),
+    }),
+    otpRequest: builder.mutation<OtpRequestResult, { phone: string }>({
+      query: (body) => ({
+        url: '/auth/otp-request',
+        method: 'POST',
+        body,
+      }),
+    }),
+    otpVerify: builder.mutation<OtpVerifyResult, { phone: string; code: string; deviceInfo?: string }>({
+      query: (body) => ({
+        url: '/auth/otp-verify',
         method: 'POST',
         body,
       }),
@@ -53,4 +81,12 @@ export const authApi = createApi({
   }),
 });
 
-export const { useVerifyTokenMutation, useAdminLoginMutation, useDevLoginMutation, useRefreshMutation, useRolesMyQuery } = authApi;
+export const {
+  useVerifyTokenMutation,
+  useOtpRequestMutation,
+  useOtpVerifyMutation,
+  useAdminLoginMutation,
+  useDevLoginMutation,
+  useRefreshMutation,
+  useRolesMyQuery,
+} = authApi;

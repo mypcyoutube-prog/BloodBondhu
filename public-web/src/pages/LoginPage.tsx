@@ -1,12 +1,11 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
-import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import { authApi } from '@/api/authApi';
-import { setSession, setRegistrationToken, setAccessToken } from '@/lib/auth-store';
+import { useAppConfigQuery } from '@/api/publicApi';
+import { setSession, setRegistrationToken } from '@/lib/auth-store';
 import { Button, Card, Input, Label } from '@/components/ui';
-import { errMessage } from '@/api/baseApi';
+import { errMessage, errCode } from '@/api/baseApi';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -16,51 +15,47 @@ export function LoginPage() {
   const [otp, setOtp] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [confirmation, setConfirmation] = React.useState<ConfirmationResult | null>(null);
-  const verifierRef = React.useRef<RecaptchaVerifier | null>(null);
 
-  const [verifyToken] = authApi.useVerifyTokenMutation();
+  const { data: appConfig, isLoading: configLoading } = useAppConfigQuery();
+  const otpEnabled = appConfig?.otp_enabled === true;
 
-  const setupRecaptcha = React.useCallback(() => {
-    if (!verifierRef.current) {
-      verifierRef.current = new RecaptchaVerifier(getFirebaseAuth(), 'web-recaptcha', { size: 'invisible' });
-    }
-    return verifierRef.current;
-  }, []);
+  const [otpRequest] = authApi.useOtpRequestMutation();
+  const [otpVerify] = authApi.useOtpVerifyMutation();
+
+  const otpError = (e: unknown): string => {
+    const code = errCode(e);
+    if (code === 'otp_disabled') return t('auth.loginDisabled');
+    if (code === 'sms_not_configured') return t('auth.smsNotConfigured');
+    if (code === 'otp_invalid') return t('auth.otpWrong');
+    return errMessage(e);
+  };
+
+  const digits = phone.replace(/\D/g, '');
+  const phoneValid = digits.length >= 10 && digits.length <= 14;
 
   const sendOtp = async () => {
     setError(null);
-    if (!isFirebaseConfigured) {
-      setError(t('auth.firebaseNotConfigured'));
-      return;
-    }
-    const digits = phone.replace(/\D/g, '');
-    if (digits.length < 10) {
-      setError(t('auth.phone'));
+    if (!phoneValid) {
+      setError(t('auth.phoneInvalid'));
       return;
     }
     setBusy(true);
     try {
-      const verifier = setupRecaptcha();
-      const e164 = `+880${digits.replace(/^0+/, '')}`;
-      setConfirmation(await signInWithPhoneNumber(getFirebaseAuth(), e164, verifier));
+      await otpRequest({ phone: phone.trim() }).unwrap();
       setStep('otp');
     } catch (e) {
-      setError(errMessage(e));
+      setError(otpError(e));
     } finally {
       setBusy(false);
     }
   };
 
   const verifyOtp = async () => {
-    if (!confirmation) return;
     setError(null);
     setBusy(true);
     try {
-      const cred = await confirmation.confirm(otp);
-      const idToken = await cred.user.getIdToken();
-      const result = await verifyToken({ idToken, deviceInfo: 'public-web' }).unwrap();
-      if (result.isNewUser || !result.user) {
+      const result = await otpVerify({ phone: phone.trim(), code: otp, deviceInfo: 'public-web' }).unwrap();
+      if (result.isNewUser) {
         if (result.registrationToken) {
           setRegistrationToken(result.registrationToken);
           navigate('/register');
@@ -69,20 +64,43 @@ export function LoginPage() {
         setError(t('common.error'));
         return;
       }
+      if (!result.user || !result.accessToken) {
+        setError(t('common.error'));
+        return;
+      }
       setSession({
         user: result.user,
-        accessToken: result.accessToken ?? '',
+        accessToken: result.accessToken,
         refreshToken: result.refreshToken ?? ''
       });
       navigate('/account');
     } catch (e) {
-      setError(errMessage(e));
+      setError(otpError(e));
     } finally {
       setBusy(false);
     }
   };
 
-  void setAccessToken;
+  if (configLoading) {
+    return (
+      <div className="mx-auto max-w-sm">
+        <Card className="space-y-4 p-6">
+          <p className="text-center text-sm text-gray-500">{t('common.loading')}</p>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!otpEnabled) {
+    return (
+      <div className="mx-auto max-w-sm">
+        <Card className="space-y-3 p-6 text-center">
+          <h1 className="text-xl font-bold">{t('auth.title')}</h1>
+          <p className="text-sm text-gray-600">{t('auth.loginDisabled')}</p>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-sm space-y-6">
@@ -111,6 +129,9 @@ export function LoginPage() {
           </div>
         ) : (
           <div className="space-y-3">
+            <p className="text-center text-sm text-gray-500" dir="ltr">
+              {phone}
+            </p>
             <div className="space-y-1.5">
               <Label htmlFor="login-otp">{t('auth.otp')}</Label>
               <Input
@@ -119,7 +140,7 @@ export function LoginPage() {
                 inputMode="numeric"
                 maxLength={6}
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                 onKeyDown={(e) => e.key === 'Enter' && verifyOtp()}
               />
             </div>
@@ -127,12 +148,11 @@ export function LoginPage() {
               {t('auth.verify')}
             </Button>
             <Button variant="ghost" className="w-full" onClick={() => setStep('phone')}>
-              {t('auth.sendOtp')}
+              {t('auth.changePhone')}
             </Button>
           </div>
         )}
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <div id="web-recaptcha" />
       </Card>
     </div>
   );

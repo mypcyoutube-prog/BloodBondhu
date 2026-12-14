@@ -64,6 +64,13 @@ export interface DonorResult {
   badge_count?: number;
 }
 
+export interface AppConfig {
+  min_version: string;
+  maintenance: boolean;
+  message: string;
+  otp_enabled: boolean;
+}
+
 export interface LocationRow {
   id: number;
   name_bn: string;
@@ -79,6 +86,9 @@ export const publicApi = createApi({
   endpoints: (builder) => ({
     stats: builder.query<PublicStats, void>({
       query: () => ({ url: '/public/stats' })
+    }),
+    appConfig: builder.query<AppConfig, void>({
+      query: () => ({ url: '/public/app-config' })
     }),
     requests: builder.query<
       { items: PublicRequest[]; total: number },
@@ -141,6 +151,7 @@ export const publicApi = createApi({
 
 export const {
   useStatsQuery,
+  useAppConfigQuery,
   useRequestsQuery,
   useRequestQuery,
   useHospitalsQuery,

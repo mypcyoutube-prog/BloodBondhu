@@ -27,7 +27,11 @@ export const SETTING_KEYS = [
   'broadcast_needs_approval',
   'max_assistants_per_district',
   'max_contact_reveals_per_day',
-  'shortage_threshold'
+  'shortage_threshold',
+  'otp_enabled',
+  'sms_gateway_url',
+  'sms_api_key',
+  'sms_sender_id'
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -44,7 +48,11 @@ const ENV_DEFAULTS: Record<SettingKey, string> = {
   broadcast_needs_approval: env.BROADCAST_NEEDS_APPROVAL,
   max_assistants_per_district: '3',
   max_contact_reveals_per_day: String(env.MAX_CONTACT_REVEALS_PER_DAY),
-  shortage_threshold: String(env.SHORTAGE_THRESHOLD)
+  shortage_threshold: String(env.SHORTAGE_THRESHOLD),
+  otp_enabled: 'false',
+  sms_gateway_url: '',
+  sms_api_key: '',
+  sms_sender_id: ''
 };
 
 const VALUE_SCHEMA: Record<SettingKey, z.ZodTypeAny> = {
@@ -59,7 +67,11 @@ const VALUE_SCHEMA: Record<SettingKey, z.ZodTypeAny> = {
   broadcast_needs_approval: z.enum(['true', 'false']),
   max_assistants_per_district: z.coerce.number().int().min(1).max(10),
   max_contact_reveals_per_day: z.coerce.number().int().min(1).max(100),
-  shortage_threshold: z.coerce.number().int().min(1).max(100)
+  shortage_threshold: z.coerce.number().int().min(1).max(100),
+  otp_enabled: z.enum(['true', 'false']),
+  sms_gateway_url: z.string().max(500),
+  sms_api_key: z.string().max(255),
+  sms_sender_id: z.string().max(64)
 };
 
 type MetaRow = RowDataPacket & {
@@ -76,14 +88,33 @@ export async function listSettings() {
   const overrides = new Map(rows.map((r) => [r.setting_key, r]));
   return SETTING_KEYS.map((key) => {
     const override = overrides.get(key);
+    const raw = override ? override.setting_value : ENV_DEFAULTS[key];
     return {
       key,
-      value: override ? override.setting_value : ENV_DEFAULTS[key],
+      value: key === 'sms_api_key' ? maskSecret(raw) : raw,
       overridden: Boolean(override),
       updated_by: override ? override.updated_by : null,
       updated_at: override ? override.updated_at : null
     };
   });
+}
+
+function maskSecret(value: string): string {
+  if (!value) return '';
+  return `\u2022\u2022\u2022\u2022${value.slice(-4)}`;
+}
+
+function isMaskedSecret(value: string): boolean {
+  return value.startsWith('\u2022\u2022\u2022\u2022');
+}
+
+export async function getSetting(key: SettingKey): Promise<string> {
+  const [rows] = await pool.execute<MetaRow[]>(
+    'SELECT setting_key, setting_value FROM app_settings WHERE setting_key = ?',
+    [key]
+  );
+  const override = rows[0];
+  return override ? override.setting_value : ENV_DEFAULTS[key];
 }
 
 export async function updateSettings(
@@ -97,6 +128,9 @@ export async function updateSettings(
   for (const [key, rawValue] of entries) {
     if (!(SETTING_KEYS as readonly string[]).includes(key)) {
       throw new AppError(422, 'validation_error', `Unknown setting: ${key}`);
+    }
+    if (key === 'sms_api_key' && (rawValue === '' || isMaskedSecret(String(rawValue)))) {
+      continue;
     }
     const value = rawValue === true ? 'true' : rawValue === false ? 'false' : String(rawValue);
     const parsed = VALUE_SCHEMA[key as SettingKey].safeParse(value);

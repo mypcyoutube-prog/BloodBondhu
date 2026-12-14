@@ -4,6 +4,7 @@ import { env } from '../../config/env';
 import { Assignment } from '../roles/roles.constants';
 import { applyScopeFilter } from '../roles/scope.service';
 import { cacheGet, cacheSet } from '../../utils/cache';
+import { getSetting } from '../settings/settings.service';
 
 const ADMIN_TTL_MS = 5 * 60_000;
 const PUBLIC_TTL_MS = 10 * 60_000;
@@ -220,10 +221,12 @@ export async function publicStats(): Promise<Record<string, unknown>> {
   return data;
 }
 
-export function appConfig() {
+export async function appConfig() {
+  const otpEnabled = await getSetting('otp_enabled');
   return {
     min_version: env.APP_MIN_VERSION,
     maintenance: env.MAINTENANCE_MODE === 'true',
-    message: env.MAINTENANCE_MESSAGE
+    message: env.MAINTENANCE_MESSAGE,
+    otp_enabled: otpEnabled === 'true'
   };
 }

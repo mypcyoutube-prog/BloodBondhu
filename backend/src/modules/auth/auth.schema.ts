@@ -80,4 +80,26 @@ export const adminLoginSchema = z.object({
   deviceInfo: z.string().max(255).optional()
 });
 
+export const otpRequestSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s()-]/g, ''))
+    .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
+      message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
+    })
+});
+
+export const otpVerifySchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s()-]/g, ''))
+    .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
+      message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
+    }),
+  code: z.string().regex(/^\d{6}$/, 'code must be 6 digits'),
+  deviceInfo: z.string().max(255).optional()
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;

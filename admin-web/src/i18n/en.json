@@ -101,7 +101,10 @@
     "passwordLabel": "Password",
     "login": "Log in",
     "noAccessHint": "This account has no active moderator role.",
-    "otpSent": "OTP sent"
+    "otpSent": "OTP sent",
+    "otpDisabled": "OTP login is currently disabled. Please log in with your password.",
+    "smsNotConfigured": "SMS gateway is not configured yet. Add it in Settings.",
+    "otpWrong": "The code is wrong or has expired. Please try again."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -255,7 +258,11 @@
       "broadcast_needs_approval": "Broadcasts need approval",
       "max_assistants_per_district": "Max assistants per district",
       "max_contact_reveals_per_day": "Max contact reveals per day",
-      "shortage_threshold": "Shortage alert threshold"
+      "shortage_threshold": "Shortage alert threshold",
+      "otp_enabled": "OTP login (SMS gateway)",
+      "sms_gateway_url": "SMS gateway URL ({api_key}, {number}, {sender}, {message})",
+      "sms_api_key": "SMS gateway API key (leave blank to keep current)",
+      "sms_sender_id": "SMS Sender ID"
     }
   }
 }

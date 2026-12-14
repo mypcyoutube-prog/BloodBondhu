@@ -8,7 +8,9 @@ import { Input, Label } from '@/components/ui/input';
 import { authApi, useAdminLoginMutation } from '@/api/authApi';
 import { setSession, type AdminRoleRow } from '@/lib/auth-store';
 import { highestRole } from '@/lib/permissions';
-import { extractErrorMessage } from '@/api/baseApi';
+import { extractErrorMessage, extractErrorCode } from '@/api/baseApi';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1';
 
 export function LoginScreen() {
   const { t, i18n } = useTranslation();
@@ -22,10 +24,26 @@ export function LoginScreen() {
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [confirmation, setConfirmation] = React.useState<ConfirmationResult | null>(null);
+  const [otpEnabled, setOtpEnabled] = React.useState(false);
   const [verifyToken] = authApi.useVerifyTokenMutation();
+  const [otpRequest] = authApi.useOtpRequestMutation();
+  const [otpVerify] = authApi.useOtpVerifyMutation();
   const [devLogin] = authApi.useDevLoginMutation();
   const [adminLogin] = useAdminLoginMutation();
   const devMode = import.meta.env.VITE_DEV_LOGIN === '1';
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE_URL}/public/app-config`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.data?.otp_enabled === true) setOtpEnabled(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const verifierRef = React.useRef<RecaptchaVerifier | null>(null);
 
@@ -69,12 +87,16 @@ export function LoginScreen() {
     [navigate, location.state, t]
   );
 
+  const otpFriendlyError = (e: unknown): string => {
+    const code = extractErrorCode(e);
+    if (code === 'otp_disabled') return t('auth.otpDisabled');
+    if (code === 'sms_not_configured') return t('auth.smsNotConfigured');
+    if (code === 'otp_invalid') return t('auth.otpWrong');
+    return extractErrorMessage(e) ?? t('common.error');
+  };
+
   const sendOtp = async () => {
     setError(null);
-    if (!isFirebaseConfigured) {
-      setError(t('auth.firebaseNotConfigured'));
-      return;
-    }
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 10) {
       setError(t('auth.phonePlaceholder'));
@@ -82,13 +104,22 @@ export function LoginScreen() {
     }
     setBusy(true);
     try {
+      if (otpEnabled) {
+        await otpRequest({ phone: phone.trim() }).unwrap();
+        setStep('otp');
+        return;
+      }
+      if (!isFirebaseConfigured) {
+        setError(t('auth.firebaseNotConfigured'));
+        return;
+      }
       const verifier = setupRecaptcha();
       const e164 = `+880${digits.replace(/^0+/, '')}`;
       const conf = await signInWithPhoneNumber(getFirebaseAuth(), e164, verifier);
       setConfirmation(conf);
       setStep('otp');
     } catch (e) {
-      setError(extractErrorMessage(e) ?? t('common.error'));
+      setError(otpFriendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -129,10 +160,24 @@ export function LoginScreen() {
   };
 
   const verifyOtp = async () => {
-    if (!confirmation) return;
     setError(null);
     setBusy(true);
     try {
+      if (otpEnabled) {
+        const result = await otpVerify({ phone: phone.trim(), code: otp, deviceInfo: 'admin-web' }).unwrap();
+        if (result.isNewUser || !result.user || !result.accessToken || !result.refreshToken) {
+          setError(t('auth.noAccess'));
+          return;
+        }
+        await enterAdmin(
+          result.accessToken,
+          result.refreshToken,
+          result.user,
+          (result.roles as AdminRoleRow[]) ?? []
+        );
+        return;
+      }
+      if (!confirmation) return;
       const cred = await confirmation.confirm(otp);
       const idToken = await cred.user.getIdToken();
       const result = await verifyToken({ idToken, deviceInfo: 'admin-web' }).unwrap();
@@ -142,7 +187,7 @@ export function LoginScreen() {
       }
       await enterAdmin(result.accessToken, result.refreshToken, result.user);
     } catch (e) {
-      setError(extractErrorMessage(e) ?? t('common.error'));
+      setError(otpFriendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -166,13 +211,15 @@ export function LoginScreen() {
               >
                 {t('auth.passwordMode')}
               </Button>
-              <Button
-                type="button"
-                variant={mode === 'otp' ? 'default' : 'outline'}
-                onClick={() => setMode('otp')}
-              >
-                {t('auth.otpMode')}
-              </Button>
+              {(otpEnabled || isFirebaseConfigured) && (
+                <Button
+                  type="button"
+                  variant={mode === 'otp' ? 'default' : 'outline'}
+                  onClick={() => setMode('otp')}
+                >
+                  {t('auth.otpMode')}
+                </Button>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="phone">{t('auth.phoneLabel')}</Label>

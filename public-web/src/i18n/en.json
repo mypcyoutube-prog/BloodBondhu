@@ -153,7 +153,12 @@
     "privacy": "I agree to the privacy policy",
     "donorListing": "I agree to be listed as a donor",
     "notifications": "I want blood request notifications",
-    "submit": "Register"
+    "submit": "Register",
+    "loginDisabled": "Login is currently disabled. You can still browse the site — it will appear here once login is enabled.",
+    "phoneInvalid": "Please enter a valid mobile number (e.g. 01712345678).",
+    "otpWrong": "The code is wrong or has expired. Please try again.",
+    "smsNotConfigured": "SMS service is not available yet. Please try again later.",
+    "changePhone": "Change number"
   },
   "account": {
     "title": "My account",

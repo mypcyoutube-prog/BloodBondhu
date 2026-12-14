@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/card';
 import { EmptyState } from '@/components/EmptyState';
 import { formatDateTime } from '@/lib/utils';
 
-const BOOLEAN_KEYS = new Set(['broadcast_needs_approval']);
+const BOOLEAN_KEYS = new Set(['broadcast_needs_approval', 'otp_enabled']);
+const SECRET_KEYS = new Set(['sms_api_key']);
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -85,7 +86,7 @@ export function SettingsPage() {
                   <Input
                     id={s.key}
                     dir="ltr"
-                    type={s.key.includes('minutes') || s.key.includes('days') || s.key.includes('max_') || s.key.includes('threshold') ? 'number' : 'text'}
+                    type={SECRET_KEYS.has(s.key) ? 'password' : s.key.includes('minutes') || s.key.includes('days') || s.key.includes('max_') || s.key.includes('threshold') ? 'number' : 'text'}
                     value={draft[s.key] ?? s.value}
                     onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })}
                   />

@@ -98,6 +98,15 @@ export function errMessage(error: unknown): string {
   return 'দুঃখিত, সমস্যা হয়েছে। আবার চেষ্টা করুন।';
 }
 
+export function errCode(error: unknown): string | null {
+  const e = error as FetchBaseQueryError | undefined;
+  if (e && typeof e.status === 'number' && e.data) {
+    const data = e.data as { error?: { code?: string } };
+    return data?.error?.code ?? null;
+  }
+  return null;
+}
+
 export function toQuery(params: Record<string, unknown>): string {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {

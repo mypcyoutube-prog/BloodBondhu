@@ -9,6 +9,8 @@ import {
   devLoginSchema,
   fcmTokenSchema,
   logoutSchema,
+  otpRequestSchema,
+  otpVerifySchema,
   refreshSchema,
   registerSchema,
   verifyTokenSchema
@@ -26,6 +28,10 @@ router.get('/me', authenticate, ctrl.me);
 
 // Admin password login (owner): works in production without Firebase OTP.
 router.post('/admin-login', authLimiter, validate(adminLoginSchema), ctrl.adminLogin);
+
+// SMS gateway OTP login (enabled from admin settings). Returns 403 otp_disabled when off.
+router.post('/otp-request', authLimiter, validate(otpRequestSchema), ctrl.otpRequest);
+router.post('/otp-verify', authLimiter, validate(otpVerifySchema), ctrl.otpVerify);
 
 // Dev-only OTP bypass: impossible in production (env.ts refuses to boot).
 if (env.NODE_ENV === 'development' && env.DEV_AUTH_BYPASS === 'true') {

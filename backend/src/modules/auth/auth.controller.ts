@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { ok } from '../../utils/response';
 import { asyncHandler } from '../../utils/asyncHandler';
 import * as authService from './auth.service';
+import * as otpService from './otp.service';
 
 export const verifyToken = asyncHandler(async (req: Request, res: Response) => {
   const { idToken, deviceInfo } = req.body;
@@ -50,5 +51,16 @@ export const devLogin = asyncHandler(async (req: Request, res: Response) => {
 export const adminLogin = asyncHandler(async (req: Request, res: Response) => {
   const deviceInfo = req.get('user-agent') ?? undefined;
   const result = await authService.adminLogin(req.body.phone, req.body.password, deviceInfo);
+  ok(res, result);
+});
+
+export const otpRequest = asyncHandler(async (req: Request, res: Response) => {
+  const result = await otpService.requestOtp(req.body.phone);
+  ok(res, result);
+});
+
+export const otpVerify = asyncHandler(async (req: Request, res: Response) => {
+  const deviceInfo = req.get('user-agent') ?? undefined;
+  const result = await otpService.verifyOtp(req.body.phone, req.body.code, deviceInfo);
   ok(res, result);
 });

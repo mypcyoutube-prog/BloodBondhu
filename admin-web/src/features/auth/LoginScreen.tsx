@@ -39,18 +39,23 @@ export function LoginScreen() {
   }, []);
 
   const enterAdmin = React.useCallback(
-    async (accessToken: string, refreshToken: string, user: NonNullable<Parameters<typeof setSession>[0]['user']>) => {
-      let roles: AdminRoleRow[] = [];
+    async (
+      accessToken: string,
+      refreshToken: string,
+      user: NonNullable<Parameters<typeof setSession>[0]['user']>,
+      fallbackRoles: AdminRoleRow[] = []
+    ) => {
+      let roles: AdminRoleRow[] = fallbackRoles;
       try {
         const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1'}/roles/my`, {
           headers: { Authorization: `Bearer ${accessToken}` },
         });
         if (res.ok) {
           const json = await res.json();
-          roles = json?.data ?? [];
+          roles = json?.data ?? fallbackRoles;
         }
       } catch {
-        roles = [];
+        roles = fallbackRoles;
       }
       const activeRoles = roles.filter((r) => r.status === 'active');
       if (highestRole(activeRoles.map((r) => r.role)) === null) {
@@ -98,7 +103,7 @@ export function LoginScreen() {
         setError(t('auth.noAccess'));
         return;
       }
-      await enterAdmin(result.accessToken, result.refreshToken, result.user);
+      await enterAdmin(result.accessToken, result.refreshToken, result.user, (result.roles as AdminRoleRow[]) ?? []);
     } catch (e) {
       setError(extractErrorMessage(e) ?? t('common.error'));
     } finally {
@@ -115,7 +120,7 @@ export function LoginScreen() {
         setError(t('auth.noAccess'));
         return;
       }
-      await enterAdmin(result.accessToken, result.refreshToken, result.user);
+      await enterAdmin(result.accessToken, result.refreshToken, result.user, (result.roles as AdminRoleRow[]) ?? []);
     } catch (e) {
       setError(extractErrorMessage(e) ?? t('common.error'));
     } finally {

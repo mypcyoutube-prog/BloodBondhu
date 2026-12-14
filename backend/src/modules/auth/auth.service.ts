@@ -96,7 +96,7 @@ export async function getActiveRoles(userId: number): Promise<RoleSnapshot[]> {
     "SELECT role, scope_type, scope_id FROM role_assignments WHERE user_id = ? AND status = 'active'",
     [userId]
   );
-  return rows.map((r) => ({ role: r.role, scope_type: r.scope_type, scope_id: r.scope_id }));
+  return rows.map((r) => ({ role: r.role, scope_type: r.scope_type, scope_id: r.scope_id, status: 'active' as const }));
 }
 
 export function assertLoginAllowed(user: UserRow): void {
@@ -113,7 +113,7 @@ async function issueSession(user: UserRow, deviceInfo?: string) {
   const accessToken = signAccessToken(user.id, roles);
   const { raw, hash } = generateRefreshToken();
   await persistRefreshToken(user.id, hash, deviceInfo);
-  return { user: toPublicUser(user, roles), accessToken, refreshToken: raw };
+  return { user: toPublicUser(user, roles), roles, accessToken, refreshToken: raw };
 }
 
 export async function sessionForUser(userId: number, deviceInfo?: string) {

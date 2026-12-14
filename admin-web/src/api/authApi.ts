@@ -5,6 +5,7 @@ import type { AdminRoleRow, AdminUser } from '@/lib/auth-store';
 export interface VerifyTokenResult {
   isNewUser: boolean;
   user?: AdminUser;
+  roles?: { id?: number; role: string; scope_type: string; scope_id: number | null; status: string }[];
   accessToken?: string;
   refreshToken?: string;
   registrationToken?: string;

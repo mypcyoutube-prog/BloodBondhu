@@ -69,7 +69,13 @@ export const devLoginSchema = z.object({
 });
 
 export const adminLoginSchema = z.object({
-  phone: z.string().trim().regex(/^\+8801[3-9]\d{8}$/, 'phone must be +8801XXXXXXXXX'),
+  phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s()-]/g, ''))
+    .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
+      message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
+    }),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   deviceInfo: z.string().max(255).optional()
 });

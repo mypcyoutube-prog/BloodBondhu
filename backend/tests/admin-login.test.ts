@@ -115,6 +115,22 @@ describe('POST /api/v1/auth/admin-login', () => {
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe('validation_error');
   });
+
+  it('accepts local phone format 01XXXXXXXXX and normalizes it', async () => {
+    const res = await request(buildApp())
+      .post('/api/v1/auth/admin-login')
+      .send({ ...BODY, phone: '01700000000' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.phone).toBe('+8801700000000');
+  });
+
+  it('rejects an invalid phone with 422', async () => {
+    const res = await request(buildApp())
+      .post('/api/v1/auth/admin-login')
+      .send({ ...BODY, phone: '12345' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('validation_error');
+  });
 });
 
 describe('password hashing', () => {

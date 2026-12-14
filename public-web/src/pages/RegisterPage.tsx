@@ -1,18 +1,24 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useDistrictsQuery, useUpazilasQuery, useUnionsQuery } from '@/api/publicApi';
+import { useDistrictsQuery, useUpazilasQuery, useUnionsQuery, useAppConfigQuery } from '@/api/publicApi';
 import { useRegisterMutation } from '@/api/authApi';
 import { setSession, getSession } from '@/lib/auth-store';
 import { useSeo } from '@/lib/seo';
 import { Button, Card, Input, Label, Select } from '@/components/ui';
-import { errMessage } from '@/api/baseApi';
+import { errMessage, errCode } from '@/api/baseApi';
 
 export function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const registrationToken = getSession()?.registrationToken ?? '';
+  const { data: appConfig } = useAppConfigQuery();
+  const otpEnabled = appConfig?.otp_enabled === true;
+  const directRegistration = !registrationToken && !otpEnabled;
 
+  const [phone, setPhone] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [passwordConfirm, setPasswordConfirm] = React.useState('');
   const [name, setName] = React.useState('');
   const [gender, setGender] = React.useState('male');
   const [birthDate, setBirthDate] = React.useState('');
@@ -45,8 +51,17 @@ export function RegisterPage() {
 
   const submit = async () => {
     setError(null);
-    if (!registrationToken) {
-      setError(t('common.error'));
+    if (!registrationToken && otpEnabled) {
+      setError(t('auth.otpRequiredToRegister'));
+      return;
+    }
+    const digits = phone.replace(/\D/g, '');
+    if (directRegistration && (digits.length < 10 || digits.length > 14)) {
+      setError(t('auth.phoneInvalid'));
+      return;
+    }
+    if (directRegistration && (password.length < 8 || password !== passwordConfirm)) {
+      setError(t('auth.passwordMismatch'));
       return;
     }
     if (!name.trim() || !blood || !ageOk || !districtId || !upazilaId || !consentPrivacy) {
@@ -56,7 +71,7 @@ export function RegisterPage() {
     setBusy(true);
     try {
       const result = await register({
-        registrationToken,
+        ...(registrationToken ? { registrationToken } : { phone: phone.trim(), password }),
         name: name.trim(),
         blood_group: blood,
         gender,
@@ -84,7 +99,9 @@ export function RegisterPage() {
         setError(t('common.error'));
       }
     } catch (e) {
-      setError(errMessage(e));
+      const code = errCode(e);
+      if (code === 'phone_already_registered') setError(t('auth.phoneTaken'));
+      else setError(errMessage(e));
     } finally {
       setBusy(false);
     }
@@ -94,6 +111,44 @@ export function RegisterPage() {
     <div className="mx-auto max-w-md space-y-4">
       <h1 className="text-2xl font-bold">{t('auth.registerTitle')}</h1>
       <Card className="space-y-4 p-6">
+        {directRegistration ? (
+          <>
+            <p className="text-sm text-gray-600">{t('auth.directRegisterHint')}</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="reg-phone">{t('auth.phone')}</Label>
+              <Input
+                id="reg-phone"
+                dir="ltr"
+                inputMode="tel"
+                placeholder="01XXXXXXXXX"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-password">{t('auth.password')}</Label>
+                <Input
+                  id="reg-password"
+                  type="password"
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-password2">{t('auth.passwordConfirm')}</Label>
+                <Input
+                  id="reg-password2"
+                  type="password"
+                  dir="ltr"
+                  value={passwordConfirm}
+                  onChange={(e) => setPasswordConfirm(e.target.value)}
+                />
+              </div>
+            </div>
+          </>
+        ) : null}
         <div className="space-y-1.5">
           <Label htmlFor="reg-name">{t('auth.name')}</Label>
           <Input id="reg-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -186,6 +241,12 @@ export function RegisterPage() {
         <Button className="w-full" size="lg" onClick={submit} disabled={busy}>
           {t('auth.submit')}
         </Button>
+        <p className="text-center text-sm text-gray-600">
+          {t('auth.haveAccount')}{' '}
+          <Link to="/login" className="font-semibold text-primary hover:underline">
+            {t('auth.loginNow')}
+          </Link>
+        </p>
       </Card>
     </div>
   );

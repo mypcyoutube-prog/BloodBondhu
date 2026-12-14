@@ -158,7 +158,21 @@
     "phoneInvalid": "Please enter a valid mobile number (e.g. 01712345678).",
     "otpWrong": "The code is wrong or has expired. Please try again.",
     "smsNotConfigured": "SMS service is not available yet. Please try again later.",
-    "changePhone": "Change number"
+    "changePhone": "Change number",
+    "passwordLoginHint": "Log in with your password",
+    "password": "Password",
+    "login": "Log in",
+    "noAccount": "No account?",
+    "registerNow": "Create an account",
+    "loginNow": "Log in",
+    "haveAccount": "Already have an account?",
+    "invalidCredentials": "Wrong phone number or password.",
+    "accountSuspended": "Your account is suspended. Contact support for help.",
+    "otpRequiredToRegister": "Registration currently requires OTP verification. Please verify via the login page.",
+    "passwordMismatch": "Password must be at least 8 characters and both fields must match.",
+    "phoneTaken": "An account with this number already exists. Please log in.",
+    "directRegisterHint": "Enter your phone number and a password to create an account. The number can be verified with OTP later once enabled.",
+    "passwordConfirm": "Confirm password"
   },
   "account": {
     "title": "My account",

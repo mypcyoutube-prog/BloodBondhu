@@ -3,7 +3,8 @@ import { pool } from '../../config/db';
 import { verifyFirebaseIdToken } from '../../config/firebase';
 import { AppError } from '../../utils/AppError';
 import { normalizePhone } from '../../utils/phone';
-import { verifyPassword } from '../../utils/password';
+import { hashPassword, verifyPassword } from '../../utils/password';
+import { getSetting } from '../settings/settings.service';
 import {
   generateRefreshToken,
   persistRefreshToken,
@@ -156,7 +157,22 @@ async function assertLocationHierarchy(districtId: number, upazilaId: number, un
 }
 
 export async function register(input: RegisterInput, deviceInfo?: string) {
-  const phone = normalizePhone(verifyRegistrationToken(input.registrationToken));
+  let phone: string;
+  if (input.registrationToken) {
+    phone = normalizePhone(verifyRegistrationToken(input.registrationToken));
+  } else {
+    const otpEnabled = (await getSetting('otp_enabled')) === 'true';
+    if (otpEnabled) {
+      throw new AppError(403, 'otp_required', 'Registration requires phone verification. Please verify with OTP.');
+    }
+    if (!input.phone) {
+      throw new AppError(422, 'phone_required', 'A phone number is required to register.');
+    }
+    if (!input.password) {
+      throw new AppError(422, 'password_required', 'A password is required to register without OTP verification.');
+    }
+    phone = normalizePhone(input.phone);
+  }
 
   const existing = await findUserByPhone(phone);
   if (existing) {
@@ -168,9 +184,9 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO users
       (phone, name, blood_group, gender, birth_date, district_id, upazila_id, union_id,
-       last_donation_date, is_available, status,
+       last_donation_date, is_available, status, password_hash,
        consent_privacy, consent_donor_listing, consent_notifications, consent_age18)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
     [
       phone,
       input.name,
@@ -182,6 +198,7 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
       input.union_id ?? null,
       input.last_donation_date ?? null,
       input.is_available ? 1 : 0,
+      input.password ? hashPassword(input.password) : null,
       input.consents.privacy ? 1 : 0,
       input.consents.donor_listing ? 1 : 0,
       input.consents.notifications ? 1 : 0,
@@ -230,7 +247,7 @@ export async function devLogin(rawPhone: string, deviceInfo?: string) {
   return issueSession(user, deviceInfo);
 }
 
-export async function adminLogin(rawPhone: string, password: string, deviceInfo?: string) {
+export async function passwordLogin(rawPhone: string, password: string, deviceInfo?: string) {
   const phone = normalizePhone(rawPhone);
   const user = await findUserByPhone(phone);
   if (!user || !verifyPassword(password, user.password_hash)) {
@@ -239,3 +256,6 @@ export async function adminLogin(rawPhone: string, password: string, deviceInfo?
   assertLoginAllowed(user);
   return issueSession(user, deviceInfo);
 }
+
+export const adminLogin = passwordLogin;
+export const login = passwordLogin;

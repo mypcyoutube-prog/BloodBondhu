@@ -54,6 +54,12 @@ export const adminLogin = asyncHandler(async (req: Request, res: Response) => {
   ok(res, result);
 });
 
+export const login = asyncHandler(async (req: Request, res: Response) => {
+  const deviceInfo = req.get('user-agent') ?? undefined;
+  const result = await authService.login(req.body.phone, req.body.password, deviceInfo);
+  ok(res, result);
+});
+
 export const otpRequest = asyncHandler(async (req: Request, res: Response) => {
   const result = await otpService.requestOtp(req.body.phone);
   ok(res, result);

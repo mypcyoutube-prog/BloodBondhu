@@ -1,0 +1,204 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import request from 'supertest';
+import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+
+vi.mock('../src/config/db', () => ({
+  pool: { execute: vi.fn(), query: vi.fn(), getConnection: vi.fn() },
+  testConnection: vi.fn()
+}));
+
+import { pool } from '../src/config/db';
+import { buildApp } from '../src/app';
+import { hashPassword } from '../src/utils/password';
+import { signRegistrationToken } from '../src/modules/auth/token.service';
+
+const executeRaw = pool.execute as unknown as {
+  mockImplementation: (fn: unknown) => void;
+  mockReset: () => void;
+};
+
+type ExecuteFn = (sql: string, params: unknown[]) => Promise<unknown>;
+
+function rows(result: object[]) {
+  return [result, []] as unknown as [[RowDataPacket[]], []];
+}
+
+function insertResult(insertId: number) {
+  return [{ insertId, affectedRows: 1 }, []] as unknown as [ResultSetHeader[], []];
+}
+
+function none() {
+  return [[], []] as unknown as [[RowDataPacket[]], []];
+}
+
+const SETTINGS: Record<string, string> = {
+  otp_enabled: 'false'
+};
+
+const PASSWORD = 'testPass123';
+
+function makeUser(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    id: 9,
+    phone: '+8801812345678',
+    name: 'Test User',
+    blood_group: 'B+',
+    gender: 'male',
+    birth_date: '1995-05-05',
+    district_id: 3,
+    upazila_id: 322,
+    union_id: null,
+    last_donation_date: null,
+    is_available: 1,
+    is_verified: 0,
+    status: 'active',
+    password_hash: hashPassword(PASSWORD),
+    deleted_at: null,
+    created_at: new Date(),
+    ...overrides
+  };
+}
+
+let userByPhone: object[] = [];
+let insertedUser: Record<string, unknown> | null = null;
+
+function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
+  if (sql.includes('FROM app_settings WHERE setting_key')) {
+    const key = String(params[0]);
+    return Promise.resolve(
+      rows(SETTINGS[key] !== undefined ? [{ setting_key: key, setting_value: SETTINGS[key] }] : [])
+    );
+  }
+  if (sql.includes('FROM users WHERE phone')) return Promise.resolve(rows(userByPhone));
+  if (sql.includes('FROM users WHERE id')) {
+    return Promise.resolve(rows(insertedUser ? [insertedUser as unknown as RowDataPacket] : []));
+  }
+  if (sql.includes('INSERT INTO users')) {
+    insertedUser = makeUser({ phone: String(params[0]), name: String(params[1]) });
+    return Promise.resolve(insertResult(9));
+  }
+  if (sql.includes('FROM upazilas')) return Promise.resolve(rows([{ id: 322 }]));
+  if (sql.includes('FROM unions')) return Promise.resolve(rows([{ id: 99 }]));
+  if (sql.includes('FROM role_assignments')) return Promise.resolve(rows([]));
+  if (sql.includes('INSERT INTO refresh_tokens')) return Promise.resolve(none());
+  return Promise.resolve(none());
+}
+
+beforeEach(() => {
+  executeRaw.mockReset();
+  userByPhone = [];
+  insertedUser = null;
+  SETTINGS.otp_enabled = 'false';
+  executeRaw.mockImplementation(((sql: string, params: unknown[]) => defaultSql(sql, params)) as ExecuteFn);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const VALID_BODY = {
+  phone: '01812345678',
+  password: PASSWORD,
+  name: 'Test User',
+  blood_group: 'B+',
+  gender: 'male',
+  birth_date: '1995-05-05',
+  district_id: 3,
+  upazila_id: 322,
+  is_available: true,
+  consents: { privacy: true, donor_listing: true, notifications: true, age18: true }
+};
+
+describe('registration without OTP (otp_enabled=false)', () => {
+  it('registers with phone + password and returns a session', async () => {
+    const res = await request(buildApp()).post('/api/v1/auth/register').send(VALID_BODY);
+    expect(res.status).toBe(201);
+    expect(res.body.data.accessToken).toBeTruthy();
+    expect(res.body.data.user.name).toBe('Test User');
+    expect(String(insertedUser?.password_hash)).toContain('scrypt$');
+  });
+
+  it('requires a password when registering without OTP', async () => {
+    const { password: _pw, ...noPassword } = VALID_BODY;
+    const res = await request(buildApp()).post('/api/v1/auth/register').send(noPassword);
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('password_required');
+  });
+
+  it('blocks unverified registration while OTP is enabled', async () => {
+    SETTINGS.otp_enabled = 'true';
+    const res = await request(buildApp()).post('/api/v1/auth/register').send(VALID_BODY);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('otp_required');
+  });
+
+  it('still allows verified registration with a registrationToken while OTP is enabled', async () => {
+    SETTINGS.otp_enabled = 'true';
+    const token = signRegistrationToken('+8801812345678');
+    const res = await request(buildApp())
+      .post('/api/v1/auth/register')
+      .send({ ...VALID_BODY, registrationToken: token, password: undefined });
+    expect(res.status).toBe(201);
+    expect(res.body.data.accessToken).toBeTruthy();
+  });
+
+  it('rejects a duplicate phone with 409', async () => {
+    userByPhone = [makeUser()];
+    const res = await request(buildApp()).post('/api/v1/auth/register').send(VALID_BODY);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('phone_already_registered');
+  });
+
+  it('rejects an invalid phone with 422', async () => {
+    const res = await request(buildApp()).post('/api/v1/auth/register').send({ ...VALID_BODY, phone: '12345' });
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('validation_error');
+  });
+});
+
+describe('POST /api/v1/auth/login (phone + password)', () => {
+  it('logs in an existing user with the correct password', async () => {
+    userByPhone = [makeUser()];
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '01812345678', password: PASSWORD });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.phone).toBe('+8801812345678');
+    expect(res.body.data.accessToken).toBeTruthy();
+    expect(res.body.data.refreshToken).toBeTruthy();
+  });
+
+  it('accepts the +8801 phone format', async () => {
+    userByPhone = [makeUser()];
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '+8801812345678', password: PASSWORD });
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects a wrong password with 401 invalid_credentials', async () => {
+    userByPhone = [makeUser()];
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '01812345678', password: 'wrongPass999' });
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('invalid_credentials');
+  });
+
+  it('rejects an unknown phone with 401 invalid_credentials', async () => {
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '01812345678', password: PASSWORD });
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('invalid_credentials');
+  });
+
+  it('rejects a suspended account with 403 account_suspended', async () => {
+    userByPhone = [makeUser({ status: 'suspended' })];
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '01812345678', password: PASSWORD });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('account_suspended');
+  });
+});

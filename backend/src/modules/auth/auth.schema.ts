@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+const phoneField = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s()-]/g, ''))
+  .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
+    message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
+  });
+
 export const verifyTokenSchema = z.object({
   idToken: z.string().min(20, 'idToken is required'),
   deviceInfo: z.string().max(255).optional()
@@ -22,7 +30,9 @@ function ageAtLeast(birthDate: string, years: number): boolean {
 
 export const registerSchema = z
   .object({
-    registrationToken: z.string().min(20),
+    registrationToken: z.string().min(20).optional(),
+    phone: phoneField.optional(),
+    password: z.string().min(8, 'Password must be at least 8 characters').max(128).optional(),
     name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
     blood_group: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
     gender: z.enum(['male', 'female', 'other']),
@@ -38,6 +48,13 @@ export const registerSchema = z
     consents: consentsSchema
   })
   .superRefine((data, ctx) => {
+    if (!data.registrationToken && !data.phone) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['phone'],
+        message: 'phone is required when registrationToken is absent'
+      });
+    }
     if (!ageAtLeast(data.birth_date, 18)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -69,35 +86,23 @@ export const devLoginSchema = z.object({
 });
 
 export const adminLoginSchema = z.object({
-  phone: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[\s()-]/g, ''))
-    .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
-      message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
-    }),
+  phone: phoneField,
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   deviceInfo: z.string().max(255).optional()
 });
 
+export const loginSchema = z.object({
+  phone: phoneField,
+  password: z.string().min(1, 'Password is required').max(128),
+  deviceInfo: z.string().max(255).optional()
+});
+
 export const otpRequestSchema = z.object({
-  phone: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[\s()-]/g, ''))
-    .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
-      message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
-    })
+  phone: phoneField
 });
 
 export const otpVerifySchema = z.object({
-  phone: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[\s()-]/g, ''))
-    .refine((v) => /^(\+8801|8801|01)[3-9]\d{8}$/.test(v), {
-      message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
-    }),
+  phone: phoneField,
   code: z.string().regex(/^\d{6}$/, 'code must be 6 digits'),
   deviceInfo: z.string().max(255).optional()
 });

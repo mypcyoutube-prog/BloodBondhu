@@ -22,6 +22,12 @@ export interface OtpVerifyResult {
   registrationToken?: string;
 }
 
+export interface LoginResult {
+  user?: { id: number; name: string; blood_group: string };
+  accessToken?: string;
+  refreshToken?: string;
+}
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery,
@@ -48,10 +54,19 @@ export const authApi = createApi({
         body,
       })
     }),
+    login: builder.mutation<LoginResult, { phone: string; password: string }>({
+      query: (body) => ({
+        url: '/auth/login',
+        method: 'POST',
+        body,
+      })
+    }),
     register: builder.mutation<
       VerifyResult,
       {
-        registrationToken: string;
+        registrationToken?: string;
+        phone?: string;
+        password?: string;
         name: string;
         blood_group: string;
         gender: string;
@@ -122,6 +137,7 @@ export const {
   useVerifyTokenMutation,
   useOtpRequestMutation,
   useOtpVerifyMutation,
+  useLoginMutation,
   useRegisterMutation,
   useMeQuery,
   useMyRequestsQuery,

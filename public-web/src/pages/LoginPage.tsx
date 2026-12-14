@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '@/api/authApi';
 import { useAppConfigQuery } from '@/api/publicApi';
@@ -13,6 +13,7 @@ export function LoginPage() {
   const [step, setStep] = React.useState<'phone' | 'otp'>('phone');
   const [phone, setPhone] = React.useState('');
   const [otp, setOtp] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
@@ -21,6 +22,7 @@ export function LoginPage() {
 
   const [otpRequest] = authApi.useOtpRequestMutation();
   const [otpVerify] = authApi.useOtpVerifyMutation();
+  const [login] = authApi.useLoginMutation();
 
   const otpError = (e: unknown): string => {
     const code = errCode(e);
@@ -81,6 +83,35 @@ export function LoginPage() {
     }
   };
 
+  const passwordLogin = async () => {
+    setError(null);
+    if (!phoneValid || !password) {
+      setError(t('auth.phoneInvalid'));
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await login({ phone: phone.trim(), password }).unwrap();
+      if (!result.user || !result.accessToken) {
+        setError(t('common.error'));
+        return;
+      }
+      setSession({
+        user: result.user,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken ?? ''
+      });
+      navigate('/account');
+    } catch (e) {
+      const code = errCode(e);
+      if (code === 'invalid_credentials') setError(t('auth.invalidCredentials'));
+      else if (code === 'account_suspended') setError(t('auth.accountSuspended'));
+      else setError(errMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (configLoading) {
     return (
       <div className="mx-auto max-w-sm">
@@ -93,10 +124,45 @@ export function LoginPage() {
 
   if (!otpEnabled) {
     return (
-      <div className="mx-auto max-w-sm">
-        <Card className="space-y-3 p-6 text-center">
-          <h1 className="text-xl font-bold">{t('auth.title')}</h1>
-          <p className="text-sm text-gray-600">{t('auth.loginDisabled')}</p>
+      <div className="mx-auto max-w-sm space-y-4">
+        <Card className="space-y-4 p-6">
+          <div className="text-center">
+            <h1 className="text-xl font-bold">{t('auth.title')}</h1>
+            <p className="mt-1 text-sm text-gray-500">{t('auth.passwordLoginHint')}</p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="login-phone">{t('auth.phone')}</Label>
+            <Input
+              id="login-phone"
+              dir="ltr"
+              inputMode="tel"
+              placeholder="01XXXXXXXXX"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && passwordLogin()}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="login-password">{t('auth.password')}</Label>
+            <Input
+              id="login-password"
+              type="password"
+              dir="ltr"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && passwordLogin()}
+            />
+          </div>
+          <Button className="w-full" size="lg" onClick={passwordLogin} disabled={busy}>
+            {t('auth.login')}
+          </Button>
+          <p className="text-center text-sm text-gray-600">
+            {t('auth.noAccount')}{' '}
+            <Link to="/register" className="font-semibold text-primary hover:underline">
+              {t('auth.registerNow')}
+            </Link>
+          </p>
+          {error ? <p className="text-sm text-red-600">{error}</p> : null}
         </Card>
       </div>
     );

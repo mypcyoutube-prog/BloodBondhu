@@ -153,4 +153,34 @@ void main() {
     expect(payload.containsKey('weight_kg'), isFalse);
     expect(payload['last_donation_date'], isNull);
   });
+
+  test('password mode validates step 0 and sends phone + password', () {
+    final form = RegisterFormState(passwordMode: true);
+
+    expect(form.validateStep(0), isFalse);
+
+    form.phone = '01700000000';
+    form.password = 'short';
+    form.passwordConfirm = 'short';
+    expect(form.validateStep(0), isFalse);
+    expect(form.passwordError, 'errorPasswordShort');
+
+    form.password = 'longenough1';
+    form.passwordConfirm = 'different1';
+    expect(form.validateStep(0), isFalse);
+    expect(form.passwordError, 'errorPasswordMismatch');
+
+    form.passwordConfirm = 'longenough1';
+    expect(form.validateStep(0), isTrue);
+
+    form.name = 'Rahim';
+    form.birthDate = DateTime(2000, 3, 5);
+    form.bloodGroup = 'A+';
+    form.selectDistrict(district);
+    form.selectUpazila(upazila1);
+
+    final payload = form.toPayload();
+    expect(payload['phone'], '+8801700000000');
+    expect(payload['password'], 'longenough1');
+  });
 }

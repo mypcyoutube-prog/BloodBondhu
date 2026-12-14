@@ -10,6 +10,18 @@ class AuthRepository {
   final DioClient _client;
   final SecureStorage _secure;
 
+  /// Phone + password login (used whenever gateway OTP is disabled in the
+  /// admin panel). Returns the signed-in user after saving tokens.
+  Future<UserModel> loginWithPassword(String phone, String password) async {
+    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/login',
+        body: {'phone': phone, 'password': password});
+    await _secure.saveTokens(
+      accessToken: data['accessToken'] as String,
+      refreshToken: data['refreshToken'] as String,
+    );
+    return UserModel.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
   Future<VerifyResult> verifyIdToken(String idToken, {String? deviceInfo}) async {
     final data = await _client.request<Map<String, dynamic>>('POST', '/auth/verify-token',
         body: {'idToken': idToken, 'deviceInfo': deviceInfo});
@@ -31,11 +43,11 @@ class AuthRepository {
 
   Future<UserModel> register(Map<String, dynamic> payload) async {
     final regToken = await _secure.readRegistrationToken();
-    if (regToken == null || regToken.isEmpty) {
-      throw ApiException(statusCode: 401, code: 'session_expired', message: 'registration token missing');
-    }
-    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/register',
-        body: {'registrationToken': regToken, ...payload});
+    final body = regToken == null || regToken.isEmpty
+        ? payload
+        : {'registrationToken': regToken, ...payload};
+    final data =
+        await _client.request<Map<String, dynamic>>('POST', '/auth/register', body: body);
     await _secure.saveTokens(
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,

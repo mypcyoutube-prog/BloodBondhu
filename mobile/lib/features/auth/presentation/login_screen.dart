@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../features/moderation/data/moderation_models.dart';
+import '../../../features/moderation/data/moderation_providers.dart';
 import 'controllers/auth_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -17,12 +20,37 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   bool _touched = false;
+  AppInfo? _config;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadConfig();
+  }
+
+  /// The admin panel Settings decides the login mode: when the SMS gateway
+  /// OTP is enabled we use Firebase OTP, otherwise phone + password.
+  /// Defaults to the OTP flow while loading or when the check fails, so the
+  /// screen never gets stuck.
+  Future<void> _loadConfig() async {
+    try {
+      final info = await ref.read(moderationRepositoryProvider).appConfig();
+      if (!mounted) return;
+      setState(() => _config = info);
+    } catch (_) {
+      // Keep the default (OTP) mode.
+    }
+  }
+
+  bool get _otpMode => _config?.otpEnabled ?? true;
 
   @override
   void dispose() {
     _phoneController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -44,6 +72,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!valid) return;
     FocusScope.of(context).unfocus();
     ref.read(authControllerProvider.notifier).sendOtp(_phoneController.text);
+  }
+
+  Future<void> _loginWithPassword() async {
+    setState(() => _touched = true);
+    if (Validators.phone(_phoneController.text) != null) return;
+    FocusScope.of(context).unfocus();
+    final outcome = await ref
+        .read(authControllerProvider.notifier)
+        .loginWithPassword(_phoneController.text, _passwordController.text);
+    if (outcome != null && mounted) context.go('/home');
   }
 
   @override
@@ -79,11 +117,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               },
             ),
             const SizedBox(height: 24),
-            PrimaryButton(
-              label: l.sendOtp,
-              loading: auth.phase == AuthPhase.sendingOtp,
-              onPressed: auth.busy ? null : _sendOtp,
-            ),
+            if (_otpMode) ...[
+              PrimaryButton(
+                label: l.sendOtp,
+                loading: auth.phase == AuthPhase.sendingOtp,
+                onPressed: auth.busy ? null : _sendOtp,
+              ),
+            ] else ...[
+              AppTextField(
+                controller: _passwordController,
+                label: l.passwordLabel,
+                obscureText: true,
+                errorText: backendError,
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                label: l.loginButton,
+                loading: auth.phase == AuthPhase.verifying,
+                onPressed: auth.busy ? null : _loginWithPassword,
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: TextButton(
+                  onPressed: () => context.push('/register?mode=password'),
+                  child: Text(l.noAccountRegister),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -95,6 +155,10 @@ String? _mapAuthError(AppLocalizations l, String? key) {
   switch (key) {
     case 'errorPhoneInvalid':
       return l.errorPhoneInvalid;
+    case 'errorWrongPassword':
+      return l.errorWrongPassword;
+    case 'errorOtpRequired':
+      return l.errorOtpRequired;
     case 'errorTooManyRequests':
       return l.errorTooManyRequests;
     case 'errorNetwork':

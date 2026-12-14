@@ -68,6 +68,13 @@ class AuthErrorMapper {
         return 'errorAccountSuspended';
       case 'ACCOUNT_REMOVED':
         return 'errorAccountRemoved';
+      case 'INVALID_CREDENTIALS':
+      case 'WRONG_PASSWORD':
+        return 'errorWrongPassword';
+      case 'PHONE_ALREADY_REGISTERED':
+        return 'errorPhoneTaken';
+      case 'OTP_REQUIRED':
+        return 'errorOtpRequired';
       case 'INVALID_AREA':
         return 'errorInvalidArea';
       case 'VALIDATION_ERROR':
@@ -193,6 +200,36 @@ class AuthController extends StateNotifier<AuthState> {
         errorKey: AuthErrorMapper.fromFirebaseCode(e.code),
       );
       return null;
+    } on ApiException catch (e) {
+      state = state.copyWith(
+        phase: AuthPhase.idle,
+        errorKey: AuthErrorMapper.fromApiCode(e.code),
+      );
+      return null;
+    } catch (_) {
+      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorUnknown');
+      return null;
+    }
+  }
+
+  /// Phone + password login for the OTP-disabled mode.
+  Future<AuthOutcome?> loginWithPassword(String rawPhone, String password) async {
+    final digits = rawPhone.trim();
+    if (!PhoneUtils.isValidBdMobile(digits)) {
+      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPhoneInvalid');
+      return null;
+    }
+    if (password.isEmpty) {
+      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPasswordRequired');
+      return null;
+    }
+    state = state.copyWith(phase: AuthPhase.verifying, clearError: true);
+    try {
+      final user = await _repo.loginWithPassword(PhoneUtils.toE164(digits), password);
+      await _session.onLoginSuccess(user);
+      unawaited(_registerFcmToken());
+      state = state.copyWith(phase: AuthPhase.idle, clearError: true);
+      return AuthOutcome.home;
     } on ApiException catch (e) {
       state = state.copyWith(
         phase: AuthPhase.idle,

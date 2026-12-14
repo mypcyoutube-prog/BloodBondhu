@@ -4,9 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/moderation/data/moderation_providers.dart';
 import '../data/donor_models.dart';
 import '../data/donor_repository.dart';
 
@@ -23,11 +25,31 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
   PublicUser? _user;
   bool _loading = true;
   bool _error = false;
+  int _gapDays = 90;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadGap();
+  }
+
+  Future<void> _loadGap() async {
+    try {
+      final info = await ref.read(moderationRepositoryProvider).appConfig();
+      if (!mounted) return;
+      setState(() => _gapDays = info.donationGapDays ?? 90);
+    } catch (_) {
+      // Default gap keeps the estimate usable offline.
+    }
+  }
+
+  String? _nextEligible(PublicUser user) {
+    final last = user.lastDonationDate;
+    if (last == null || last.isEmpty) return null;
+    final date = DateTime.tryParse(last);
+    if (date == null) return null;
+    return date.add(Duration(days: _gapDays)).toIso8601String().substring(0, 10);
   }
 
   Future<void> _load() async {
@@ -75,13 +97,14 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final bangla = ref.watch(localeIsBanglaProvider);
     final user = _user;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.donorDetail)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _error
+          : _error || user == null
               ? ErrorState(message: l.errorNetwork, onRetry: _load)
               : ListView(
                   padding: const EdgeInsets.all(16),
@@ -95,7 +118,7 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                               radius: 36,
                               backgroundColor: AppColors.bloodGroupBg,
                               child: Text(
-                                user!.bloodGroup,
+                                user.bloodGroup,
                                 style: const TextStyle(
                                     fontSize: 20, fontWeight: FontWeight.bold),
                               ),
@@ -117,19 +140,59 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                             const SizedBox(height: 4),
                             Text(
                               [
-                                if (user.area.unionBn != null)
-                                  user.area.unionBn!,
-                                user.area.upazilaBn,
-                                user.area.districtBn,
-                              ].join(', '),
+                                if (bangla)
+                                  if (user.area.unionBn != null)
+                                    user.area.unionBn!,
+                                if (!bangla)
+                                  if (user.area.unionEn != null)
+                                    user.area.unionEn!,
+                                bangla
+                                    ? user.area.upazilaBn
+                                    : user.area.upazilaEn,
+                                bangla
+                                    ? user.area.districtBn
+                                    : user.area.districtEn,
+                              ].join(' > '),
+                              textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 12),
+                            Chip(
+                              avatar: Icon(
+                                user.isAvailable
+                                    ? Icons.check_circle
+                                    : Icons.pause_circle,
+                                size: 18,
+                                color: user.isAvailable
+                                    ? AppColors.success
+                                    : Colors.grey,
+                              ),
+                              label: Text(user.isAvailable
+                                  ? l.availableNow
+                                  : l.notAvailableNow),
+                            ),
+                            const SizedBox(height: 8),
                             Text(l.badgesCount(count: user.badges)),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: ListTile(
+                        title: Text(l.lastDonationLabel),
+                        trailing: Text(user.lastDonationDate == null
+                            ? l.neverDonated
+                            : user.lastDonationDate!.substring(0, 10)),
+                      ),
+                    ),
+                    Card(
+                      child: ListTile(
+                        title: Text(l.nextEligibleLabel),
+                        trailing: Text(
+                            _nextEligible(user) ?? l.neverDonated),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () => _call(l),
                       icon: const Icon(Icons.call),

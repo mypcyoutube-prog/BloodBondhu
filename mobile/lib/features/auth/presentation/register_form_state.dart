@@ -4,7 +4,19 @@ import '../../location/data/location_models.dart';
 /// Pure registration form logic (no widgets) so step validation and the
 /// location cascade reset can be unit-tested without the Flutter SDK.
 class RegisterFormState {
-  RegisterFormState();
+  RegisterFormState({this.passwordMode = false});
+
+  /// True when gateway OTP is disabled: the user signs up with phone +
+  /// password directly instead of a verified registration token.
+  final bool passwordMode;
+
+  // Step 0 (password mode only)
+  String phone = '';
+  String password = '';
+  String passwordConfirm = '';
+
+  String? phoneError;
+  String? passwordError;
 
   // Step 1
   String name = '';
@@ -56,6 +68,16 @@ class RegisterFormState {
   /// Returns true when the step can be left; fills *Error fields.
   bool validateStep(int step, {DateTime? now}) {
     switch (step) {
+      case 0:
+        if (!passwordMode) return true;
+        phoneError = Validators.phone(phone);
+        passwordError = null;
+        if (password.length < 8) {
+          passwordError = 'errorPasswordShort';
+        } else if (password != passwordConfirm) {
+          passwordError = 'errorPasswordMismatch';
+        }
+        return phoneError == null && passwordError == null;
       case 1:
         nameError = Validators.name(name);
         birthDateError = Validators.birthDate(birthDate, now: now);
@@ -78,7 +100,12 @@ class RegisterFormState {
   Map<String, dynamic> toPayload() {
     final hasDonated = !neverDonated && lastDonationDate != null;
     final weight = int.tryParse(weightKg.trim());
+    final digits = phone.trim();
     return {
+      if (passwordMode) ...[
+        'phone': digits.isNotEmpty ? '+88$digits' : '',
+        'password': password,
+      ],
       'name': name.trim(),
       'blood_group': bloodGroup,
       'gender': gender,

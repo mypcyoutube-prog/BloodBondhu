@@ -19,10 +19,24 @@ import '../data/request_models.dart';
 import '../data/request_repository.dart';
 
 class CreateRequestScreen extends ConsumerStatefulWidget {
-  const CreateRequestScreen({super.key, this.urgent = false, this.editId});
+  const CreateRequestScreen({
+    super.key,
+    this.urgent = false,
+    this.editId,
+    this.prefillBloodGroup,
+    this.prefillDistrictId,
+    this.prefillUpazilaId,
+    this.prefillUnionId,
+  });
 
   final bool urgent;
   final int? editId;
+
+  /// Search-criteria prefill (Find Donor empty state sends these along).
+  final String? prefillBloodGroup;
+  final int? prefillDistrictId;
+  final int? prefillUpazilaId;
+  final int? prefillUnionId;
 
   @override
   ConsumerState<CreateRequestScreen> createState() =>
@@ -50,8 +64,12 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
   void initState() {
     super.initState();
     _urgent = widget.urgent;
+    _bloodGroup = widget.prefillBloodGroup;
     final user = ref.read(sessionProvider).user;
-    if (user != null) {
+    if (widget.prefillDistrictId != null) {
+      _prefillArea(widget.prefillDistrictId, widget.prefillUpazilaId,
+          widget.prefillUnionId);
+    } else if (user != null) {
       _phoneController.text = PhoneUtils.sanitize(user.phone).isNotEmpty
           ? '0${PhoneUtils.sanitize(user.phone)}'
           : '';

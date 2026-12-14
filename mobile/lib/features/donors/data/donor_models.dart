@@ -92,6 +92,9 @@ class PublicUser {
     required this.area,
     required this.badges,
     this.photoUrl,
+    this.gender,
+    this.isAvailable = false,
+    this.lastDonationDate,
   });
 
   final int id;
@@ -101,6 +104,9 @@ class PublicUser {
   final bool isVerified;
   final DonorArea area;
   final int badges;
+  final String? gender;
+  final bool isAvailable;
+  final String? lastDonationDate;
 
   factory PublicUser.fromJson(Map<String, dynamic> json) => PublicUser(
         id: (json['id'] as num).toInt(),
@@ -110,5 +116,8 @@ class PublicUser {
         isVerified: json['is_verified'] == true,
         area: DonorArea.fromJson(json['area'] as Map<String, dynamic>),
         badges: (json['badges'] as num? ?? 0).toInt(),
+        gender: json['gender'] as String?,
+        isAvailable: json['is_available'] == true,
+        lastDonationDate: json['last_donation_date'] as String?,
       );
 }

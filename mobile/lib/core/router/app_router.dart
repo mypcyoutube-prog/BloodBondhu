@@ -138,7 +138,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/intro', builder: (_, __) => const IntroScreen()),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/otp', builder: (_, __) => const OtpScreen()),
-      GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (_, state) => RegisterScreen(
+          passwordMode: state.uri.queryParameters['mode'] == 'password',
+        ),
+      ),
       GoRoute(path: '/privacy', builder: (_, __) => const PrivacyScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, __, navigationShell) =>
@@ -199,11 +204,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/request-new',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) {
-          final urgent = state.uri.queryParameters['urgent'] == '1';
-          final editRaw = state.uri.queryParameters['edit'];
+          final q = state.uri.queryParameters;
+          final editRaw = q['edit'];
           return CreateRequestScreen(
-            urgent: urgent,
+            urgent: q['urgent'] == '1',
             editId: editRaw == null ? null : int.tryParse(editRaw),
+            prefillBloodGroup: q['blood'],
+            prefillDistrictId:
+                q['district_id'] == null ? null : int.tryParse(q['district_id']!),
+            prefillUpazilaId:
+                q['upazila_id'] == null ? null : int.tryParse(q['upazila_id']!),
+            prefillUnionId:
+                q['union_id'] == null ? null : int.tryParse(q['union_id']!),
           );
         },
       ),

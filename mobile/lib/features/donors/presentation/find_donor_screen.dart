@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/blood_group_selector.dart';
@@ -192,6 +193,9 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final bangla = ref.watch(localeIsBanglaProvider);
+    String areaLabel(dynamic row) =>
+        bangla ? row.nameBn as String : row.nameEn as String;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.findDonorTitle)),
@@ -205,9 +209,18 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
             onSelected: (g) => setState(() => _state = _state.selectBloodGroup(g)),
           ),
           const SizedBox(height: 12),
-          _pickerTile(l.districtLabel, _district?.nameBn, _pickDistrict),
-          _pickerTile(l.upazilaLabel, _upazila?.nameBn, _pickUpazila),
-          _pickerTile(l.unionLabel, _union?.nameBn, _pickUnion),
+          _pickerTile(
+              l.districtLabel,
+              _district == null ? null : areaLabel(_district!),
+              _pickDistrict),
+          _pickerTile(
+              l.upazilaLabel,
+              _upazila == null ? null : areaLabel(_upazila!),
+              _pickUpazila),
+          _pickerTile(
+              l.unionLabel,
+              _union == null ? null : areaLabel(_union!),
+              _pickUnion),
           const SizedBox(height: 8),
           FilterChip(
             label: Text(l.districtSadarOnly),
@@ -261,7 +274,19 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
                 children: [
                   EmptyState(message: l.noDonors, icon: Icons.person_search),
                   TextButton(
-                    onPressed: () => context.push('/request-new'),
+                    onPressed: () {
+                      final params = <String, String>{
+                        if (_state.bloodGroup != null)
+                          'blood': _state.bloodGroup!,
+                        if (_district != null) 'district_id': '${_district!.id}',
+                        if (_upazila != null) 'upazila_id': '${_upazila!.id}',
+                        if (_union != null) 'union_id': '${_union!.id}',
+                      };
+                      final query = params.isEmpty
+                          ? ''
+                          : '?${Uri(queryParameters: params).query}';
+                      context.push('/request-new$query');
+                    },
                     child: Text(l.createRequestInstead),
                   ),
                 ],
@@ -293,10 +318,13 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
                 ),
                 subtitle: Text(
                   [
-                    if (donor.area.unionBn != null) donor.area.unionBn!,
-                    donor.area.upazilaBn,
-                    donor.area.districtBn,
-                  ].join(', '),
+                    if (bangla)
+                      if (donor.area.unionBn != null) donor.area.unionBn!,
+                    if (!bangla)
+                      if (donor.area.unionEn != null) donor.area.unionEn!,
+                    bangla ? donor.area.upazilaBn : donor.area.upazilaEn,
+                    bangla ? donor.area.districtBn : donor.area.districtEn,
+                  ].join(' > '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

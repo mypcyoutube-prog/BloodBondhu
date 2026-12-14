@@ -17,33 +17,52 @@ import 'controllers/auth_controller.dart';
 import 'register_form_state.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.passwordMode = false});
+
+  /// True when gateway OTP is disabled: registration starts with a
+  /// phone + password step instead of a verified registration token.
+  final bool passwordMode;
 
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
-  final _form = RegisterFormState();
+  late final RegisterFormState _form;
   final _nameController = TextEditingController();
   final _weightController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _passwordConfirmController = TextEditingController();
   final _pageController = PageController();
   int _step = 0;
   bool _submitting = false;
   String? _serverErrorKey;
 
-  static const _totalSteps = 5;
+  late final int _totalSteps = widget.passwordMode ? 6 : 5;
+
+  @override
+  void initState() {
+    super.initState();
+    _form = RegisterFormState(passwordMode: widget.passwordMode);
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _weightController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    _passwordConfirmController.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
   Future<void> _next() async {
-    if (!_form.validateStep(_step + 1)) {
+    // Without the password step the form steps are 1-indexed; with it,
+    // step 0 (credentials) lines up directly.
+    final formStep = _form.passwordMode ? _step : _step + 1;
+    if (!_form.validateStep(formStep)) {
       setState(() {});
       return;
     }
@@ -201,6 +220,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               controller: _pageController,
               physics: const NeverScrollableScrollPhysics(),
               children: [
+                if (widget.passwordMode) _stepCredentials(l),
                 _stepName(l),
                 _stepBlood(l),
                 _stepLocation(l),
@@ -237,6 +257,56 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _stepCredentials(AppLocalizations l) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l.stepAccount, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _phoneController,
+          label: l.phoneLabel,
+          hint: l.phoneHint,
+          keyboardType: TextInputType.phone,
+          maxLength: 11,
+          prefix: const Padding(
+            padding: EdgeInsets.only(left: 12, right: 4),
+            child: Text('+880', style: TextStyle(fontWeight: FontWeight.w600)),
+          ),
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          errorText: _form.phoneError == 'phone_invalid'
+              ? l.errorPhoneInvalid
+              : _form.phoneError == 'phone_required'
+                  ? l.errorPhoneRequired
+                  : null,
+          onChanged: (v) => _form.phone = v,
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _passwordController,
+          label: l.passwordLabel,
+          obscureText: true,
+          errorText: _form.passwordError == 'errorPasswordShort'
+              ? l.errorPasswordShort
+              : null,
+          onChanged: (v) => _form.password = v,
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _passwordConfirmController,
+          label: l.passwordConfirmLabel,
+          obscureText: true,
+          errorText: _form.passwordError == 'errorPasswordMismatch'
+              ? l.errorPasswordMismatch
+              : null,
+          onChanged: (v) => _form.passwordConfirm = v,
+        ),
+        const SizedBox(height: 8),
+        Text(l.passwordRule, style: Theme.of(context).textTheme.bodySmall),
+      ],
     );
   }
 
@@ -448,6 +518,12 @@ String? _mapError(AppLocalizations l, String? key) {
       return l.errorValidation;
     case 'errorTooManyRequests':
       return l.errorTooManyRequests;
+    case 'errorPhoneTaken':
+      return l.errorPhoneTaken;
+    case 'errorWrongPassword':
+      return l.errorWrongPassword;
+    case 'errorOtpRequired':
+      return l.errorOtpRequired;
     case 'errorNetwork':
       return l.errorNetwork;
     case 'errorUnknown':

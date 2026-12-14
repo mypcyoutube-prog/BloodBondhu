@@ -441,15 +441,28 @@ class AppInfo {
     required this.minVersion,
     required this.maintenance,
     this.message,
+    this.otpEnabled = false,
+    this.donationGapDays,
   });
 
   factory AppInfo.fromJson(Map<String, dynamic> json) => AppInfo(
         minVersion: (json['min_version'] as String?) ?? '1.0.0',
         maintenance: json['maintenance'] == true || json['maintenance'] == 1,
         message: json['message'] as String?,
+        otpEnabled: json['otp_enabled'] == true ||
+            json['otp_enabled'] == 1 ||
+            json['otp_enabled'] == 'true',
+        donationGapDays: json['donation_gap_days'] == null
+            ? null
+            : (json['donation_gap_days'] as num).toInt(),
       );
 
   final String minVersion;
   final bool maintenance;
   final String? message;
+
+  /// When false the whole app runs on phone + password login/registration
+  /// (gateway OTP is off in the admin panel Settings).
+  final bool otpEnabled;
+  final int? donationGapDays;
 }

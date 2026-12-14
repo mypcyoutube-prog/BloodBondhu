@@ -28,6 +28,14 @@ void main() {
       expect(AuthErrorMapper.fromApiCode('WHATEVER'), 'errorUnknown');
       expect(AuthErrorMapper.fromApiCode(''), 'errorUnknown');
     });
+
+    test('maps password-auth error codes', () {
+      expect(AuthErrorMapper.fromApiCode('invalid_credentials'),
+          'errorWrongPassword');
+      expect(AuthErrorMapper.fromApiCode('phone_already_registered'),
+          'errorPhoneTaken');
+      expect(AuthErrorMapper.fromApiCode('otp_required'), 'errorOtpRequired');
+    });
   });
 
   group('AuthErrorMapper.fromFirebaseCode', () {

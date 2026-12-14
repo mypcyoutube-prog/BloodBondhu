@@ -75,7 +75,7 @@ export function LoginPage() {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken ?? ''
       });
-      navigate('/account');
+      navigate('/');
     } catch (e) {
       setError(otpError(e));
     } finally {
@@ -101,7 +101,7 @@ export function LoginPage() {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken ?? ''
       });
-      navigate('/account');
+      navigate('/');
     } catch (e) {
       const code = errCode(e);
       if (code === 'invalid_credentials') setError(t('auth.invalidCredentials'));

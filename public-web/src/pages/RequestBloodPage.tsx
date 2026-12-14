@@ -54,10 +54,6 @@ export function RequestBloodPage() {
       setError(t('requestBlood.upazilaRequired'));
       return;
     }
-    if (hospital.trim().length < 2) {
-      setError(t('requestBlood.hospitalRequired'));
-      return;
-    }
     if (!neededBy) {
       setError(t('requestBlood.neededByRequired'));
       return;
@@ -82,7 +78,7 @@ export function RequestBloodPage() {
           patient_name: patientName || undefined,
           blood_group: blood,
           bags,
-          hospital_name: hospital || undefined,
+          hospital_name: hospital.trim().length >= 2 ? hospital.trim() : undefined,
           district_id: districtId,
           upazila_id: upazilaId ?? undefined,
           union_id: unionId ?? undefined,

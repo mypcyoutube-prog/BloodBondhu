@@ -96,7 +96,7 @@ export async function createRequest(
       input.blood_group,
       input.bags,
       input.hospital_id ?? null,
-      input.hospital_name,
+      input.hospital_name ?? null,
       input.district_id,
       input.upazila_id,
       input.union_id ?? null,

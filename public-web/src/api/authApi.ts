@@ -28,6 +28,19 @@ export interface LoginResult {
   refreshToken?: string;
 }
 
+export interface ProfilePatch {
+  name?: string;
+  gender?: 'male' | 'female' | 'other';
+  birth_date?: string;
+  blood_group?: string;
+  district_id?: number;
+  upazila_id?: number;
+  union_id?: number | null;
+  weight_kg?: number | null;
+  address_line?: string | null;
+  language?: 'bn' | 'en';
+}
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery,
@@ -95,6 +108,9 @@ export const authApi = createApi({
         blood_group: string;
         gender: string;
         birth_date: string;
+        district_id?: number;
+        upazila_id?: number;
+        union_id?: number | null;
         photo_url?: string | null;
         address_line?: string | null;
         weight_kg?: number | null;
@@ -117,6 +133,22 @@ export const authApi = createApi({
         url: '/auth/me',
       }),
       providesTags: ['Me']
+    }),
+    updateProfile: builder.mutation<Record<string, unknown>, ProfilePatch>({
+      query: (body) => ({
+        url: '/users/me',
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: ['Me']
+    }),
+    updateAvailability: builder.mutation<Record<string, unknown>, boolean>({
+      query: (is_available) => ({
+        url: '/users/me/availability',
+        method: 'PATCH',
+        body: { is_available },
+      }),
+      invalidatesTags: ['Me']
     }),
     myRequests: builder.query<{ items: { id: number; blood_group: string; status: string; bags: number; created_at: string }[] }, { page?: number; limit?: number }>({
       query: (params) => ({
@@ -161,6 +193,8 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useMeQuery,
+  useUpdateProfileMutation,
+  useUpdateAvailabilityMutation,
   useMyRequestsQuery,
   useMyDonationsQuery,
   useMyNotificationsQuery,

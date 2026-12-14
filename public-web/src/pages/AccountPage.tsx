@@ -1,12 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
-import { BadgeCheck, Phone } from 'lucide-react';
-import { useMeQuery, useMyRequestsQuery, useMyDonationsQuery, useMyNotificationsQuery } from '@/api/authApi';
-import { useAppConfigQuery } from '@/api/publicApi';
+import { BadgeCheck, Pencil, Phone } from 'lucide-react';
+import {
+  useMeQuery,
+  useUpdateProfileMutation,
+  useUpdateAvailabilityMutation,
+  useMyRequestsQuery,
+  useMyDonationsQuery,
+  useMyNotificationsQuery
+} from '@/api/authApi';
+import { useAppConfigQuery, useDistrictsQuery, useUpazilasQuery, useUnionsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
+import { errCode, errMessage } from '@/api/baseApi';
 import { API_BASE_URL } from '@/lib/constants';
 import { formatDate, formatDateTime, ROLE_TITLES_BN_LABELS } from '@/lib/accountLabels';
-import { Card, EmptyState, Skeleton } from '@/components/ui';
+import { locName, sortByName } from '@/lib/locations';
+import { Button, Card, EmptyState, Input, Label, Select, Skeleton } from '@/components/ui';
 import { useSession } from '@/app/hooks';
 import * as React from 'react';
 
@@ -29,6 +38,7 @@ export function AccountPage() {
   const notifications = useMyNotificationsQuery({ limit: 10 }, { skip: !session });
   const { data: appConfig } = useAppConfigQuery(undefined, { skip: !session });
   const [tab, setTab] = React.useState<'requests' | 'donations' | 'notifications'>('requests');
+  const [editing, setEditing] = React.useState(false);
 
   useSeo({ title: `${t('account.title')} — BloodBD`, path: '/account', noindex: true });
 
@@ -119,14 +129,26 @@ export function AccountPage() {
                 ) : null}
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg bg-gray-50 p-4 text-sm">
-              {rows.map(([label, value]) => (
-                <React.Fragment key={label}>
-                  <dt className="text-gray-500">{label}</dt>
-                  <dd className="text-right text-gray-800">{value}</dd>
-                </React.Fragment>
-              ))}
-            </dl>
+            {editing ? (
+              <EditProfileForm user={user} onDone={() => setEditing(false)} />
+            ) : (
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg bg-gray-50 p-4 text-sm">
+                {rows.map(([label, value]) => (
+                  <React.Fragment key={label}>
+                    <dt className="text-gray-500">{label}</dt>
+                    <dd className="text-right text-gray-800">{value}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            )}
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={() => setEditing((v) => !v)}>
+                <span className="flex items-center gap-1.5">
+                  <Pencil size={14} />
+                  {editing ? t('account.cancel') : t('account.edit')}
+                </span>
+              </Button>
+            </div>
           </div>
         ) : null}
       </Card>
@@ -197,6 +219,191 @@ export function AccountPage() {
           </div>
         )
       ) : null}
+    </div>
+  );
+}
+
+function EditProfileForm({
+  user,
+  onDone
+}: {
+  user: {
+    name: string;
+    gender: string;
+    birth_date: string;
+    blood_group: string;
+    district_id?: number;
+    upazila_id?: number;
+    union_id?: number | null;
+    weight_kg?: number | null;
+    address_line?: string | null;
+    is_available?: boolean | number;
+  };
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = React.useState(user.name);
+  const [gender, setGender] = React.useState(user.gender || 'male');
+  const [birthDate, setBirthDate] = React.useState(user.birth_date ?? '');
+  const [blood, setBlood] = React.useState(user.blood_group);
+  const [districtId, setDistrictId] = React.useState<number | null>(user.district_id ?? null);
+  const [upazilaId, setUpazilaId] = React.useState<number | null>(user.upazila_id ?? null);
+  const [unionId, setUnionId] = React.useState<number | null>(user.union_id ?? null);
+  const [weight, setWeight] = React.useState(user.weight_kg ? String(user.weight_kg) : '');
+  const [address, setAddress] = React.useState(user.address_line ?? '');
+  const [available, setAvailable] = React.useState(user.is_available === true || user.is_available === 1);
+  const [error, setError] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const [updateProfile] = useUpdateProfileMutation();
+  const [updateAvailability] = useUpdateAvailabilityMutation();
+  const districts = useDistrictsQuery();
+  const upazilas = useUpazilasQuery(districtId ?? 0, { skip: !districtId });
+  const unions = useUnionsQuery(upazilaId ?? 0, { skip: !upazilaId });
+
+  const age = birthDate
+    ? Math.floor((Date.now() - new Date(birthDate).getTime()) / (365.25 * 24 * 3600 * 1000))
+    : 0;
+
+  const save = async () => {
+    setError(null);
+    if (name.trim().length < 2) {
+      setError(t('account.nameRequired'));
+      return;
+    }
+    if (!birthDate || age < 18 || new Date(birthDate) > new Date()) {
+      setError(t('auth.age18'));
+      return;
+    }
+    if (!districtId || !upazilaId) {
+      setError(t('account.locationRequired'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await updateProfile({
+        name: name.trim(),
+        gender: gender as 'male' | 'female' | 'other',
+        birth_date: birthDate,
+        blood_group: blood,
+        district_id: districtId,
+        upazila_id: upazilaId,
+        union_id: unionId,
+        weight_kg: weight ? Number(weight) : null,
+        address_line: address.trim() || null
+      }).unwrap();
+      if ((user.is_available === true || user.is_available === 1) !== available) {
+        await updateAvailability(available).unwrap();
+      }
+      onDone();
+    } catch (e) {
+      const code = errCode(e);
+      if (code === 'underage') setError(t('auth.age18'));
+      else if (code === 'invalid_location') setError(t('account.invalidLocation'));
+      else setError(errMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3 rounded-lg border p-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-name">{t('auth.name')}</Label>
+          <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-blood">{t('auth.bloodGroup')}</Label>
+          <Select id="acc-blood" value={blood} onChange={(e) => setBlood(e.target.value)}>
+            {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-gender">{t('auth.gender')}</Label>
+          <Select id="acc-gender" value={gender} onChange={(e) => setGender(e.target.value)}>
+            <option value="male">{t('auth.male')}</option>
+            <option value="female">{t('auth.female')}</option>
+            <option value="other">{t('auth.other')}</option>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-birth">{t('auth.birthDate')}</Label>
+          <Input id="acc-birth" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-district">{t('donors.district')}</Label>
+          <Select
+            id="acc-district"
+            value={districtId ?? ''}
+            onChange={(e) => {
+              setDistrictId(e.target.value ? Number(e.target.value) : null);
+              setUpazilaId(null);
+              setUnionId(null);
+            }}
+          >
+            <option value="">—</option>
+            {sortByName(districts.data?.items ?? []).map((d) => (
+              <option key={d.id} value={d.id}>{locName(d)}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-upazila">{t('donors.upazila')}</Label>
+          <Select
+            id="acc-upazila"
+            value={upazilaId ?? ''}
+            disabled={!districtId}
+            onChange={(e) => {
+              setUpazilaId(e.target.value ? Number(e.target.value) : null);
+              setUnionId(null);
+            }}
+          >
+            <option value="">—</option>
+            {sortByName(upazilas.data?.items ?? []).map((u) => (
+              <option key={u.id} value={u.id}>{locName(u)}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-union">{t('donors.union')}</Label>
+          <Select
+            id="acc-union"
+            value={unionId ?? ''}
+            disabled={!upazilaId}
+            onChange={(e) => setUnionId(e.target.value ? Number(e.target.value) : null)}
+          >
+            <option value="">—</option>
+            {sortByName(unions.data?.items ?? []).map((u) => (
+              <option key={u.id} value={u.id}>{locName(u)}</option>
+            ))}
+          </Select>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-weight">{t('account.weight')}</Label>
+          <Input id="acc-weight" type="number" min={20} max={200} value={weight} onChange={(e) => setWeight(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-address">{t('account.village')}</Label>
+          <Input id="acc-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+        </div>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
+        {t('account.availableNow')}
+      </label>
+      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <div className="flex justify-end gap-2">
+        <Button onClick={save} disabled={busy}>
+          {busy ? t('account.saving') : t('account.save')}
+        </Button>
+      </div>
     </div>
   );
 }

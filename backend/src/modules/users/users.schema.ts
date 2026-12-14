@@ -7,6 +7,7 @@ export const updateProfileSchema = z
     name: z.string().trim().min(2).max(120).optional(),
     gender: z.enum(['male', 'female', 'other']).optional(),
     birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    blood_group: z.enum(bloodGroups).optional(),
     photo_url: z.string().max(500).nullable().optional(),
     address_line: z.string().trim().max(255).nullable().optional(),
     language: z.enum(['bn', 'en']).optional(),

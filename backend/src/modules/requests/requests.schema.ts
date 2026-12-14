@@ -9,7 +9,7 @@ export const createRequestSchema = z
     blood_group: bloodGroup,
     bags: z.coerce.number().int().min(1).max(10),
     hospital_id: z.coerce.number().int().positive().optional(),
-    hospital_name: z.string().trim().min(2).max(160),
+    hospital_name: z.string().trim().min(2).max(160).optional(),
     district_id: z.coerce.number().int().positive(),
     upazila_id: z.coerce.number().int().positive(),
     union_id: z.coerce.number().int().positive().optional(),

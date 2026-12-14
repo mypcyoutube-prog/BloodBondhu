@@ -202,7 +202,14 @@
     "notVerified": "Not verified",
     "nextEligible": "Next eligible date",
     "yearsOld": "yrs",
-    "kg": "kg"
+    "kg": "kg",
+    "edit": "Edit profile",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "nameRequired": "Name must be at least 2 characters",
+    "locationRequired": "Select district and upazila",
+    "invalidLocation": "Upazila/union does not belong to the selected district"
   },
   "volunteer": {
     "title": "Become a volunteer / moderator",

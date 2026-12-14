@@ -40,3 +40,6 @@ android/.gradle/
 
 # Sandbox-local test helpers
 .smsserver/
+
+# Location dataset working files
+.locdata/

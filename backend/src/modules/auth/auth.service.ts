@@ -184,9 +184,9 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO users
       (phone, name, blood_group, gender, birth_date, district_id, upazila_id, union_id,
-       last_donation_date, is_available, status, password_hash,
+       last_donation_date, weight_kg, address_line, is_available, status, password_hash,
        consent_privacy, consent_donor_listing, consent_notifications, consent_age18)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
     [
       phone,
       input.name,
@@ -197,6 +197,8 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
       input.upazila_id,
       input.union_id ?? null,
       input.last_donation_date ?? null,
+      input.weight_kg ?? null,
+      input.address_line ?? null,
       input.is_available ? 1 : 0,
       input.password ? hashPassword(input.password) : null,
       input.consents.privacy ? 1 : 0,

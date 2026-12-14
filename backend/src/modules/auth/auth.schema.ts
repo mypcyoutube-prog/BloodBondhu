@@ -44,6 +44,13 @@ export const registerSchema = z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'last_donation_date must be YYYY-MM-DD')
       .nullish(),
+    weight_kg: z.coerce
+      .number()
+      .int('weight_kg must be a whole number')
+      .min(20, 'weight_kg must be at least 20')
+      .max(200, 'weight_kg must be at most 200')
+      .optional(),
+    address_line: z.string().trim().min(1).max(255).optional(),
     is_available: z.boolean().default(true),
     consents: consentsSchema
   })

@@ -224,5 +224,18 @@
     "contact": "Contact",
     "volunteer": "Volunteer",
     "rights": "BloodBD — blood for everyone."
+  },
+  "reg": {
+    "s1": "Your identity",
+    "s2": "Blood & area",
+    "s3": "Final step",
+    "stepXof": "Step {{n}} of 3",
+    "next": "Next",
+    "back": "Back",
+    "fillRequired": "Please fill in all the required fields correctly.",
+    "weight": "Weight (kg, optional)",
+    "address": "Village / area (optional)",
+    "review": "Review your information",
+    "phoneVerified": "Your mobile number has been verified"
   }
 }

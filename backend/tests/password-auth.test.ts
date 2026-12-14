@@ -154,6 +154,20 @@ describe('registration without OTP (otp_enabled=false)', () => {
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe('validation_error');
   });
+
+  it('accepts optional weight and address and rejects out-of-range weight', async () => {
+    const ok = await request(buildApp())
+      .post('/api/v1/auth/register')
+      .send({ ...VALID_BODY, phone: '01812345699', weight_kg: 65, address_line: 'হলদে বাজার, পাবা' });
+    expect(ok.status).toBe(201);
+
+    insertedUser = null;
+    const bad = await request(buildApp())
+      .post('/api/v1/auth/register')
+      .send({ ...VALID_BODY, phone: '01812345688', weight_kg: 10 });
+    expect(bad.status).toBe(422);
+    expect(bad.body.error.code).toBe('validation_error');
+  });
 });
 
 describe('POST /api/v1/auth/login (phone + password)', () => {

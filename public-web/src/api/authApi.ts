@@ -75,6 +75,8 @@ export const authApi = createApi({
         upazila_id: number;
         union_id?: number;
         last_donation_date?: string | null;
+        weight_kg?: number;
+        address_line?: string;
         is_available: boolean;
         consents: { privacy: boolean; donor_listing: boolean; notifications: boolean; age18: boolean };
       }

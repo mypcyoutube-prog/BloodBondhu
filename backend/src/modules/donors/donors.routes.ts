@@ -1,6 +1,7 @@
+import crypto from 'crypto';
 import { Router } from 'express';
 import { z } from 'zod';
-import { authenticate, optionalAuth } from '../../middleware/auth';
+import { optionalAuth } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
@@ -52,10 +53,18 @@ router.get(
 
 router.post(
   '/:id/contact-request',
-  authenticate,
+  optionalAuth,
   validate(idParamSchema, 'params'),
   asyncHandler(async (req, res) => {
-    const result = await revealContact(req.user!.id, Number(req.params.id));
+    const visitorKey = crypto
+      .createHash('sha256')
+      .update(req.ip ?? '')
+      .digest('hex');
+    const result = await revealContact(
+      req.user?.id ?? null,
+      Number(req.params.id),
+      visitorKey
+    );
     ok(res, result);
   })
 );

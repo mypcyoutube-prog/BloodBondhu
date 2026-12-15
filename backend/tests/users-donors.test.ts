@@ -295,7 +295,8 @@ describe('contact reveal', () => {
           { id: 200, phone: '+8801722222222', district_id: 3, upazila_id: 400, union_id: 900, status: 'active', consent_contact: 1 }
         ]);
       }
-      if (sql.includes('FROM contact_reveals WHERE caller_id')) return rows([{ c: revealsToday }]);
+      if (sql.includes('FROM contact_reveals WHERE caller_id') || sql.includes('FROM contact_reveals WHERE visitor_key'))
+        return rows([{ c: revealsToday }]);
       return rows([]);
     });
   }
@@ -313,7 +314,35 @@ describe('contact reveal', () => {
     expect(res.body.data.logged).toBe(true);
     const insert = executeMock.mock.calls.find((c) => String(c[0]).includes('INSERT INTO contact_reveals'));
     expect(insert).toBeTruthy();
-    expect(insert?.[1]).toEqual([300, 200]);
+    expect(insert?.[1].slice(0, 2)).toEqual([300, 200]);
+    expect(insert?.[1][2]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('reveals the phone to guests with the daily cap keyed on the visitor', async () => {
+    const app = buildApp();
+    revealMock(0);
+
+    const res = await request(app)
+      .post('/api/v1/donors/200/contact-request');
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.phone).toBe('+8801722222222');
+    const insert = executeMock.mock.calls.find((c) => String(c[0]).includes('INSERT INTO contact_reveals'));
+    expect(insert?.[1].slice(0, 2)).toEqual([null, 200]);
+    expect(insert?.[1][2]).toMatch(/^[0-9a-f]{64}$/);
+    const count = executeMock.mock.calls.find((c) => String(c[0]).includes('FROM contact_reveals WHERE visitor_key'));
+    expect(count).toBeTruthy();
+  });
+
+  it('blocks guest reveals over the daily limit (429)', async () => {
+    const app = buildApp();
+    revealMock(20);
+
+    const res = await request(app)
+      .post('/api/v1/donors/200/contact-request');
+
+    expect(res.status).toBe(429);
+    expect(res.body.error.code).toBe('reveal_limit_reached');
   });
 
   it('blocks reveals over the daily limit (429)', async () => {

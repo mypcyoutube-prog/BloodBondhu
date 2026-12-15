@@ -22,13 +22,33 @@ const List<String> allBloodGroups = [
   'O-',
 ];
 
-/// Donation gap used across the app (same as the profile screen).
-const int donationGapDays = 120;
+/// Fallback donation gap used only when /public/app-config is unreachable.
+/// The real gap always comes from the config (donation_gap_days).
+const int defaultDonationGapDays = 120;
 
 /// Days left before the next donation is allowed; 0 means eligible now.
-int daysUntilEligible(DateTime? lastDonation, DateTime now) {
+int daysUntilEligible(
+  DateTime? lastDonation,
+  DateTime now, {
+  int gapDays = defaultDonationGapDays,
+}) {
   if (lastDonation == null) return 0;
-  final eligible = lastDonation.add(const Duration(days: donationGapDays));
+  final eligible = lastDonation.add(Duration(days: gapDays));
   final left = eligible.difference(now).inDays;
   return left > 0 ? left : 0;
+}
+
+/// Resolves the active gap from /public/app-config: female_gap_days wins
+/// for female donors when the admin set it, else donation_gap_days,
+/// else the built-in fallback.
+int gapDaysFor({
+  int? donationGapDays,
+  int? femaleGapDays,
+  String? gender,
+}) {
+  if (gender == 'female' && femaleGapDays != null && femaleGapDays > 0) {
+    return femaleGapDays;
+  }
+  if (donationGapDays != null && donationGapDays > 0) return donationGapDays;
+  return defaultDonationGapDays;
 }

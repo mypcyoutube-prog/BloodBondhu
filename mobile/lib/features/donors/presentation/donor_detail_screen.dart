@@ -11,6 +11,7 @@ import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/blood_group_badge.dart';
 import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/home/data/home_data.dart';
 import '../../../features/session/session_controller.dart';
 import '../../../features/moderation/data/moderation_providers.dart';
 import '../data/donor_models.dart';
@@ -42,7 +43,7 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
     try {
       final info = await ref.read(moderationRepositoryProvider).appConfig();
       if (!mounted) return;
-      setState(() => _gapDays = info.donationGapDays ?? 90);
+      setState(() => _gapDays = info.donationGapDays ?? defaultDonationGapDays);
     } catch (_) {
       // Default gap keeps the estimate usable offline.
     }

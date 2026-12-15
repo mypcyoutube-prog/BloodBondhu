@@ -28,6 +28,17 @@ int _versionBits(String version) {
 int compareVersions(String a, String b) =>
     _versionBits(a).compareTo(_versionBits(b));
 
+/// Raw app-config for feature screens (donation gaps, OTP flag).
+/// Null when the request fails, so callers can fall back to defaults.
+final appInfoProvider = FutureProvider.autoDispose<AppInfo?>((ref) async {
+  final client = ref.watch(dioClientProvider);
+  try {
+    return await ModerationRepository(client).appConfig();
+  } catch (_) {
+    return null;
+  }
+});
+
 /// Non-null when the app must show the blocking gate screen.
 final appGateProvider = FutureProvider.autoDispose<AppInfo?>((ref) async {
   final client = ref.watch(dioClientProvider);

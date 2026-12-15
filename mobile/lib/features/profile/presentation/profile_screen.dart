@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/config/app_config_service.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
@@ -11,6 +12,7 @@ import '../../../core/theme/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../home/data/home_data.dart';
 import '../../session/session_controller.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
@@ -173,7 +175,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final isBangla = ref.watch(localeIsBanglaProvider);
     final darkMode = ref.watch(darkModeProvider);
     final bangla = Localizations.localeOf(context).languageCode == 'bn';
-    final daysLeft = _daysUntilEligible(user.lastDonationDate, 120);
+    final daysLeft = _daysUntilEligible(
+      user.lastDonationDate,
+      gapDaysFor(
+        donationGapDays: ref.watch(appInfoProvider).valueOrNull?.donationGapDays,
+        femaleGapDays:
+            ref.watch(appInfoProvider).valueOrNull?.femaleGapDays,
+        gender: user.gender,
+      ),
+    );
     final badgeCount = _badges?.donationCount ?? 0;
     final nextBadge = _badges?.nextBadge;
 

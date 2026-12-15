@@ -443,6 +443,7 @@ class AppInfo {
     this.message,
     this.otpEnabled = false,
     this.donationGapDays,
+    this.femaleGapDays,
   });
 
   factory AppInfo.fromJson(Map<String, dynamic> json) => AppInfo(
@@ -455,6 +456,9 @@ class AppInfo {
         donationGapDays: json['donation_gap_days'] == null
             ? null
             : (json['donation_gap_days'] as num).toInt(),
+        femaleGapDays: json['female_gap_days'] == null
+            ? null
+            : (json['female_gap_days'] as num).toInt(),
       );
 
   final String minVersion;
@@ -465,4 +469,7 @@ class AppInfo {
   /// (gateway OTP is off in the admin panel Settings).
   final bool otpEnabled;
   final int? donationGapDays;
+
+  /// Optional shorter gap for female donors (admin settings).
+  final int? femaleGapDays;
 }

@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/config/app_config_service.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
+import '../../../core/widgets/progress_ring.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/stats_tile.dart';
 import '../../auth/data/user_model.dart';
 import '../../location/data/location_models.dart';
 import '../../location/data/location_repository.dart';
@@ -123,6 +126,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _sectionHeader(context, l.homeUrgentNear, () => context.push('/requests')),
             if (feed.loading && feed.items.isEmpty)
               const _SkeletonCard(height: 150)
+            else if (feed.error && feed.items.isEmpty)
+              ErrorState(
+                message: l.errorNetwork,
+                onRetry: () => ref.read(feedProvider(filter).notifier).refresh(),
+              )
             else if (urgent.isEmpty)
               _urgentEmpty(context, l)
             else
@@ -261,8 +269,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _eligibilityCard(BuildContext context, AppLocalizations l, UserModel? user) {
-    final days = daysUntilEligible(user?.lastDonationDate, DateTime.now());
+    final info = ref.watch(appInfoProvider).valueOrNull;
+    final gap = gapDaysFor(
+      donationGapDays: info?.donationGapDays,
+      femaleGapDays: info?.femaleGapDays,
+      gender: user?.gender,
+    );
+    final days = daysUntilEligible(
+      user?.lastDonationDate,
+      DateTime.now(),
+      gapDays: gap,
+    );
     final eligible = days == 0;
+    final progress = eligible ? 1.0 : 1.0 - (days / gap);
+    final tone = eligible ? AppColors.success : AppColors.primary;
     return Transform.translate(
       offset: const Offset(0, -24),
       child: Padding(
@@ -279,15 +299,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: eligible ? AppColors.success : AppColors.warning,
-                    shape: BoxShape.circle,
+                ProgressRing(
+                  progress: progress.clamp(0.0, 1.0).toDouble(),
+                  size: 44,
+                  stroke: 5,
+                  progressColor: tone,
+                  child: Text(
+                    eligible ? '✓' : '$days',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: tone,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     eligible
@@ -595,47 +621,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _platformStats(BuildContext context, AppLocalizations l) {
     final stats = ref.watch(publicStatsProvider);
-    final entries = <(IconData, String, String)>[
-      (Icons.people_outline, l.statDonors, '${stats.value?.donors ?? 0}'),
-      (
-        Icons.volunteer_activism_outlined,
-        l.statFulfilled,
-        '${stats.value?.fulfilledRequests ?? 0}'
-      ),
-      (Icons.map_outlined, l.statDistricts, '${stats.value?.districtsCovered ?? 0}'),
-    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Row(
-        children: [
-          for (final (i, entry) in entries.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
+      child: stats.when(
+        loading: () => const _SkeletonCard(height: 96),
+        error: (_, __) => ErrorState(
+          message: l.errorNetwork,
+          onRetry: () => ref.invalidate(publicStatsProvider),
+        ),
+        data: (s) => Row(
+          children: [
             Expanded(
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    children: [
-                      Icon(entry.$1, color: AppColors.primary, size: 22),
-                      const SizedBox(height: 4),
-                      Text(
-                        entry.$3,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        entry.$2,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
+              child: StatsTile(
+                icon: Icons.people_outline,
+                value: s.donors,
+                label: l.statDonors,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatsTile(
+                icon: Icons.volunteer_activism_outlined,
+                value: s.fulfilledRequests,
+                label: l.statFulfilled,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatsTile(
+                icon: Icons.map_outlined,
+                value: s.districtsCovered,
+                label: l.statDistricts,
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

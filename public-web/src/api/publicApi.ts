@@ -45,6 +45,7 @@ export interface PublicNotice {
   district_id: number | null;
   image_url: string | null;
   is_pinned: number;
+  display_mode?: 'none' | 'banner' | 'ticker';
   starts_at: string;
   expires_at: string | null;
   created_at: string;
@@ -127,7 +128,7 @@ export const publicApi = createApi({
     }),
     notices: builder.query<
       { items: PublicNotice[] },
-      { district_id?: number; limit?: number }
+      { district_id?: number; display?: 'banner' | 'ticker'; limit?: number }
     >({
       query: (params) => ({
         url: `/public/notices${toQuery(params)}`,

@@ -118,6 +118,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _quickSearch(context, l, bangla),
             if (feed.fromCache) _offlineBanner(l),
             if (mine.isNotEmpty) _myRequestCard(context, l, mine.first),
+            const NoticeBannerBar(),
+            const SizedBox(height: 8),
+            const NoticeTickerLine(),
+            const SizedBox(height: 16),
             _sectionHeader(context, l.homeUrgentNear, null),
             if (feed.loading && feed.items.isEmpty)
               const _SkeletonCard(height: 150)

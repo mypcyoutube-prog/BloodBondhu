@@ -50,6 +50,38 @@ final homeNoticesProvider =
   }
 });
 
+/// Rotating banner + scrolling ticker notices for the very top of Home.
+/// Empty lists mean "nothing to show" and the widgets render nothing.
+final homeBarsProvider =
+    FutureProvider.autoDispose<({List<Notice> banners, List<Notice> tickers, bool fromCache})>((ref) async {
+  final repo = ref.watch(noticeRepositoryProvider);
+  Future<List<Notice>> load(String display) async {
+    final result = await repo.feed(display: display, limit: 10);
+    return result.items;
+  }
+
+  try {
+    final banners = await load('banner');
+    final tickers = await load('ticker');
+    await _saveCache('notices', 'home_banners', banners.map((n) => n.toJson()).toList());
+    await _saveCache('notices', 'home_tickers', tickers.map((n) => n.toJson()).toList());
+    return (banners: banners, tickers: tickers, fromCache: false);
+  } catch (_) {
+    final cachedBanners = await _cached<List<Notice>>(
+        'notices', 'home_banners', (json) => Notice.fromJson(json as Map<String, dynamic>));
+    final cachedTickers = await _cached<List<Notice>>(
+        'notices', 'home_tickers', (json) => Notice.fromJson(json as Map<String, dynamic>));
+    if (cachedBanners != null || cachedTickers != null) {
+      return (
+        banners: cachedBanners ?? const [],
+        tickers: cachedTickers ?? const [],
+        fromCache: true
+      );
+    }
+    rethrow;
+  }
+});
+
 final homeHospitalsProvider =
     FutureProvider.autoDispose<({List<HospitalSummary> items, bool fromCache})>((ref) async {
   final repo = ref.watch(noticeRepositoryProvider);

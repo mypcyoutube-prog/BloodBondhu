@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -359,6 +361,209 @@ class _EventCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/* ------------------- top banner + ticker (display modes) ------------------- */
+
+const _barRotateDuration = Duration(seconds: 5);
+const _barSlideDuration = Duration(milliseconds: 600);
+
+class NoticeBannerBar extends ConsumerStatefulWidget {
+  const NoticeBannerBar({super.key});
+
+  @override
+  ConsumerState<NoticeBannerBar> createState() => _NoticeBannerBarState();
+}
+
+class _NoticeBannerBarState extends ConsumerState<NoticeBannerBar> {
+  Timer? _timer;
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startRotation(int count) {
+    _timer?.cancel();
+    if (count < 2) return;
+    _timer = Timer.periodic(_barRotateDuration, (_) {
+      if (!mounted) return;
+      setState(() => _index = (_index + 1) % count);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bars = ref.watch(homeBarsProvider);
+    return bars.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
+          height: 48,
+          child: ClipRRect(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+            child: LinearProgressIndicator(minHeight: 48),
+          ),
+        ),
+      ),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (state) {
+        final banners = state.banners;
+        if (banners.isEmpty) return const SizedBox.shrink();
+        WidgetsBinding.instance.addPostFrameCallback((_) => _startRotation(banners.length));
+        final notice = banners[_index % banners.length];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: AnimatedSwitcher(
+            duration: _barSlideDuration,
+            transitionBuilder: (child, animation) {
+              final slide = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(animation);
+              return SlideTransition(position: slide, child: child);
+            },
+            child: _BannerCard(
+              key: ValueKey(notice.id),
+              title: notice.title,
+              onTap: () => context.push('/notices/${notice.id}'),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _BannerCard extends StatelessWidget {
+  const _BannerCard({super.key, required this.title, required this.onTap});
+
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: AppColors.primarySoft,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.campaign, size: 20, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class NoticeTickerLine extends ConsumerWidget {
+  const NoticeTickerLine({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bars = ref.watch(homeBarsProvider);
+    return bars.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (state) {
+        final tickers = state.tickers;
+        if (tickers.isEmpty) return const SizedBox.shrink();
+        final text = tickers.map((n) => n.title).join('   •   ');
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            child: SizedBox(
+              height: 40,
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    color: AppColors.primary,
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'নোটিশ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: _MarqueeText(text: text)),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MarqueeText extends StatefulWidget {
+  const _MarqueeText({required this.text});
+
+  final String text;
+
+  @override
+  State<_MarqueeText> createState() => _MarqueeTextState();
+}
+
+class _MarqueeTextState extends State<_MarqueeText> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 25))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: FractionalTranslation(
+            translation: Offset(1 - 2 * _controller.value, 0),
+            child: OverflowBox(
+              maxWidth: double.infinity,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.text,
+                maxLines: 1,
+                style: const TextStyle(fontSize: 13),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -15,6 +15,7 @@ class Notice {
     this.unionId,
     this.imageUrl,
     this.isPinned = false,
+    this.displayMode = 'none',
     this.startsAt,
     this.expiresAt,
     this.createdAt,
@@ -30,6 +31,7 @@ class Notice {
   final int? unionId;
   final String? imageUrl;
   final bool isPinned;
+  final String displayMode;
   final DateTime? startsAt;
   final DateTime? expiresAt;
   final DateTime? createdAt;
@@ -48,6 +50,7 @@ class Notice {
         unionId: json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
         imageUrl: json['image_url'] as String?,
         isPinned: (json['is_pinned'] as num? ?? 0).toInt() == 1,
+        displayMode: (json['display_mode'] as String?) ?? 'none',
         startsAt: json['starts_at'] == null ? null : DateTime.tryParse(json['starts_at'].toString()),
         expiresAt: json['expires_at'] == null ? null : DateTime.tryParse(json['expires_at'].toString()),
         createdAt: json['created_at'] == null ? null : DateTime.tryParse(json['created_at'].toString()),
@@ -64,6 +67,7 @@ class Notice {
         'union_id': unionId,
         'image_url': imageUrl,
         'is_pinned': isPinned ? 1 : 0,
+        'display_mode': displayMode,
         'starts_at': startsAt?.toIso8601String(),
         'expires_at': expiresAt?.toIso8601String(),
         'created_at': createdAt?.toIso8601String(),

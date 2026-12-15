@@ -11,11 +11,13 @@ class NoticeRepository {
   /// Cursor-paginated, scope-aware notice feed for the signed-in user.
   Future<({List<Notice> items, String? nextCursor})> feed({
     String? type,
+    String? display,
     String? cursor,
     int limit = 20,
   }) async {
     final data = await _client.request<Map<String, dynamic>>('GET', '/notices', query: {
       if (type != null) 'type': type,
+      if (display != null) 'display': display,
       if (cursor != null) 'cursor': cursor,
       'limit': limit,
     });

@@ -13,3 +13,11 @@ final localeIsBanglaProvider = StateProvider<bool>((ref) {
 final darkModeProvider = StateProvider<bool>((ref) {
   return ref.watch(prefsProvider).darkMode;
 });
+
+final reducedMotionProvider = StateProvider<bool>((ref) {
+  return ref.watch(prefsProvider).reducedMotion;
+});
+
+final pushEnabledProvider = StateProvider<bool>((ref) {
+  return ref.watch(prefsProvider).pushEnabled;
+});

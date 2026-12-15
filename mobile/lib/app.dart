@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,18 +22,24 @@ class BloodApp extends ConsumerStatefulWidget {
 class _BloodAppState extends ConsumerState<BloodApp> {
   final _fcm = FcmService();
 
+  /// Push taps must not dead-end on a login screen: after the user signs in
+  /// they land on the original target. Requires-login routes (/notifications,
+  /// /profile) go through the gate; public detail screens open directly.
+  Future<void> _openFromPush(String route) async {
+    final router = ref.read(routerProvider);
+    if (!ref.read(sessionProvider).isAuthenticated) {
+      await router.push('/login');
+      if (!ref.read(sessionProvider).isAuthenticated) return;
+    }
+    router.push(route);
+    unawaited(ref.read(unreadCountProvider.notifier).refresh());
+  }
+
   @override
   void initState() {
     super.initState();
     Future<void>.microtask(() async {
-      final router = ref.read(routerProvider);
-      await _fcm.init(
-        onOpenRef: (refType, refId) {
-          if (refType == 'request') {
-            router.push('/requests/$refId');
-          }
-        },
-      );
+      await _fcm.init(onOpenRoute: _openFromPush);
     });
   }
 
@@ -79,6 +87,17 @@ class _BloodAppState extends ConsumerState<BloodApp> {
       locale: bangla ? const Locale('bn') : const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Reduced-motion preference: forces disableAnimations app-wide so
+      // ProgressRing, StatsTile and every reduced-motion-aware widget stop
+      // animating without each screen needing the setting.
+      builder: (context, child) {
+        if (!ref.watch(reducedMotionProvider)) return child!;
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(disableAnimations: true),
+          child: child!,
+        );
+      },
       routerConfig: router,
     );
   }

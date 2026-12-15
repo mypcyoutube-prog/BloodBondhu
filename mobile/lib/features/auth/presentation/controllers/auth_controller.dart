@@ -6,6 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/notifications/fcm_service.dart';
+import '../../../../core/notifications/push_rationale.dart';
+import '../../../../core/storage/prefs.dart';
+import '../../../../core/storage/providers.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/utils/phone_utils.dart';
 import '../../../../core/utils/validators.dart';
@@ -116,12 +120,13 @@ class AuthErrorMapper {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repo, this._session, this._dio)
+  AuthController(this._repo, this._session, this._dio, this._prefs)
       : super(const AuthState());
 
   final AuthRepository _repo;
   final SessionController _session;
   final DioClient _dio;
+  final Prefs _prefs;
 
   Timer? _resendTimer;
   String? _verificationId;
@@ -324,8 +329,13 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> _registerFcmToken() async {
     try {
+      if (!_prefs.pushEnabled) return;
+      // Android 13+: the "why" explanation shows before the OS dialog.
+      final granted = await FcmService.requestPermissionWithRationale(
+        showPushRationale,
+      );
+      if (!granted) return;
       final fcm = FirebaseMessaging.instance;
-      await fcm.requestPermission();
       final token = await fcm.getToken();
       if (token != null && token.isNotEmpty) {
         await _repo.saveFcmToken(token);
@@ -363,5 +373,6 @@ final authControllerProvider =
     ref.watch(authRepositoryProvider),
     ref.watch(sessionProvider.notifier),
     ref.watch(dioClientProvider),
+    ref.watch(prefsProvider),
   );
 });

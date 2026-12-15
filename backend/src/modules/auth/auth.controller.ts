@@ -37,6 +37,11 @@ export const saveFcmToken = asyncHandler(async (req: Request, res: Response) => 
   ok(res, { saved: true });
 });
 
+export const removeFcmToken = asyncHandler(async (req: Request, res: Response) => {
+  await authService.removeFcmToken(req.user!.id);
+  ok(res, { removed: true });
+});
+
 export const me = asyncHandler(async (req: Request, res: Response) => {
   const result = await authService.me(req.user!.id);
   ok(res, result);

@@ -405,6 +405,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             Card(
               child: ListTile(
+                leading: const Icon(Icons.settings_outlined),
+                title: Text(l.settingsTitle),
+                onTap: () => context.push('/profile/settings'),
+              ),
+            ),
+            Card(
+              child: ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(l.language),
                 trailing: Switch(

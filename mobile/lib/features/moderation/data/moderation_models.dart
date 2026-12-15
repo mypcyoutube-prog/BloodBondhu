@@ -472,4 +472,13 @@ class AppInfo {
 
   /// Optional shorter gap for female donors (admin settings).
   final int? femaleGapDays;
+
+  Map<String, dynamic> toJson() => {
+        'min_version': minVersion,
+        'maintenance': maintenance,
+        'message': message,
+        'otp_enabled': otpEnabled,
+        'donation_gap_days': donationGapDays,
+        'female_gap_days': femaleGapDays,
+      };
 }

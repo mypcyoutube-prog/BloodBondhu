@@ -269,6 +269,10 @@ export async function saveFcmToken(userId: number, fcmToken: string): Promise<vo
   await pool.execute('UPDATE users SET fcm_token = ? WHERE id = ?', [fcmToken, userId]);
 }
 
+export async function removeFcmToken(userId: number): Promise<void> {
+  await pool.execute('UPDATE users SET fcm_token = NULL WHERE id = ?', [userId]);
+}
+
 export async function me(userId: number) {
   const user = await findUserById(userId);
   if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');

@@ -30,6 +30,7 @@ import '../../features/public/presentation/terms_screen.dart';
 import '../../features/public/presentation/volunteer_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/settings_screen.dart';
 import '../../features/requests/presentation/all_requests_screen.dart';
 import '../../features/requests/presentation/create_request_screen.dart';
 import '../../features/requests/presentation/my_requests_screen.dart';
@@ -43,7 +44,7 @@ const _publicPaths = {
   '/', '/language', '/intro', '/login', '/otp', '/register', '/privacy',
 };
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
 final _donorsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'donors');
 final _notificationsNavigatorKey =
@@ -144,7 +145,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     refreshListenable: refresh,
     initialLocation: '/',
     redirect: (context, state) {
@@ -196,27 +197,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/privacy', builder: (_, __) => const PrivacyScreen()),
       GoRoute(
         path: '/learn',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const LearnScreen(),
       ),
       GoRoute(
         path: '/volunteer',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const VolunteerScreen(),
       ),
       GoRoute(
         path: '/about',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const AboutScreen(),
       ),
       GoRoute(
         path: '/terms',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const TermsScreen(),
       ),
       GoRoute(
         path: '/requests',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const AllRequestsScreen(),
       ),
       StatefulShellRoute.indexedStack(
@@ -269,7 +270,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/requests/new',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, state) {
           final q = state.uri.queryParameters;
           final editRaw = q['edit'];
@@ -288,36 +289,36 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/requests/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, state) => RequestDetailScreen(
           requestId: int.parse(state.pathParameters['id']!),
         ),
       ),
       GoRoute(
         path: '/notices',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const NoticesScreen(),
       ),
       GoRoute(
         path: '/notices/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, state) => NoticeDetailScreen(
           noticeId: int.parse(state.pathParameters['id']!),
         ),
       ),
       GoRoute(
         path: '/hospitals',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const HospitalsListScreen(),
       ),
       GoRoute(
         path: '/events',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const EventsListScreen(),
       ),
       GoRoute(
         path: '/request-new',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, state) {
           final q = state.uri.queryParameters;
           final editRaw = q['edit'];
@@ -336,74 +337,79 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/donors/:id',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, state) => DonorDetailScreen(
           userId: int.parse(state.pathParameters['id']!),
         ),
       ),
       GoRoute(
         path: '/profile/edit',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const EditProfileScreen(),
       ),
       GoRoute(
+        path: '/profile/settings',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, __) => const SettingsScreen(),
+      ),
+      GoRoute(
         path: '/settings/dark-mode',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const DarkModeScreen(),
       ),
       GoRoute(
         path: '/moderator',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const ModeratorDashboardScreen(),
       ),
       GoRoute(
         path: '/moderator/requests',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const ModeratorRequestsScreen(),
       ),
       GoRoute(
         path: '/moderator/users',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const ModeratorUsersScreen(),
       ),
       GoRoute(
         path: '/moderator/appointments',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const AppointmentsScreen(),
       ),
       GoRoute(
         path: '/moderator/broadcast',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const BroadcastScreen(),
       ),
       GoRoute(
         path: '/moderator/events',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const EventsScreen(),
       ),
       GoRoute(
         path: '/moderator/hospitals',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const HospitalsScreen(),
       ),
       GoRoute(
         path: '/moderator/audit',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const AuditLogScreen(),
       ),
       GoRoute(
         path: '/moderator/reports',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const ModeratorReportsScreen(),
       ),
       GoRoute(
         path: '/events',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const EventsScreen(),
       ),
       GoRoute(
         path: '/hospitals',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (_, __) => const HospitalsScreen(),
       ),
     ],

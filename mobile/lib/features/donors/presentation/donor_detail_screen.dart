@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/app_config_service.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
@@ -11,9 +12,7 @@ import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/blood_group_badge.dart';
 import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/state_views.dart';
-import '../../../features/home/data/home_data.dart';
 import '../../../features/session/session_controller.dart';
-import '../../../features/moderation/data/moderation_providers.dart';
 import '../data/donor_models.dart';
 import '../data/donor_repository.dart';
 
@@ -30,7 +29,10 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
   PublicUser? _user;
   bool _loading = true;
   bool _error = false;
-  int _gapDays = 90;
+
+  /// Real gap from /public/app-config (Hive-cached offline). Null when the
+  /// config was never fetched: no next-eligible date is guessed then.
+  int? _gapDays;
 
   @override
   void initState() {
@@ -40,21 +42,19 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
   }
 
   Future<void> _loadGap() async {
-    try {
-      final info = await ref.read(moderationRepositoryProvider).appConfig();
-      if (!mounted) return;
-      setState(() => _gapDays = info.donationGapDays ?? defaultDonationGapDays);
-    } catch (_) {
-      // Default gap keeps the estimate usable offline.
-    }
+    final info = await ref.read(appInfoProvider.future);
+    if (!mounted) return;
+    setState(() => _gapDays = info?.donationGapDays);
   }
 
   String? _nextEligible(PublicUser user) {
+    final gap = _gapDays;
+    if (gap == null) return null;
     final last = user.lastDonationDate;
     if (last == null || last.isEmpty) return null;
     final date = DateTime.tryParse(last);
     if (date == null) return null;
-    return date.add(Duration(days: _gapDays)).toIso8601String().substring(0, 10);
+    return date.add(Duration(days: gap)).toIso8601String().substring(0, 10);
   }
 
   Future<void> _load() async {
@@ -196,8 +196,10 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                     Card(
                       child: ListTile(
                         title: Text(l.nextEligibleLabel),
-                        trailing: Text(
-                            _nextEligible(user) ?? l.neverDonated),
+                        trailing: Text(_nextEligible(user) ??
+                            (user.lastDonationDate == null || user.lastDonationDate!.isEmpty
+                                ? l.neverDonated
+                                : l.notAvailable)),
                       ),
                     ),
                     const SizedBox(height: 12),

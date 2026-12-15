@@ -28,6 +28,7 @@ router.post('/refresh', authLimiter, validate(refreshSchema), ctrl.refresh);
 router.post('/logout', authLimiter, validate(logoutSchema), ctrl.logout);
 router.post('/logout-all', authenticate, ctrl.logoutAll);
 router.post('/fcm-token', authenticate, validate(fcmTokenSchema), ctrl.saveFcmToken);
+router.delete('/fcm-token', authenticate, ctrl.removeFcmToken);
 router.get('/me', authenticate, ctrl.me);
 
 // Password self-service: reset needs an SMS OTP (otp_enabled must be on);

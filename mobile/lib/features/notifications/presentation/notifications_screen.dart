@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/notifications/deep_link.dart';
+import '../../../core/widgets/state_views.dart';
 import '../data/notification_models.dart';
 import 'notifications_providers.dart';
 
@@ -19,8 +21,10 @@ class NotificationsScreen extends ConsumerWidget {
         title: Text(l.notificationsTitle),
         actions: [
           TextButton(
-            onPressed: () =>
-                ref.read(notificationsProvider.notifier).markAllRead(),
+            onPressed: () async {
+              await ref.read(notificationsProvider.notifier).markAllRead();
+              ref.read(unreadCountProvider.notifier).refresh();
+            },
             child: Text(l.markAllRead),
           ),
         ],
@@ -28,7 +32,9 @@ class NotificationsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
         child: state.loading && state.items.isEmpty
-            ? const Center(child: CircularProgressIndicator())
+            ? ListView(
+                children: const [ShimmerLoader(height: 72, count: 6)],
+              )
             : state.error && state.items.isEmpty
                 ? ListView(children: [
                     SizedBox(
@@ -112,8 +118,15 @@ class NotificationsScreen extends ConsumerWidget {
   void _open(
       BuildContext context, WidgetRef ref, AppNotification notification) {
     ref.read(notificationsProvider.notifier).markRead(notification.id);
-    if (notification.refType == 'request' && notification.refId != null) {
-      context.push('/requests/${notification.refId}');
+    ref.read(unreadCountProvider.notifier).refresh();
+    final route = notificationRoute(
+      type: notification.type,
+      refType: notification.refType,
+      refId: notification.refId,
+    );
+    // Generic notifications are already in this list; the rest deep-link.
+    if (route != '/notifications') {
+      context.push(route);
     }
   }
 }

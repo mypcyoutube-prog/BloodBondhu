@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../features/moderation/data/moderation_models.dart';
 import '../../features/moderation/data/moderation_repository.dart';
@@ -28,14 +29,45 @@ int _versionBits(String version) {
 int compareVersions(String a, String b) =>
     _versionBits(a).compareTo(_versionBits(b));
 
+const _configBox = 'app_config';
+const _configKey = 'last_good';
+
+Future<void> _cacheConfig(AppInfo info) async {
+  try {
+    final box = await Hive.openBox(_configBox);
+    await box.put(_configKey, info.toJson());
+  } catch (_) {
+    // Cache is best-effort only.
+  }
+}
+
+Future<AppInfo?> _readConfigCache() async {
+  try {
+    final box = await Hive.openBox(_configBox);
+    final raw = box.get(_configKey);
+    if (raw is Map) {
+      return AppInfo.fromJson(
+        raw.map<String, dynamic>((k, v) => MapEntry(k.toString(), v)),
+      );
+    }
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Raw app-config for feature screens (donation gaps, OTP flag).
-/// Null when the request fails, so callers can fall back to defaults.
+/// Every successful fetch is cached in Hive; when the network fails the
+/// last good config is returned instead of null, so donation gaps are
+/// never guessed. Null only when there is no network AND no cache.
 final appInfoProvider = FutureProvider.autoDispose<AppInfo?>((ref) async {
   final client = ref.watch(dioClientProvider);
   try {
-    return await ModerationRepository(client).appConfig();
+    final info = await ModerationRepository(client).appConfig();
+    await _cacheConfig(info);
+    return info;
   } catch (_) {
-    return null;
+    return _readConfigCache();
   }
 });
 

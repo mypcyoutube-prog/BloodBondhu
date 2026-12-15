@@ -126,6 +126,12 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
+    try {
+      // Best-effort: stop pushes to this device before the session dies.
+      await _client.request<void>('DELETE', '/auth/fcm-token');
+    } catch (_) {
+      // Offline or already invalid: local cleanup below is enough.
+    }
     final refreshToken = await _secure.readRefreshToken();
     if (refreshToken != null && refreshToken.isNotEmpty) {
       try {
@@ -135,6 +141,28 @@ class AuthRepository {
       }
     }
     await _secure.clearAll();
+  }
+
+  Future<void> logoutAll() async {
+    await _client.request<void>('POST', '/auth/logout-all');
+  }
+
+  /// Keeps the current session alive by passing the stored refresh token.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final refreshToken = await _secure.readRefreshToken();
+    await _client.request<void>(
+      'POST',
+      '/auth/change-password',
+      body: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+        if (refreshToken != null && refreshToken.isNotEmpty)
+          'keep_refresh_token': refreshToken,
+      },
+    );
   }
 
   Future<void> saveFcmToken(String token) async {

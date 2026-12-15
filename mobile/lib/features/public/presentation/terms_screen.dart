@@ -19,6 +19,10 @@ class TermsScreen extends StatelessWidget {
           Text(l.termsMisuse, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 12),
           Text(l.termsFree, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.termsAccount, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.termsModeration, style: theme.textTheme.bodyMedium),
         ],
       ),
     );

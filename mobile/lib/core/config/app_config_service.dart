@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../features/moderation/data/moderation_models.dart';
 import '../../features/moderation/data/moderation_repository.dart';
+import '../../features/session/session_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../network/dio_client.dart';
 
@@ -151,13 +154,15 @@ VoidCallback? appGateRetry;
 
 /// Blocking screen for suspended accounts. Rendered above MaterialApp like
 /// the maintenance gate, so it uses the default (Bangla) strings directly.
-class SuspendedScreen extends StatelessWidget {
-  const SuspendedScreen({super.key, this.reason});
+/// The appeal line comes from app-config `message` when available.
+class SuspendedScreen extends ConsumerWidget {
+  const SuspendedScreen({super.key, this.reason, this.appealContact});
 
   final String? reason;
+  final String? appealContact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = lookupAppLocalizations(const Locale('bn'));
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -186,6 +191,22 @@ class SuspendedScreen extends StatelessWidget {
                       ? reason!
                       : l.suspendedBody,
                   textAlign: TextAlign.center,
+                ),
+                if (appealContact != null && appealContact!.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    appealContact!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 12, color: Colors.black54),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                OutlinedButton(
+                  onPressed: () {
+                    unawaited(ref.read(sessionProvider.notifier).logout());
+                  },
+                  child: Text(l.logout),
                 ),
               ],
             ),

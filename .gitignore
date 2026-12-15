@@ -11,6 +11,7 @@ build/
 .env.*
 !.env.example
 secrets/
+*service-account*.json
 key.properties
 *.jks
 *.keystore

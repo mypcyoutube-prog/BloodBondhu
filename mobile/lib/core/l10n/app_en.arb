@@ -88,6 +88,13 @@
   "consentNotifications": "I agree to receive push notifications",
   "consentAge18": "I am 18 years or older",
   "privacyPolicy": "Privacy Policy",
+  "privacyIntro": "BloodBD connects voluntary blood donors with patients. This policy describes what we store, who can see it, and how deletion works.",
+  "privacyCollect": "We store: name, phone number, optional email, blood group, gender, birth date, district/upazila/union, availability, and your donation history on the platform.",
+  "privacyPhone": "Your phone number is used for login (SMS or email OTP) and never shown on your public donor card. When you reveal a donor's number through a contact request, that reveal is logged on the server.",
+  "privacyModerators": "Area moderators (union, upazila, district) can see the donor information you consented to share — name, blood group, area and availability — plus request details in their area, to manage urgent cases. Moderators never see your password. Every contact reveal is audited.",
+  "privacyRetention": "Deletion: requesting account deletion hides your profile immediately and permanently removes it after 30 days. Donation records and audit logs may be kept for accountability; donor listings and contact consents are cleared.",
+  "privacyThirdParty": "SMS/OTP and push notifications are delivered through Google Firebase. We do not sell your data or use it for advertising.",
+  "privacyRights": "You can review and edit your data in the profile screen, turn availability or notifications off at any time, or delete your account from Profile → Delete my account.",
   "terms": "Terms",
   "finish": "Finish registration",
   "registrationSuccess": "Welcome! Your account has been created.",
@@ -288,6 +295,15 @@
   "deleteAccount": "Delete my account",
   "deleteAccountConfirmTitle": "Delete account?",
   "deleteAccountConfirmBody": "Your profile will be hidden immediately and removed after 30 days. This cannot be undone.",
+  "deleteAccountPassword": "Confirm with your password",
+  "deleteAccountRemovesOn": "Your account will be permanently removed on {date}.",
+  "@deleteAccountRemovesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "language": "Language",
   "certificate": "Donation certificate",
   "certificateTitle": "Certificate of Appreciation",
@@ -554,6 +570,8 @@
   "termsIntro": "BloodBD is a voluntary blood donation connection platform. Information here is general, not medical advice.",
   "termsMisuse": "Providing false information or misusing the platform may lead to account suspension.",
   "termsFree": "Blood donation is entirely voluntary and free of cost. No financial transaction is part of the platform.",
+  "termsAccount": "You are responsible for the accuracy of your profile (blood group, availability, donation dates). One person may hold one account.",
+  "termsModeration": "Area moderators may hide requests, verify donors and suspend accounts that break the rules. You can appeal a moderator decision through the Contact page; final decisions rest with the district team.",
   "allRequestsTitle": "Blood requests",
   "eventsInterested": "{count} interested",
   "@eventsInterested": {

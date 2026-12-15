@@ -57,8 +57,8 @@ function poolUpdate(userId: number, fields: Record<string, unknown>): Promise<un
 }
 
 export const deleteMe = asyncHandler(async (req: Request, res: Response) => {
-  const { reason } = (req.body ?? {}) as { reason?: string };
-  const result = await requestAccountDeletion(req.user!.id, reason);
+  const { reason, password } = (req.body ?? {}) as { reason?: string; password?: string };
+  const result = await requestAccountDeletion(req.user!.id, reason, password);
   ok(res, result);
 });
 

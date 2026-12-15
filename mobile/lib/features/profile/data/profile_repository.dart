@@ -66,8 +66,24 @@ class ProfileRepository {
     return data['photo_url'] as String;
   }
 
-  Future<void> deleteAccount() async {
-    await _client.request<void>('DELETE', '/users/me');
+  /// Returns the deletion start date and grace days so the UI can show
+  /// the exact final-removal date (30 days after the request).
+  Future<({DateTime requestedAt, int graceDays})> deleteAccount({
+    String? reason,
+    required String password,
+  }) async {
+    final data = await _client.request<Map<String, dynamic>>(
+      'DELETE',
+      '/users/me',
+      body: {
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+        'password': password,
+      },
+    );
+    return (
+      requestedAt: DateTime.tryParse(data['deletion_requested_at'].toString()) ?? DateTime.now(),
+      graceDays: (data['grace_days'] as num? ?? 30).toInt(),
+    );
   }
 }
 

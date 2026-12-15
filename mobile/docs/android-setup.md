@@ -73,9 +73,13 @@ manifest entry is needed for channels.
      `id "com.google.gms.google-services"` in plugins block.
 4. Enable **Authentication → Phone** only if OTP login will be used; the
    password mode works without it.
-5. For push: upload the **Server Key / Service Account** to the backend
-   (see `backend/src/config/firebase.ts`) and set the env vars
-   (`FIREBASE_*`) on the API server.
+5. For push: the backend uses **firebase-admin with a service-account
+   JSON** (FCM HTTP v1 — no legacy server key). In the Firebase console go
+   to **Project settings → Service accounts → Generate new private key**,
+   save the JSON **outside the repo** (default expectation:
+   `backend/secrets/firebase-service-account.json`) and point
+   `FIREBASE_SERVICE_ACCOUNT_PATH` in `backend/.env` to it. `secrets/` and
+   any `*service-account*.json` are gitignored — never commit this file.
 6. SHA-1 (only needed for phone auth / dynamic links):
    `cd android && ./gradlew signingReport`.
 

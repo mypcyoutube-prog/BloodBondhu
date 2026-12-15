@@ -34,7 +34,12 @@ export const lastDonationSchema = z
   .strict();
 
 export const deleteAccountSchema = z
-  .object({ reason: z.string().trim().max(500).optional() })
+  .object({
+    reason: z.string().trim().max(500).optional(),
+    // Required when the account has a password (web parity: confirm before
+    // the 30-day deletion starts). Accounts without a password hash skip it.
+    password: z.string().min(1).max(128).optional()
+  })
   .strict();
 
 export const recordDonationSchema = z

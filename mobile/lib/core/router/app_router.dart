@@ -102,16 +102,27 @@ class PrivacyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final theme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: Text(l.privacyPolicy)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l.terms, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(l.errorAccountRemoved),
-          const SizedBox(height: 8),
-          Text(l.deleteAccountConfirmBody),
+          Text(l.privacyIntro, style: theme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.privacyPolicy, style: theme.titleMedium),
+          const SizedBox(height: 4),
+          Text(l.privacyCollect, style: theme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.privacyPhone, style: theme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.privacyModerators, style: theme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.privacyRetention, style: theme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.privacyThirdParty, style: theme.bodyMedium),
+          const SizedBox(height: 12),
+          Text(l.privacyRights, style: theme.bodyMedium),
         ],
       ),
     );

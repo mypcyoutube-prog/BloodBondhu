@@ -1,6 +1,7 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
+import { verifyPassword } from '../../utils/password';
 
 export interface SelfUserRow extends RowDataPacket {
   id: number;
@@ -121,14 +122,24 @@ export function calcAge(birthDate: string): number {
 
 export async function requestAccountDeletion(
   userId: number,
-  reason?: string
+  reason?: string,
+  password?: string
 ): Promise<{ deletion_requested_at: Date; grace_days: number }> {
-  const [rows] = await pool.execute<SelfUserRow[]>('SELECT status FROM users WHERE id = ? LIMIT 1', [
-    userId
-  ]);
-  if (!rows[0]) throw new AppError(404, 'not_found', 'User does not exist');
-  if (rows[0].status === 'removed') {
+  const [rows] = await pool.execute<(SelfUserRow & { password_hash?: string | null })[]>(
+    'SELECT status, password_hash FROM users WHERE id = ? LIMIT 1',
+    [userId]
+  );
+  const user = rows[0];
+  if (!user) throw new AppError(404, 'not_found', 'User does not exist');
+  if (user.status === 'removed') {
     throw new AppError(409, 'invalid_state', 'Account is already removed');
+  }
+  // Password confirmation before the 30-day deletion starts, same as the
+  // web account page. Accounts created without a password skip this.
+  if (user.password_hash) {
+    if (!password || !verifyPassword(password, user.password_hash)) {
+      throw new AppError(401, 'invalid_credentials', 'Current password is incorrect.');
+    }
   }
 
   // Hide from search immediately; the 30-day removal cron (Part 7) finalizes status=removed.

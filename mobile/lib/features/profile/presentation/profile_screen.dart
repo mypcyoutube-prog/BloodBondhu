@@ -120,11 +120,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _deleteAccount() async {
     final l = AppLocalizations.of(context)!;
+    final password = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l.deleteAccountConfirmTitle),
-        content: Text(l.deleteAccountConfirmBody),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.deleteAccountConfirmBody),
+            const SizedBox(height: 12),
+            TextField(
+              controller: password,
+              obscureText: true,
+              decoration: InputDecoration(labelText: l.deleteAccountPassword),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -138,10 +151,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
+    if (password.text.isEmpty) {
+      _snack(l.errorPasswordRequired);
+      return;
+    }
     try {
-      await ref.read(profileRepositoryProvider).deleteAccount();
+      final result = await ref.read(profileRepositoryProvider).deleteAccount(
+            password: password.text,
+          );
+      final removesOn =
+          result.requestedAt.add(Duration(days: result.graceDays));
       await ref.read(sessionProvider.notifier).logout();
+      if (!mounted) return;
+      _snack(l.deleteAccountRemovesOn(
+        AppDateUtils.formatDate(
+          removesOn,
+          banglaLocale: ref.read(localeIsBanglaProvider),
+        ),
+      ));
     } catch (e) {
       if (!mounted) return;
       _snack(_apiMessage(l, e));

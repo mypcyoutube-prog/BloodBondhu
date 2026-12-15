@@ -5,6 +5,7 @@ import { testConnection } from './config/db';
 import { buildApp } from './app';
 import { startEscalationJob } from './modules/requests/escalation.job';
 import { startReminderJobs } from './modules/jobs/reminders';
+import { startDeletionFinalizer } from './modules/users/deletion.job';
 
 async function main(): Promise<void> {
   await testConnection();
@@ -13,6 +14,7 @@ async function main(): Promise<void> {
   const app = buildApp();
   startEscalationJob();
   startReminderJobs();
+  startDeletionFinalizer();
   app.listen(env.PORT, () => {
     logger.info(`BloodBD API listening on :${env.PORT} (${env.NODE_ENV})`);
     if (env.DEV_AUTH_BYPASS === 'true') {

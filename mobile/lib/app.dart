@@ -71,12 +71,13 @@ class _BloodAppState extends ConsumerState<BloodApp> {
     // Suspended accounts get a blocking screen everywhere.
     final sessionUser = ref.watch(sessionProvider).user;
     if (sessionUser != null && sessionUser.status == 'suspended') {
+      final appeal = ref.watch(appInfoProvider).valueOrNull?.message;
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-        home: const SuspendedScreen(),
+        home: SuspendedScreen(appealContact: appeal),
       );
     }
 

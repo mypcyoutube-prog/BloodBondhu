@@ -276,19 +276,20 @@ async function verifyCodeRow(phone: string, code: string, purpose: OtpPurpose): 
 /*
  * Forgot password: sends a reset code. Generic behaviour — the response is
  * identical whether or not the phone is registered, so accounts cannot be
- * enumerated. Requires otp_enabled; when it is off the client shows a
- * "contact support" message and super_admin can set a temporary password.
+ * enumerated. Works whatever the otp_enabled switch is: the switch only
+ * controls OTP login/registration. A delivery channel (SMS gateway or the
+ * user's email via SMTP) must still be configured.
  */
 export async function requestPasswordReset(rawPhone: string): Promise<{ sent: true; expires_in: number }> {
-  await assertOtpEnabled();
   const phone = normalizePhone(rawPhone);
+  const settings = await otpSettings();
   const user = await findUserByPhone(phone);
   if (!user) {
     // Do not reveal account existence; pretend everything is fine.
-    const { ttlSeconds } = await otpSettings();
-    return { sent: true, expires_in: ttlSeconds };
+    return { sent: true, expires_in: settings.ttlSeconds };
   }
-  return requestOtp(phone, 'reset');
+  await assertNotRateLimited(phone, 'reset', settings);
+  return storeAndSendCode(phone, user.email ?? null, 'reset', settings);
 }
 
 export async function resetPassword(
@@ -296,7 +297,6 @@ export async function resetPassword(
   code: string,
   newPassword: string
 ): Promise<{ reset: true }> {
-  await assertOtpEnabled();
   const phone = normalizePhone(rawPhone);
   await verifyCodeRow(phone, code, 'reset');
 

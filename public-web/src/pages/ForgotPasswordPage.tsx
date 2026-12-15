@@ -7,14 +7,12 @@ import { Button, Card, Input, Label } from '@/components/ui';
 import { errMessage, errCode } from '@/api/baseApi';
 
 /*
- * Password reset needs the SMS OTP system (admin Settings > otp_enabled).
- * When it is off we show a "contact support" message — the owner can then
- * issue a temporary password from the admin panel.
+ * Password reset sends a one-time code by SMS gateway or the user's email
+ * (SMTP), whichever is configured in admin Settings. Login/registration do
+ * not need OTP unless the owner turns the OTP switch on.
  */
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const { data: appConfig } = useAppConfigQuery();
-  const otpEnabled = appConfig?.otp_enabled === true;
 
   const [step, setStep] = React.useState<'phone' | 'reset' | 'done'>('phone');
   const [phone, setPhone] = React.useState('');
@@ -153,9 +151,6 @@ export function ForgotPasswordPage() {
         )}
 
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        {!otpEnabled && step === 'phone' ? (
-          <p className="text-xs text-gray-500">{t('auth.resetNeedsOtp')}</p>
-        ) : null}
         <p className="text-center text-sm">
           <Link to="/login" className="font-semibold text-primary hover:underline">
             {t('auth.backToLogin')}

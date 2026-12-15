@@ -203,6 +203,41 @@ describe('POST /api/v1/auth/otp-request', () => {
   });
 });
 
+describe('POST /api/v1/auth/forgot-password (otp_enabled=false)', () => {
+  it('still sends a reset code when the switch is off but a gateway exists', async () => {
+    SETTINGS.otp_enabled = 'false';
+    userByPhone = [OWNER as unknown as RowDataPacket];
+    const res = await request(buildApp()).post('/api/v1/auth/forgot-password').send({ phone: '01712345678' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.sent).toBe(true);
+    expect(capturedSmsUrls).toHaveLength(1);
+    SETTINGS.otp_enabled = 'true';
+    userByPhone = [];
+  });
+
+  it('resets the password after verifying the code with the switch off', async () => {
+    SETTINGS.otp_enabled = 'false';
+    userByPhone = [OWNER as unknown as RowDataPacket];
+    await request(buildApp()).post('/api/v1/auth/forgot-password').send({ phone: '01712345678' });
+    const code = await extractCode();
+    const res = await request(buildApp())
+      .post('/api/v1/auth/reset-password')
+      .send({ phone: '01712345678', code, new_password: 'newPass123' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.reset).toBe(true);
+    SETTINGS.otp_enabled = 'true';
+    userByPhone = [];
+  });
+
+  it('never reveals whether the phone is registered', async () => {
+    userByPhone = [];
+    const res = await request(buildApp()).post('/api/v1/auth/forgot-password').send({ phone: '01799999999' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.sent).toBe(true);
+    expect(capturedSmsUrls).toHaveLength(0);
+  });
+});
+
 describe('POST /api/v1/auth/otp-verify', () => {
   it('rejects a wrong code with 401 otp_invalid', async () => {
     await request(buildApp()).post('/api/v1/auth/otp-request').send({ phone: '01712345678' });

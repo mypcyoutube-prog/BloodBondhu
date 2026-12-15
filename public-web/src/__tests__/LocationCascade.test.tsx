@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -80,20 +80,20 @@ describe('LocationCascade', () => {
 });
 
 describe('BloodGroupPicker', () => {
-  it('renders 8 groups as a radiogroup and selects one', async () => {
-    const onChange = vi.fn();
-    render(<BloodGroupPicker value="" onChange={onChange} />);
-    const group = screen.getByRole('radiogroup', { name: /রক্তের গ্রুপ/ });
-    expect(group).toBeInTheDocument();
-    const radios = screen.getAllByRole('radio');
-    expect(radios).toHaveLength(8);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('radio', { name: 'O-' }));
-    expect(onChange).toHaveBeenCalledWith('O-');
+  it('renders a select with placeholder and 8 groups', () => {
+    render(<BloodGroupPicker value="" onChange={vi.fn()} />);
+    const select = screen.getByRole('combobox', { name: /রক্তের গ্রুপ/ });
+    expect(select).toBeInTheDocument();
+    const options = within(select).getAllByRole('option');
+    expect(options).toHaveLength(9);
+    expect(options[0]).toHaveTextContent('নির্বাচন করুন');
   });
 
-  it('marks the current value as checked', () => {
-    render(<BloodGroupPicker value="AB+" onChange={() => undefined} />);
-    expect(screen.getByRole('radio', { name: 'AB+' })).toHaveAttribute('aria-checked', 'true');
+  it('selects a group and calls onChange', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<BloodGroupPicker value="" onChange={onChange} />);
+    await user.selectOptions(screen.getByRole('combobox', { name: /রক্তের গ্রুপ/ }), 'O-');
+    expect(onChange).toHaveBeenCalledWith('O-');
   });
 });

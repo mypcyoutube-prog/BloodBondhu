@@ -27,6 +27,11 @@ import { userReportRoutes, hospitalReportRoutes } from './modules/reports/report
 import auditRoutes from './modules/audit/audit.routes';
 import { hospitalsPublicRoutes, hospitalsAdminRoutes } from './modules/hospitals/hospitals.routes';
 import { eventsPublicRoutes, eventsAdminRoutes } from './modules/events/events.routes';
+import {
+  noticesUserRoutes,
+  noticesAdminRoutes,
+  noticesPublicRoutes
+} from './modules/notices/notices.routes';
 import { adminStatsRoutes, publicStatsRoutes } from './modules/stats/stats.routes';
 import settingsRoutes from './modules/settings/settings.routes';
 import publicRoutes from './modules/public/public.routes';
@@ -76,10 +81,13 @@ export function buildApp(): express.Express {
   app.use('/api/v1/hospitals', hospitalReportRoutes);
   app.use('/api/v1/admin', hospitalsAdminRoutes);
   app.use('/api/v1/events', eventsPublicRoutes);
+  app.use('/api/v1', noticesUserRoutes);
+  app.use('/api/v1/admin', noticesAdminRoutes);
   app.use('/api/v1/admin', eventsAdminRoutes);
   app.use('/api/v1/admin', adminStatsRoutes);
   app.use('/api/v1/admin', settingsRoutes);
   app.use('/api/v1/public', publicStatsRoutes);
+  app.use('/api/v1/public', noticesPublicRoutes);
   app.use('/api/v1/public', publicRoutes);
 
   if (env.NODE_ENV !== 'test') {

@@ -487,5 +487,17 @@
   "homeVolunteerTitle": "Become a volunteer",
   "homeVolunteerBody": "Want to help organize donations in your area? Apply from your profile.",
   "homeRequestsInArea": "Requests in my area",
-  "homeView": "View"
+  "homeView": "View",
+  "noticeBoardTitle": "Notice board",
+  "noticesTitle": "Notices",
+  "noticesEmpty": "No notices now",
+  "noticesSeeAll": "See all",
+  "homeSeeAll": "See all",
+  "hospitalsNearbyTitle": "Nearby hospitals / blood banks",
+  "hospitalsEmpty": "No hospitals found",
+  "eventsUpcomingTitle": "Upcoming events / camps",
+  "eventsEmpty": "No upcoming events",
+  "eventsAddCalendar": "Add to calendar",
+  "map": "Map",
+  "details": "Details"
 }

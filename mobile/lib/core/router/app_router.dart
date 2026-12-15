@@ -18,6 +18,8 @@ import '../../features/moderation/presentation/moderator_dashboard_screen.dart';
 import '../../features/moderation/presentation/moderator_reports_screen.dart';
 import '../../features/moderation/presentation/moderator_requests_screen.dart';
 import '../../features/moderation/presentation/moderator_users_screen.dart';
+import '../../features/notices/presentation/hospitals_events_screens.dart';
+import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
@@ -205,6 +207,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => RequestDetailScreen(
           requestId: int.parse(state.pathParameters['id']!),
         ),
+      ),
+      GoRoute(
+        path: '/notices',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const NoticesScreen(),
+      ),
+      GoRoute(
+        path: '/notices/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => NoticeDetailScreen(
+          noticeId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/hospitals',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const HospitalsListScreen(),
+      ),
+      GoRoute(
+        path: '/events',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const EventsListScreen(),
       ),
       GoRoute(
         path: '/request-new',

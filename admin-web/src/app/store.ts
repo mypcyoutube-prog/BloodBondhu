@@ -9,6 +9,7 @@ import { deleteRequestsApi } from '@/api/deleteRequestsApi';
 import { reportsApi } from '@/api/reportsApi';
 import { broadcastsApi } from '@/api/broadcastsApi';
 import { eventsApi } from '@/api/eventsApi';
+import { noticesApi } from '@/api/noticesApi';
 import { hospitalsApi } from '@/api/hospitalsApi';
 import { auditApi } from '@/api/auditApi';
 import { settingsApi } from '@/api/settingsApi';
@@ -24,6 +25,7 @@ const apiReducers = {
   [reportsApi.reducerPath]: reportsApi.reducer,
   [broadcastsApi.reducerPath]: broadcastsApi.reducer,
   [eventsApi.reducerPath]: eventsApi.reducer,
+  [noticesApi.reducerPath]: noticesApi.reducer,
   [hospitalsApi.reducerPath]: hospitalsApi.reducer,
   [auditApi.reducerPath]: auditApi.reducer,
   [settingsApi.reducerPath]: settingsApi.reducer,
@@ -40,6 +42,7 @@ const apiMiddleware = [
   reportsApi.middleware,
   broadcastsApi.middleware,
   eventsApi.middleware,
+  noticesApi.middleware,
   hospitalsApi.middleware,
   auditApi.middleware,
   settingsApi.middleware,
@@ -61,6 +64,7 @@ export const allApis = [
   reportsApi,
   broadcastsApi,
   eventsApi,
+  noticesApi,
   hospitalsApi,
   auditApi,
   settingsApi,

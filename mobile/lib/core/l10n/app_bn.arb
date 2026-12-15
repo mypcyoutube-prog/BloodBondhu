@@ -487,5 +487,17 @@
   "homeVolunteerTitle": "স্বেচ্ছাসেবক হোন",
   "homeVolunteerBody": "আপনার এলাকায় রক্তদানের আয়োজনে সাহায্য করতে চাইলে প্রোফাইল থেকে আবেদন করুন।",
   "homeRequestsInArea": "এলাকার আবেদন",
-  "homeView": "দেখুন"
+  "homeView": "দেখুন",
+  "noticeBoardTitle": "নোটিশ বোর্ড",
+  "noticesTitle": "নোটিশ",
+  "noticesEmpty": "এখন কোনো নোটিশ নেই",
+  "noticesSeeAll": "সব দেখুন",
+  "homeSeeAll": "সব দেখুন",
+  "hospitalsNearbyTitle": "কাছাকাছি হাসপাতাল / রক্তব্যাংক",
+  "hospitalsEmpty": "কোনো হাসপাতাল পাওয়া যায়নি",
+  "eventsUpcomingTitle": "আসন্ন ইভেন্ট / ক্যাম্প",
+  "eventsEmpty": "আসন্ন কোনো ইভেন্ট নেই",
+  "eventsAddCalendar": "ক্যালেন্ডারে রাখুন",
+  "map": "ম্যাপ",
+  "details": "বিস্তারিত"
 }

@@ -11,6 +11,7 @@ const LINKS = [
   { to: '/donors', key: 'nav.donors' },
   { to: '/requests', key: 'nav.requests' },
   { to: '/hospitals', key: 'nav.hospitals' },
+  { to: '/notices', key: 'nav.notices' },
   { to: '/events', key: 'nav.events' },
   { to: '/learn', key: 'nav.learn' },
   { to: '/about', key: 'nav.about' }
@@ -78,6 +79,11 @@ export function Layout() {
                 <Link to="/login" className="rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
                   {t('nav.login')}
                 </Link>
+                <Link to="/register">
+                  <Button size="default" variant="outline">
+                    {t('nav.register')}
+                  </Button>
+                </Link>
                 <Link to="/request-blood" className="hidden sm:block">
                   <Button size="default">{t('nav.requestBlood')}</Button>
                 </Link>
@@ -104,6 +110,14 @@ export function Layout() {
                 {t(l.key)}
               </Link>
             ))}
+            <div className="flex gap-2 px-3 py-2">
+              <Link to="/login" onClick={() => setOpen(false)} className="flex-1">
+                <Button variant="outline" className="w-full">{t('nav.login')}</Button>
+              </Link>
+              <Link to="/register" onClick={() => setOpen(false)} className="flex-1">
+                <Button className="w-full">{t('nav.register')}</Button>
+              </Link>
+            </div>
             <Link
               to="/request-blood"
               onClick={() => setOpen(false)}

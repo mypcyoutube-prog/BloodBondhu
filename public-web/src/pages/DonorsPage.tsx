@@ -32,7 +32,9 @@ export function DonorsPage() {
   );
   const [sadar, setSadar] = React.useState<'' | 'district' | 'upazila'>('');
   const [onlyAvailable, setOnlyAvailable] = React.useState(true);
-  const [submitted, setSubmitted] = React.useState(false);
+  const [submitted, setSubmitted] = React.useState(
+    () => !!params.get('blood_group') && !!params.get('district_id')
+  );
   const [page, setPage] = React.useState(1);
 
   useSeo({
@@ -61,7 +63,7 @@ export function DonorsPage() {
       sadar: sadar || undefined,
       available: onlyAvailable ? 1 : 0,
       eligible_only: 1,
-      widen: 1,
+      widen: 0,
       page,
       limit: 20
     },
@@ -90,14 +92,14 @@ export function DonorsPage() {
       <h1 className="text-2xl font-bold">{t('donors.title')}</h1>
 
       <Card className="space-y-4 p-5">
-        <BloodGroupPicker value={blood} onChange={(g) => { setBlood(g); setSubmitted(false); }} id="donors-bg" />
+        <BloodGroupPicker value={blood} onChange={(g) => { setBlood(g); }} id="donors-bg" />
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="d-district">{t('donors.district')}</Label>
             <Select
               id="d-district"
               value={districtId ?? ''}
-              onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); setUnionId(null); setSubmitted(false); }}
+              onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); setUnionId(null); }}
             >
               <option value="">{t('donors.select')}</option>
               {sortByName(districts.data?.items ?? []).map((d) => (
@@ -111,7 +113,7 @@ export function DonorsPage() {
               id="d-upazila"
               value={upazilaId ?? ''}
               disabled={!districtId}
-              onChange={(e) => { setUpazilaId(e.target.value ? Number(e.target.value) : null); setUnionId(null); setSubmitted(false); }}
+              onChange={(e) => { setUpazilaId(e.target.value ? Number(e.target.value) : null); setUnionId(null); }}
             >
               <option value="">{t('donors.any')}</option>
               {sortByName(upazilas.data?.items ?? []).map((u) => (
@@ -125,7 +127,7 @@ export function DonorsPage() {
               id="d-union"
               value={unionId ?? ''}
               disabled={!upazilaId}
-              onChange={(e) => { setUnionId(e.target.value ? Number(e.target.value) : null); setSubmitted(false); }}
+              onChange={(e) => { setUnionId(e.target.value ? Number(e.target.value) : null); }}
             >
               <option value="">{t('donors.any')}</option>
               {sortByName(unions.data?.items ?? []).map((u) => (
@@ -139,24 +141,30 @@ export function DonorsPage() {
             <input
               type="checkbox"
               checked={sadar === 'district'}
-              onChange={(e) => { setSadar(e.target.checked ? 'district' : ''); setSubmitted(false); }}
+              onChange={(e) => { setSadar(e.target.checked ? 'district' : ''); }}
             />
             {t('donors.districtSadar')}
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label
+            className="flex items-center gap-2 text-sm"
+            title={!upazilaId ? t('donors.upazilaSadarHint') : undefined}
+          >
             <input
               type="checkbox"
               checked={sadar === 'upazila'}
               disabled={!upazilaId}
-              onChange={(e) => { setSadar(e.target.checked ? 'upazila' : ''); setSubmitted(false); }}
+              onChange={(e) => { setSadar(e.target.checked ? 'upazila' : ''); }}
             />
             {t('donors.upazilaSadar')}
+            {!upazilaId ? (
+              <span className="text-xs text-gray-400">{t('donors.upazilaSadarHint')}</span>
+            ) : null}
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={onlyAvailable}
-              onChange={(e) => { setOnlyAvailable(e.target.checked); setSubmitted(false); }}
+              onChange={(e) => { setOnlyAvailable(e.target.checked); }}
             />
             {t('donors.onlyAvailable')}
           </label>

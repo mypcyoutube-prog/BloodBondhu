@@ -11,7 +11,9 @@
     "download": "Download App",
     "login": "Log in",
     "account": "My account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "notices": "Notices",
+    "register": "Register"
   },
   "home": {
     "heroTitle": "One donation, one life",
@@ -47,7 +49,10 @@
     "compatReceive": "Who can receive from whom",
     "volunteerTitle": "Become a volunteer",
     "volunteerBody": "Want to help organize donations in your area? Apply now.",
-    "volunteerCta": "Apply to volunteer"
+    "volunteerCta": "Apply to volunteer",
+    "noticesTitle": "Notices and news",
+    "hospitalsTitle": "Hospitals & blood banks",
+    "eventsTitle": "Upcoming events / camps"
   },
   "donors": {
     "title": "Find a donor",
@@ -65,7 +70,7 @@
     "widenedUpazila": "Not enough donors in this upazila — showing the whole district",
     "verified": "Verified",
     "call": "Call",
-    "empty": "No donors found",
+    "empty": "No donors found in this area",
     "emptyHint": "Create a blood request instead — we will notify nearby donors.",
     "createRequest": "Create a blood request",
     "loginToCall": "Log in to see the number",
@@ -82,7 +87,9 @@
     "lastDonation": "Last donation",
     "nextEligible": "Next eligible date",
     "badges": "Badges",
-    "privacyNote": "Phone numbers stay hidden — tapping \"Call\" reveals the number with the donor's consent, and the view is logged."
+    "privacyNote": "Phone numbers stay hidden — tapping \"Call\" reveals the number with the donor's consent, and the view is logged.",
+    "selectBloodGroup": "Blood group is not selected",
+    "upazilaSadarHint": "Select an upazila first"
   },
   "requests": {
     "title": "Blood requests",
@@ -301,5 +308,20 @@
     "address": "Village / area (optional)",
     "review": "Review your information",
     "phoneVerified": "Your mobile number has been verified"
+  },
+  "notices": {
+    "title": "Notices & news",
+    "empty": "No notices now",
+    "readMore": "Read more",
+    "viewAll": "All notices",
+    "type_general": "General",
+    "type_urgent": "Urgent",
+    "type_event": "Event",
+    "type_safety": "Safety",
+    "scope_national": "National",
+    "scope_district": "District",
+    "scope_upazila": "Upazila",
+    "scope_union": "Union",
+    "filterDistrict": "District"
   }
 }

@@ -20,6 +20,7 @@ const ALL_PAGES: Page[] = [
   'reports',
   'broadcasts',
   'events',
+  'notices',
   'hospitals',
   'auditLogs',
   'settings',
@@ -47,15 +48,16 @@ describe('permissions: role × page matrix', () => {
     expect(canPage('upazila_mod', 'hospitals')).toBe(false);
   });
 
-  it('union_mod has exactly the 6 minimal pages', () => {
-    expect(ROLE_PAGES.union_mod).toEqual(['dashboard', 'requests', 'users', 'reports', 'events', 'auditLogs']);
+  it('union_mod has exactly the 7 minimal pages including notices', () => {
+    expect(ROLE_PAGES.union_mod).toEqual(['dashboard', 'requests', 'users', 'reports', 'events', 'notices', 'auditLogs']);
   });
 
-  it('district_leader has 9 pages including hospitals, excluding deleteRequests/settings', () => {
+  it('district_leader has 10 pages including hospitals and notices, excluding deleteRequests/settings', () => {
     expect(canPage('district_leader', 'hospitals')).toBe(true);
     expect(canPage('district_leader', 'appointments')).toBe(true);
+    expect(canPage('district_leader', 'notices')).toBe(true);
     expect(canPage('district_leader', 'deleteRequests')).toBe(false);
-    expect(ROLE_PAGES.district_leader.length).toBe(9);
+    expect(ROLE_PAGES.district_leader.length).toBe(10);
   });
 });
 
@@ -98,6 +100,22 @@ describe('permissions: role × action matrix', () => {
       expect(can(r, 'viewReports')).toBe(true);
       expect(can(r, 'viewEvents')).toBe(true);
       expect(can(r, 'hideRequest')).toBe(true);
+    });
+  });
+
+  it('every moderator role can view and manage notices within scope', () => {
+    ALL_ROLES.forEach((r) => {
+      expect(can(r, 'viewNotices')).toBe(true);
+      expect(can(r, 'manageNotices')).toBe(true);
+      expect(canPage(r, 'notices')).toBe(true);
+    });
+  });
+
+  it('union_mod cannot approve or reject notices (authority one level above)', () => {
+    expect(can('union_mod', 'approveNotice')).toBe(false);
+    const approvers: Role[] = ['super_admin', 'district_leader', 'district_assistant', 'upazila_mod'];
+    approvers.forEach((r) => {
+      expect(can(r, 'approveNotice')).toBe(true);
     });
   });
 });

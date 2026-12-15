@@ -8,7 +8,7 @@ import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
 export function RequestsPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith('bn') ? 'bn' : 'en';
-  const { data, isLoading, isError } = useRequestsQuery({ limit: 20 });
+  const { data, isLoading, isError, refetch } = useRequestsQuery({ limit: 20 });
 
   useSeo({
     title: `${t('requests.title')} — BloodBD`,
@@ -26,7 +26,7 @@ export function RequestsPage() {
           ))}
         </div>
       ) : isError ? (
-        <EmptyState title={t('requests.loginToSee')} action={<Link to="/login"><Button>{t('nav.login')}</Button></Link>} />
+        <EmptyState title={t('common.error')} action={<Button variant="outline" onClick={() => refetch()}>{t('common.retry')}</Button>} />
       ) : (data?.items ?? []).length === 0 ? (
         <EmptyState title={t('requests.empty')} />
       ) : (

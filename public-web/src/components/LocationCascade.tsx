@@ -106,24 +106,14 @@ export function BloodGroupPicker({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{t('donors.bloodGroup')}</Label>
-      <div role="radiogroup" aria-label={t('donors.bloodGroup')} className="flex flex-wrap gap-2">
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t('donors.select')}</option>
         {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((g) => (
-          <button
-            key={g}
-            type="button"
-            role="radio"
-            aria-checked={value === g}
-            onClick={() => onChange(g)}
-            className={`h-10 w-14 rounded-full border text-sm font-bold transition-colors ${
-              value === g
-                ? 'border-primary bg-primary text-white'
-                : 'border-gray-300 bg-white text-gray-700 hover:border-primary'
-            }`}
-          >
+          <option key={g} value={g}>
             {g}
-          </button>
+          </option>
         ))}
-      </div>
+      </Select>
     </div>
   );
 }

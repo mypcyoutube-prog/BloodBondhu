@@ -34,3 +34,13 @@ export const authLimiter = wrap(
     message: jsonMessage('rate_limited', 'Too many auth attempts, try again later')
   })
 );
+
+export const noticesLimiter = wrap(
+  rateLimit({
+    windowMs: 60 * 60_000,
+    limit: 60,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: jsonMessage('rate_limited', 'Too many notice actions, try again later')
+  })
+);

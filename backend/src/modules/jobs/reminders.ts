@@ -168,5 +168,20 @@ export function startReminderJobs(): void {
     runInactiveModeratorsTick().catch((err) => logger.error({ err }, 'inactive moderator job failed'));
     runShortageTick().catch((err) => logger.error({ err }, 'shortage job failed'));
   }, { timezone: 'Asia/Dhaka' });
-  logger.info('Reminder jobs scheduled (daily 09:00, weekly Saturday 10:00 Asia/Dhaka)');
+  cron.schedule('15 * * * *', () => {
+    runNoticesExpiryTick().catch((err) => logger.error({ err }, 'notice expiry job failed'));
+  }, { timezone: 'Asia/Dhaka' });
+  logger.info('Reminder jobs scheduled (daily 09:00, weekly Saturday 10:00, hourly notice expiry Asia/Dhaka)');
+}
+
+/* Hourly: published notices past their expires_at are marked expired. */
+export async function runNoticesExpiryTick(): Promise<number> {
+  return withLock('notice_expiry_job', async () => {
+    const [result] = await pool.query<ResultSetHeader>(
+      "UPDATE notices SET status = 'expired' WHERE status = 'published' AND expires_at IS NOT NULL AND expires_at <= NOW()"
+    );
+    const count = result.affectedRows ?? 0;
+    if (count > 0) logger.info({ count }, 'notices marked expired');
+    return count;
+  });
 }

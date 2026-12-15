@@ -3,17 +3,21 @@ import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   Droplet,
+  MapPin,
   HandHeart,
   Smartphone,
   UserPlus,
   Users
 } from 'lucide-react';
-import { useStatsQuery, useRequestsQuery } from '@/api/publicApi';
+import { useStatsQuery, useRequestsQuery, useHospitalsQuery, useEventsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { SITE_URL, PLAY_STORE_URL } from '@/lib/constants';
 import { useSession } from '@/app/hooks';
 import { formatNumber, timeAgo } from '@/lib/utils';
 import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import { noticeDateLabel } from '@/components/NoticeCard';
+import { NoticeCardsSlider } from '@/components/NoticeCardsSlider';
+import { NoticeBannerBar, NoticeTicker } from '@/components/NoticeBar';
 import { BloodGroupPicker, LocationCascade } from '@/components/LocationCascade';
 import * as React from 'react';
 
@@ -34,8 +38,11 @@ export function HomePage() {
   const session = useSession();
   const stats = useStatsQuery();
   const urgent = useRequestsQuery({ is_urgent: true, limit: 5 });
+  const previewHospitals = useHospitalsQuery({ limit: 3 });
+  const previewEvents = useEventsQuery({ days: 60 });
 
   const [blood, setBlood] = React.useState('');
+  const [bgError, setBgError] = React.useState(false);
   const [districtId, setDistrictId] = React.useState<number | null>(null);
   const [upazilaId, setUpazilaId] = React.useState<number | null>(null);
   const [unionId, setUnionId] = React.useState<number | null>(null);
@@ -70,6 +77,10 @@ export function HomePage() {
   });
 
   const search = () => {
+    if (!blood) {
+      setBgError(true);
+      return;
+    }
     const params = new URLSearchParams();
     if (blood) params.set('blood_group', blood);
     if (districtId) params.set('district_id', String(districtId));
@@ -96,11 +107,36 @@ export function HomePage() {
         </div>
       </section>
 
+      <div className="space-y-3">
+        <NoticeBannerBar />
+        <NoticeTicker />
+      </div>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.noticesTitle')}</h2>
+          <Link to="/notices" className="text-sm text-primary hover:underline">
+            {t('notices.viewAll')}
+          </Link>
+        </div>
+        <NoticeCardsSlider lang={lang} />
+      </section>
+
       <section>
         <Card className="p-6">
           <h2 className="mb-4 text-lg font-semibold">{t('home.findDonor')}</h2>
           <div className="space-y-4">
-            <BloodGroupPicker value={blood} onChange={setBlood} id="home-bg" />
+            <div className="space-y-1">
+              <BloodGroupPicker
+                value={blood}
+                onChange={(g) => {
+                  setBlood(g);
+                  setBgError(false);
+                }}
+                id="home-bg"
+              />
+              {bgError ? <p className="text-sm text-red-600">{t('donors.selectBloodGroup')}</p> : null}
+            </div>
             <LocationCascade
               districtId={districtId}
               upazilaId={upazilaId}
@@ -111,7 +147,7 @@ export function HomePage() {
                 setUnionId(v.unionId);
               }}
             />
-            <Button onClick={search} disabled={!blood || !districtId} size="lg" className="w-full sm:w-auto">
+            <Button onClick={search} disabled={!districtId} size="lg" className="w-full sm:w-auto">
               {t('donors.search')}
             </Button>
           </div>
@@ -176,6 +212,64 @@ export function HomePage() {
             {t('requests.loginToContact')} — <Link to="/login" className="text-primary hover:underline">{t('nav.login')}</Link>
           </p>
         ) : null}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.hospitalsTitle')}</h2>
+          <Link to="/hospitals" className="text-sm text-primary hover:underline">
+            {t('common.viewAll')}
+          </Link>
+        </div>
+        {previewHospitals.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : (previewHospitals.data?.items ?? []).length === 0 ? (
+          <EmptyState title={t('hospitals.empty')} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(previewHospitals.data?.items ?? []).map((h) => (
+              <Link key={h.id} to="/hospitals" className="block">
+                <Card className="flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+                  <MapPin className="h-5 w-5 shrink-0 text-primary" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {lang === 'bn' && h.name_bn ? h.name_bn : h.name}
+                    </p>
+                    <p className="truncate text-xs text-gray-500">
+                      {t(`hospitals.${h.type}`, h.type)}
+                    </p>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.eventsTitle')}</h2>
+          <Link to="/events" className="text-sm text-primary hover:underline">
+            {t('common.viewAll')}
+          </Link>
+        </div>
+        {previewEvents.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : (previewEvents.data?.items ?? []).length === 0 ? (
+          <EmptyState title={t('events.empty')} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(previewEvents.data?.items ?? []).slice(0, 3).map((e) => (
+              <Link key={e.id} to="/events" className="block">
+                <Card className="p-4 transition-shadow hover:shadow-md">
+                  <p className="truncate text-sm font-medium">{e.title}</p>
+                  <p className="truncate text-xs text-gray-500">{e.venue ?? ''}</p>
+                  <p className="mt-1 text-xs text-gray-500">{noticeDateLabel(e.starts_at, lang)}</p>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section>

@@ -49,19 +49,9 @@ class UserModel {
         lastDonationDate: json['last_donation_date'] == null
             ? null
             : DateTime.parse(json['last_donation_date'] as String),
-        isAvailable: _asBool(json['is_available'], fallback: true),
-        isVerified: _asBool(json['is_verified']),
+        isAvailable: (json['is_available'] as num? ?? 1) == 1,
+        isVerified: (json['is_verified'] as num? ?? 0) == 1,
       );
-
-  /// The API sends booleans for these flags; accept numbers/strings too so a
-  /// `true` from the backend never crashes parsing with a `as num` cast.
-  static bool _asBool(dynamic value, {bool fallback = false}) {
-    if (value == null) return fallback;
-    if (value is bool) return value;
-    if (value is num) return value != 0;
-    if (value is String) return value == '1' || value.toLowerCase() == 'true';
-    return fallback;
-  }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,

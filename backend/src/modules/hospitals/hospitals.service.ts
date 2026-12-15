@@ -45,32 +45,38 @@ export async function list(
   page: number,
   limit: number
 ): Promise<{ items: HospitalRow[]; total: number }> {
-  const where: string[] = ['is_active = 1', 'is_hidden = 0', 'deleted_at IS NULL'];
+  const where: string[] = ['h.is_active = 1', 'h.is_hidden = 0', 'h.deleted_at IS NULL'];
   const params: unknown[] = [];
   if (filters.district_id !== undefined) {
-    where.push('district_id = ?');
+    where.push('h.district_id = ?');
     params.push(filters.district_id);
   }
   if (filters.upazila_id !== undefined) {
-    where.push('upazila_id = ?');
+    where.push('h.upazila_id = ?');
     params.push(filters.upazila_id);
   }
   if (filters.type) {
-    where.push('type = ?');
+    where.push('h.type = ?');
     params.push(filters.type);
   }
   if (filters.q) {
-    where.push('(name_bn LIKE ? OR name_en LIKE ?)');
+    where.push('(h.name_bn LIKE ? OR h.name_en LIKE ?)');
     params.push(`%${filters.q}%`, `%${filters.q}%`);
   }
   const whereSql = `WHERE ${where.join(' AND ')}`;
   const offset = (page - 1) * limit;
   const [items] = await pool.query<RowDataPacket[]>(
-    `SELECT id, name_bn, name_en, type, district_id, upazila_id, union_id, address, phone, map_link
-       FROM hospitals ${whereSql} ORDER BY name_en ASC LIMIT ? OFFSET ?`,
+    `SELECT h.id, h.name_bn, h.name_en, h.type, h.district_id, h.upazila_id, h.union_id,
+            h.address, h.phone, h.map_link,
+            d.name_bn AS district_bn, d.name_en AS district_en,
+            up.name_bn AS upazila_bn, up.name_en AS upazila_en
+       FROM hospitals h
+       LEFT JOIN districts d ON d.id = h.district_id
+       LEFT JOIN upazilas up ON up.id = h.upazila_id
+       ${whereSql} ORDER BY h.name_en ASC LIMIT ? OFFSET ?`,
     [...params, limit, offset]
   );
-  const [totals] = await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS c FROM hospitals ${whereSql}`, params);
+  const [totals] = await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS c FROM hospitals h ${whereSql}`, params);
   return { items: items as HospitalRow[], total: Number(totals[0].c) };
 }
 

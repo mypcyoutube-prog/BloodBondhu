@@ -169,6 +169,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ],
                             ),
             ),
+            const SizedBox(height: 16),
+            _platformStats(context, l),
+            const SizedBox(height: 8),
             _impactCard(context, l, bangla, user?.lastDonationDate),
             _compatibilityCard(context, l),
             TextButton(
@@ -588,6 +591,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           fontWeight: FontWeight.bold,
           fontSize: size * 0.32,
         ),
+      ),
+    );
+  }
+
+  Widget _platformStats(BuildContext context, AppLocalizations l) {
+    final stats = ref.watch(publicStatsProvider);
+    final entries = <(IconData, String, String)>[
+      (Icons.people_outline, l.statDonors, '${stats.value?.donors ?? 0}'),
+      (
+        Icons.volunteer_activism_outlined,
+        l.statFulfilled,
+        '${stats.value?.fulfilledRequests ?? 0}'
+      ),
+      (Icons.map_outlined, l.statDistricts, '${stats.value?.districtsCovered ?? 0}'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(
+        children: [
+          for (final (i, entry) in entries.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    children: [
+                      Icon(entry.$1, color: AppColors.primary, size: 22),
+                      const SizedBox(height: 4),
+                      Text(
+                        entry.$3,
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        entry.$2,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 11, color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

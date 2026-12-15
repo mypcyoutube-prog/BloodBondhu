@@ -124,6 +124,10 @@ class _HospitalTile extends StatelessWidget {
       'clinic' => 'ক্লিনিক',
       _ => 'হাসপাতাল',
     };
+    final area = [
+      hospital.upazilaBn,
+      hospital.districtBn,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(', ');
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -142,7 +146,7 @@ class _HospitalTile extends StatelessWidget {
                 Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 Text(
-                  typeLabel,
+                  area.isNotEmpty ? '$area · $typeLabel' : typeLabel,
                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
                 if (hospital.address?.isNotEmpty == true)
@@ -257,6 +261,10 @@ class _EventTile extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final start = event.startsAt;
     final dateText = start == null ? '' : dateLabel(start);
+    final area = [
+      event.upazilaBn,
+      event.districtBn,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(', ');
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -299,11 +307,19 @@ class _EventTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  event.venue ?? '',
+                  [
+                    if (event.venue?.isNotEmpty ?? false) event.venue!,
+                    if (area.isNotEmpty) area,
+                  ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
+                if (event.interestCount > 0)
+                  Text(
+                    l.eventsInterested(event.interestCount),
+                    style: const TextStyle(fontSize: 12, color: AppColors.primary),
+                  ),
               ],
             ),
           ),

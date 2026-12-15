@@ -47,8 +47,13 @@ export async function list(
   const whereSql = `WHERE ${where.join(' AND ')}`;
   const offset = (page - 1) * limit;
   const [items] = await pool.query<RowDataPacket[]>(
-    `SELECT e.*, (SELECT COUNT(*) FROM event_interests i WHERE i.event_id = e.id) AS interest_count
-       FROM events e ${whereSql} ORDER BY e.starts_at ASC LIMIT ? OFFSET ?`,
+    `SELECT e.*, (SELECT COUNT(*) FROM event_interests i WHERE i.event_id = e.id) AS interest_count,
+            d.name_bn AS district_bn, d.name_en AS district_en,
+            up.name_bn AS upazila_bn, up.name_en AS upazila_en
+       FROM events e
+       LEFT JOIN districts d ON d.id = e.district_id
+       LEFT JOIN upazilas up ON up.id = e.upazila_id
+       ${whereSql} ORDER BY e.starts_at ASC LIMIT ? OFFSET ?`,
     [...params, limit, offset]
   );
   const [totals] = await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS c FROM events e ${whereSql}`, params);

@@ -83,6 +83,10 @@ class HospitalSummary {
     this.phone,
     this.mapLink,
     this.address,
+    this.districtBn,
+    this.districtEn,
+    this.upazilaBn,
+    this.upazilaEn,
   });
 
   final int id;
@@ -92,6 +96,10 @@ class HospitalSummary {
   final String? phone;
   final String? mapLink;
   final String? address;
+  final String? districtBn;
+  final String? districtEn;
+  final String? upazilaBn;
+  final String? upazilaEn;
 
   factory HospitalSummary.fromJson(Map<String, dynamic> json) => HospitalSummary(
         id: (json['id'] as num).toInt(),
@@ -101,6 +109,10 @@ class HospitalSummary {
         phone: json['phone'] as String?,
         mapLink: json['map_link'] as String?,
         address: json['address'] as String?,
+        districtBn: json['district_bn'] as String?,
+        districtEn: json['district_en'] as String?,
+        upazilaBn: json['upazila_bn'] as String?,
+        upazilaEn: json['upazila_en'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -111,6 +123,10 @@ class HospitalSummary {
         'phone': phone,
         'map_link': mapLink,
         'address': address,
+        'district_bn': districtBn,
+        'district_en': districtEn,
+        'upazila_bn': upazilaBn,
+        'upazila_en': upazilaEn,
       };
 }
 
@@ -124,6 +140,11 @@ class EventSummary {
     this.venue,
     this.startsAt,
     this.endsAt,
+    this.districtBn,
+    this.districtEn,
+    this.upazilaBn,
+    this.upazilaEn,
+    this.interestCount = 0,
   });
 
   final int id;
@@ -134,6 +155,11 @@ class EventSummary {
   final String? venue;
   final DateTime? startsAt;
   final DateTime? endsAt;
+  final String? districtBn;
+  final String? districtEn;
+  final String? upazilaBn;
+  final String? upazilaEn;
+  final int interestCount;
 
   factory EventSummary.fromJson(Map<String, dynamic> json) => EventSummary(
         id: (json['id'] as num).toInt(),
@@ -144,6 +170,11 @@ class EventSummary {
         venue: json['venue'] as String?,
         startsAt: json['starts_at'] == null ? null : DateTime.tryParse(json['starts_at'].toString()),
         endsAt: json['ends_at'] == null ? null : DateTime.tryParse(json['ends_at'].toString()),
+        districtBn: json['district_bn'] as String?,
+        districtEn: json['district_en'] as String?,
+        upazilaBn: json['upazila_bn'] as String?,
+        upazilaEn: json['upazila_en'] as String?,
+        interestCount: (json['interest_count'] as num?)?.toInt() ?? 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -155,5 +186,10 @@ class EventSummary {
         'venue': venue,
         'starts_at': startsAt?.toIso8601String(),
         'ends_at': endsAt?.toIso8601String(),
+        'district_bn': districtBn,
+        'district_en': districtEn,
+        'upazila_bn': upazilaBn,
+        'upazila_en': upazilaEn,
+        'interest_count': interestCount,
       };
 }

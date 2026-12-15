@@ -530,5 +530,16 @@
   "termsIntro": "BloodBD is a voluntary blood donation connection platform. Information here is general, not medical advice.",
   "termsMisuse": "Providing false information or misusing the platform may lead to account suspension.",
   "termsFree": "Blood donation is entirely voluntary and free of cost. No financial transaction is part of the platform.",
-  "allRequestsTitle": "Blood requests"
+  "allRequestsTitle": "Blood requests",
+  "eventsInterested": "{count} interested",
+  "@eventsInterested": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statDonors": "Total donors",
+  "statFulfilled": "Fulfilled requests",
+  "statDistricts": "Districts covered"
 }

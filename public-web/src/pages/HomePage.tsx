@@ -37,7 +37,7 @@ export function HomePage() {
   const session = useSession();
   const stats = useStatsQuery();
   const urgent = useRequestsQuery({ is_urgent: true, limit: 5 });
-  const notices = useNoticesQuery({ limit: 3 });
+  const notices = useNoticesQuery({ display: 'none', limit: 3 });
   const previewHospitals = useHospitalsQuery({ limit: 3 });
   const previewEvents = useEventsQuery({ days: 60 });
 

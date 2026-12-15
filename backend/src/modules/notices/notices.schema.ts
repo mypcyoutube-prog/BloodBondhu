@@ -41,7 +41,7 @@ const optionalSanitized = (max: number) =>
 
 export const listQuerySchema = z.object({
   type: z.enum(NOTICE_TYPES).optional(),
-  display: z.enum(['banner', 'ticker']).optional(),
+  display: z.enum(['none', 'banner', 'ticker']).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().trim().max(200).optional()
 });
@@ -52,7 +52,7 @@ export const NOTICE_DISPLAY_MODES = ['none', 'banner', 'ticker'] as const;
 
 export const publicListQuerySchema = z.object({
   district_id: z.coerce.number().int().positive().optional(),
-  display: z.enum(['banner', 'ticker']).optional(),
+  display: z.enum(['none', 'banner', 'ticker']).optional(),
   limit: z.coerce.number().int().min(1).max(20).default(10)
 });
 

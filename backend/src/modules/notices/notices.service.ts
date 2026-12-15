@@ -198,7 +198,7 @@ export async function unreadCountForUser(userId: number): Promise<number> {
 export async function listPublic(
   districtId: number | undefined,
   limit: number,
-  display?: 'banner' | 'ticker'
+  display?: 'none' | 'banner' | 'ticker'
 ): Promise<{ items: NoticeRow[] }> {
   const key = `public_notices:${districtId ?? 'all'}:${limit}:${display ?? 'all'}`;
   const hit = cacheGet<{ items: NoticeRow[] }>(key);

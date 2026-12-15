@@ -128,7 +128,7 @@ export const publicApi = createApi({
     }),
     notices: builder.query<
       { items: PublicNotice[] },
-      { district_id?: number; display?: 'banner' | 'ticker'; limit?: number }
+      { district_id?: number; display?: 'none' | 'banner' | 'ticker'; limit?: number }
     >({
       query: (params) => ({
         url: `/public/notices${toQuery(params)}`,

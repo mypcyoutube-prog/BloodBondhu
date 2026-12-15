@@ -39,7 +39,7 @@ final homeNoticesProvider =
     FutureProvider.autoDispose<({List<Notice> items, bool fromCache})>((ref) async {
   final repo = ref.watch(noticeRepositoryProvider);
   try {
-    final result = await repo.feed(limit: _homeNoticeLimit);
+    final result = await repo.feed(display: 'none', limit: _homeNoticeLimit);
     final normal = result.items.where((n) => n.displayMode == 'none').toList();
     await _saveCache('notices', 'home', normal.map((n) => n.toJson()).toList());
     return (items: normal, fromCache: false);

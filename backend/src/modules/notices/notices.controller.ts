@@ -43,7 +43,10 @@ export const unreadCount = asyncHandler(async (req: Request, res: Response): Pro
 
 export const publicList = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const districtId = req.query.district_id !== undefined ? Number(req.query.district_id) : undefined;
-  const display = req.query.display === 'banner' || req.query.display === 'ticker' ? req.query.display : undefined;
+  const display =
+    req.query.display === 'banner' || req.query.display === 'ticker' || req.query.display === 'none'
+      ? (req.query.display as 'none' | 'banner' | 'ticker')
+      : undefined;
   const limitRaw = Number(req.query.limit ?? 10);
   const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 20) : 10;
   res.set('Cache-Control', 'public, max-age=60');

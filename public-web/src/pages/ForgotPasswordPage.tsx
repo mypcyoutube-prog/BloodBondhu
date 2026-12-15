@@ -2,7 +2,6 @@ import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '@/api/authApi';
-import { useAppConfigQuery } from '@/api/publicApi';
 import { Button, Card, Input, Label } from '@/components/ui';
 import { errMessage, errCode } from '@/api/baseApi';
 

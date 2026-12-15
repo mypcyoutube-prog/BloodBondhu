@@ -79,8 +79,24 @@ class AppTheme {
         color: isLight ? AppColors.surfaceLight : AppColors.surfaceDark,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppColors.r16),
-          side: BorderSide(color: Colors.grey.shade200),
+          side: BorderSide(
+            color: isLight ? Colors.grey.shade200 : AppColors.borderDark,
+          ),
         ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        shape: const StadiumBorder(),
+        side: BorderSide(
+          color: isLight ? AppColors.border : AppColors.borderDark,
+        ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 64,
+        backgroundColor:
+            isLight ? AppColors.surfaceLight : AppColors.surfaceDark,
+        indicatorColor:
+            isLight ? AppColors.primarySoft : AppColors.primarySoftDark,
       ),
       dividerTheme: DividerThemeData(
         color: isLight ? Colors.grey.shade200 : Colors.grey.shade800,

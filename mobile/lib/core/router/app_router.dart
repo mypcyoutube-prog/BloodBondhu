@@ -232,6 +232,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+        path: '/requests/new',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) {
+          final q = state.uri.queryParameters;
+          final editRaw = q['edit'];
+          return CreateRequestScreen(
+            urgent: q['urgent'] == '1',
+            editId: editRaw == null ? null : int.tryParse(editRaw),
+            prefillBloodGroup: q['blood'],
+            prefillDistrictId:
+                q['district_id'] == null ? null : int.tryParse(q['district_id']!),
+            prefillUpazilaId:
+                q['upazila_id'] == null ? null : int.tryParse(q['upazila_id']!),
+            prefillUnionId:
+                q['union_id'] == null ? null : int.tryParse(q['union_id']!),
+          );
+        },
+      ),
+      GoRoute(
         path: '/requests/:id',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) => RequestDetailScreen(

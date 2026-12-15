@@ -26,6 +26,11 @@ class AppColors {
   static const Color bloodGroupBg = Color(0xFFFDECEA);
   static const Color border = Color(0xFFE5E7EB);
 
+  static const Color urgent = Color(0xFFB71C1C);
+  static const Color borderDark = Color(0xFF2C2C2C);
+  static const Color mutedDark = Color(0xFF9CA3AF);
+  static const Color primarySoftDark = Color(0xFF3E1A1A);
+
   static const double s4 = 4;
   static const double s8 = 8;
   static const double s12 = 12;

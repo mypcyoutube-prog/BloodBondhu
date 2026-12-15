@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
@@ -7,7 +8,10 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
+import '../../../core/widgets/blood_group_badge.dart';
+import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/session/session_controller.dart';
 import '../../../features/moderation/data/moderation_providers.dart';
 import '../data/donor_models.dart';
 import '../data/donor_repository.dart';
@@ -75,6 +79,10 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
   }
 
   Future<void> _call(AppLocalizations l) async {
+    if (!ref.read(sessionProvider).isAuthenticated) {
+      await context.push('/login');
+      if (!mounted || !ref.read(sessionProvider).isAuthenticated) return;
+    }
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l.callingEllipsis)));
     try {
@@ -103,7 +111,10 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.donorDetail)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Padding(
+              padding: EdgeInsets.all(16),
+              child: SkeletonList(height: 96, count: 4),
+            )
           : _error || user == null
               ? ErrorState(message: l.errorNetwork, onRetry: _load)
               : ListView(
@@ -114,14 +125,10 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           children: [
-                            CircleAvatar(
-                              radius: 36,
-                              backgroundColor: AppColors.bloodGroupBg,
-                              child: Text(
-                                user.bloodGroup,
-                                style: const TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.bold),
-                              ),
+                            BloodGroupBadge(
+                              group: user.bloodGroup,
+                              size: 72,
+                              heroTag: BloodGroupBadge.tag('donor', widget.userId),
                             ),
                             const SizedBox(height: 8),
                             Row(
@@ -193,10 +200,13 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: () => _call(l),
-                      icon: const Icon(Icons.call),
-                      label: Text(l.call),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => _call(l),
+                        icon: const Icon(Icons.call),
+                        label: Text(l.call),
+                      ),
                     ),
                   ],
                 ),

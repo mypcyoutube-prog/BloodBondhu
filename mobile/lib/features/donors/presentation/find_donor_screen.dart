@@ -8,9 +8,13 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
+import '../../../core/widgets/blood_group_badge.dart';
 import '../../../core/widgets/blood_group_selector.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/notifications/presentation/unread_bell.dart';
+import '../../../features/session/session_controller.dart';
 import '../../location/data/location_models.dart';
 import '../../location/data/location_repository.dart';
 import '../../location/presentation/location_picker_sheet.dart';
@@ -169,6 +173,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
 
   Future<void> _callDonor(DonorSummary donor) async {
     final l = AppLocalizations.of(context)!;
+    if (!ref.read(sessionProvider).isAuthenticated) {
+      await context.push('/login');
+      if (!mounted || !ref.read(sessionProvider).isAuthenticated) return;
+    }
     _snack(l.callingEllipsis);
     try {
       final phone =
@@ -189,7 +197,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
         bangla ? row.nameBn as String : row.nameEn as String;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.findDonorTitle)),
+      appBar: AppBar(
+        title: Text(l.findDonorTitle),
+        actions: const [UnreadBell()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -242,6 +253,8 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
           const SizedBox(height: 12),
           if (_error)
             ErrorState(message: l.errorNetwork, onRetry: _search)
+          else if (_searching && _results.isEmpty)
+            const SkeletonList(height: 88, count: 4)
           else if (_results.isEmpty && !_error && !_searching && _meta != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
@@ -272,11 +285,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
               margin: const EdgeInsets.symmetric(vertical: 6),
               child: ListTile(
                 onTap: () => context.push('/donors/${donor.id}'),
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.bloodGroupBg,
-                  child: Text(donor.bloodGroup,
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.bold)),
+                leading: BloodGroupBadge(
+                  group: donor.bloodGroup,
+                  size: 44,
+                  heroTag: BloodGroupBadge.tag('donor', donor.id),
                 ),
                 title: Row(
                   children: [

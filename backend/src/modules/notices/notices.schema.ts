@@ -90,6 +90,10 @@ export const decisionSchema = z
   .object({ reason: sanitizedString(500) })
   .strict();
 
+export const deleteSchema = z
+  .object({ reason: optionalSanitized(300) })
+  .strict();
+
 export const adminListQuerySchema = z.object({
   status: z.enum(NOTICE_STATUSES).optional(),
   type: z.enum(NOTICE_TYPES).optional(),

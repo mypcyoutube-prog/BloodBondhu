@@ -697,7 +697,8 @@ export async function decide(
 
 export async function softDelete(
   actor: { id: number; assignments: Assignment[]; ip?: string },
-  id: number
+  id: number,
+  reason?: string
 ): Promise<void> {
   const notice = await getForModerator(actor.assignments, id);
   await pool.execute<ResultSetHeader>('UPDATE notices SET deleted_at = NOW() WHERE id = ?', [id]);
@@ -706,7 +707,7 @@ export async function softDelete(
     action: 'notice.deleted',
     targetType: 'notice',
     targetId: id,
-    details: { title: notice.title },
+    details: reason ? { title: notice.title, reason } : { title: notice.title },
     districtId: notice.district_id,
     upazilaId: notice.upazila_id,
     unionId: notice.union_id,

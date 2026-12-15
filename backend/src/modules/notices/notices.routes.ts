@@ -9,6 +9,7 @@ import {
   adminListQuerySchema,
   createSchema,
   decisionSchema,
+  deleteSchema,
   idParamSchema,
   listQuerySchema,
   publicListQuerySchema,
@@ -94,6 +95,7 @@ adminRouter.delete(
   requireRole(...MODERATOR_ROLES),
   noticesLimiter,
   validate(idParamSchema, 'params'),
+  validate(deleteSchema),
   ctrl.remove
 );
 

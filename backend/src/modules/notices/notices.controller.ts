@@ -115,6 +115,6 @@ export const reject = asyncHandler(async (req: Request, res: Response): Promise<
 });
 
 export const remove = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-  await service.softDelete({ id: req.user!.id, assignments: scopeOf(req), ip: req.ip }, Number(req.params.id));
+  await service.softDelete({ id: req.user!.id, assignments: scopeOf(req), ip: req.ip }, Number(req.params.id), req.body?.reason);
   ok(res, { id: Number(req.params.id), deleted: true });
 });

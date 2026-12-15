@@ -51,7 +51,7 @@ void main() {
   testWidgets('safety notice shows an orange chip, general shows plain border',
       (tester) async {
     await tester.pumpWidget(_wrap(NoticeCard(notice: _notice(type: 'safety'))));
-    expect(find.text('নিরাপত্তা'), findsOneWidget);
+    expect(find.text('Safety'), findsOneWidget);
 
     await tester.pumpWidget(_wrap(NoticeCard(notice: _notice(type: 'general'))));
     final container = tester.widgetList<Container>(

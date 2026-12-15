@@ -541,5 +541,17 @@
   },
   "statDonors": "Total donors",
   "statFulfilled": "Fulfilled requests",
-  "statDistricts": "Districts covered"
+  "statDistricts": "Districts covered",
+  "noticeTypeUrgent": "Urgent",
+  "noticeTypeEvent": "Event",
+  "noticeTypeSafety": "Safety",
+  "noticeTypeGeneral": "General",
+  "noticeScopeNational": "National",
+  "noticeScopeDistrict": "District",
+  "noticeScopeUpazila": "Upazila",
+  "noticeScopeUnion": "Union",
+  "noticeTickerLabel": "Notice",
+  "hospitalTypeHospital": "Hospital",
+  "hospitalTypeBloodBank": "Blood bank",
+  "hospitalTypeClinic": "Clinic"
 }

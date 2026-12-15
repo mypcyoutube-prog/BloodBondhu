@@ -11,7 +11,7 @@ import '../../../core/widgets/state_views.dart';
 import '../data/notice_models.dart';
 import 'notice_card.dart';
 import 'notices_providers.dart';
-import 'notices_screen.dart' show dateLabel, scopeLabel;
+import 'notices_screen.dart' show dateLabel;
 
 Widget _blockHeader(BuildContext context, String title, VoidCallback? onSeeAll,
     [String? seeAllLabel]) {
@@ -212,14 +212,14 @@ class _HospitalCard extends StatelessWidget {
 
   final HospitalSummary hospital;
 
-  String get _typeLabel {
+  String _typeLabel(AppLocalizations l) {
     switch (hospital.type) {
       case 'blood_bank':
-        return 'রক্তব্যাংক';
+        return l.hospitalTypeBloodBank;
       case 'clinic':
-        return 'ক্লিনিক';
+        return l.hospitalTypeClinic;
       default:
-        return 'হাসপাতাল';
+        return l.hospitalTypeHospital;
     }
   }
 
@@ -251,7 +251,7 @@ class _HospitalCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    _typeLabel,
+                    _typeLabel(l),
                     style: const TextStyle(fontSize: 11, color: AppColors.info),
                   ),
                 ),
@@ -381,7 +381,13 @@ class _EventCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
                 ),
                 Text(
-                  start == null ? '' : dateLabel(start).split(' ').elementAtOrNull(1) ?? '',
+                  start == null
+                      ? ''
+                      : dateLabel(start,
+                              bangla: l.localeName == 'bn')
+                          .split(' ')
+                          .elementAtOrNull(1) ??
+                          '',
                   style: const TextStyle(fontSize: 11, color: AppColors.primary),
                 ),
               ],
@@ -557,9 +563,9 @@ class NoticeTickerLine extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     color: AppColors.primary,
                     alignment: Alignment.center,
-                    child: const Text(
-                      'নোটিশ',
-                      style: TextStyle(
+                    child: Text(
+                      AppLocalizations.of(context)!.noticeTickerLabel,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

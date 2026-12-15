@@ -45,11 +45,11 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               children: [
-                for (final entry in const <String?, String>{
-                  null: 'সব',
-                  'urgent': 'জরুরি',
-                  'event': 'ইভেন্ট',
-                  'safety': 'নিরাপত্তা',
+                for (final entry in <String?, String>{
+                  null: l.all,
+                  'urgent': l.noticeTypeUrgent,
+                  'event': l.noticeTypeEvent,
+                  'safety': l.noticeTypeSafety,
                 }.entries)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -203,13 +203,13 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                   Icon(icon, size: 16, color: color),
                   const SizedBox(width: 6),
                   Text(
-                    scopeLabel(notice),
+                    scopeLabel(notice, l),
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                   const Spacer(),
                   if (date != null)
                     Text(
-                      dateLabel(date),
+                      dateLabel(date, bangla: l.localeName == 'bn'),
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                 ],
@@ -242,26 +242,33 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
   }
 }
 
-String scopeLabel(Notice notice) {
+String scopeLabel(Notice notice, AppLocalizations l) {
   switch (notice.scopeLevel) {
     case 'national':
-      return 'জাতীয়';
+      return l.noticeScopeNational;
     case 'district':
-      return 'জেলা';
+      return l.noticeScopeDistrict;
     case 'upazila':
-      return 'উপজেলা';
+      return l.noticeScopeUpazila;
     case 'union':
-      return 'ইউনিয়ন';
+      return l.noticeScopeUnion;
     default:
       return notice.scopeLevel;
   }
 }
 
-String dateLabel(DateTime date) {
+const _monthsBn = [
+  'জানু', 'ফেব', 'মার্চ', 'এপ্রি', 'মে', 'জুন',
+  'জুলা', 'আগ', 'সেপ', 'অক্টো', 'নভে', 'ডিসে'
+];
+
+const _monthsEn = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+];
+
+String dateLabel(DateTime date, {bool bangla = false}) {
   final local = date.toLocal();
-  const months = [
-    'জানু', 'ফেব', 'মার্চ', 'এপ্রি', 'মে', 'জুন',
-    'জুলা', 'আগ', 'সেপ', 'অক্টো', 'নভে', 'ডিসে'
-  ];
+  final months = bangla ? _monthsBn : _monthsEn;
   return '${local.day} ${months[local.month - 1]} ${local.year}';
 }

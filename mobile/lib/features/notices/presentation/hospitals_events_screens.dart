@@ -20,12 +20,12 @@ class HospitalsListScreen extends ConsumerStatefulWidget {
 class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
   String? _type;
 
-  static const _typeLabels = <String?, String>{
-    null: 'সব',
-    'hospital': 'হাসপাতাল',
-    'blood_bank': 'রক্তব্যাংক',
-    'clinic': 'ক্লিনিক',
-  };
+  Map<String?, String> _typeLabels(AppLocalizations l) => {
+        null: l.all,
+        'hospital': l.hospitalTypeHospital,
+        'blood_bank': l.hospitalTypeBloodBank,
+        'clinic': l.hospitalTypeClinic,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +43,7 @@ class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               children: [
-                for (final entry in _typeLabels.entries)
+                for (final entry in _typeLabels(l).entries)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
@@ -120,9 +120,9 @@ class _HospitalTile extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final name = hospital.nameBn.isNotEmpty ? hospital.nameBn : hospital.nameEn;
     final typeLabel = switch (hospital.type) {
-      'blood_bank' => 'রক্তব্যাংক',
-      'clinic' => 'ক্লিনিক',
-      _ => 'হাসপাতাল',
+      'blood_bank' => l.hospitalTypeBloodBank,
+      'clinic' => l.hospitalTypeClinic,
+      _ => l.hospitalTypeHospital,
     };
     final area = [
       hospital.upazilaBn,
@@ -260,7 +260,7 @@ class _EventTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final start = event.startsAt;
-    final dateText = start == null ? '' : dateLabel(start);
+    final dateText = start == null ? '' : dateLabel(start, bangla: l.localeName == 'bn');
     final area = [
       event.upazilaBn,
       event.districtBn,

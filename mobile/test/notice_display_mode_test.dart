@@ -90,7 +90,7 @@ void main() {
     expect(find.text('ব্যানার নোটিশ এক'), findsOneWidget);
   });
 
-  testWidgets('ticker line shows the নোটিশ label and scrolling titles', (tester) async {
+  testWidgets('ticker line shows the Notice label and scrolling titles', (tester) async {
     await tester.pumpWidget(_wrap(
       const NoticeTickerLine(),
       [
@@ -105,7 +105,7 @@ void main() {
     ));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('নোটিশ'), findsOneWidget);
+    expect(find.text('Notice'), findsOneWidget);
     expect(find.textContaining('চলমান নোটিশ'), findsOneWidget);
   });
 
@@ -121,6 +121,6 @@ void main() {
       ],
     ));
     await tester.pumpAndSettle();
-    expect(find.text('নোটিশ'), findsNothing);
+    expect(find.text('Notice'), findsNothing);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/colors.dart';
 import '../data/notice_models.dart';
 
@@ -32,29 +33,29 @@ class NoticeCard extends StatelessWidget {
     return (meta.$1, meta.$2);
   }
 
-  String get _typeLabel {
+  String _typeLabel(AppLocalizations l) {
     switch (notice.type) {
       case 'urgent':
-        return 'জরুরি';
+        return l.noticeTypeUrgent;
       case 'event':
-        return 'ইভেন্ট';
+        return l.noticeTypeEvent;
       case 'safety':
-        return 'নিরাপত্তা';
+        return l.noticeTypeSafety;
       default:
-        return 'সাধারণ';
+        return l.noticeTypeGeneral;
     }
   }
 
-  String _scopeLabel() {
+  String _scopeLabel(AppLocalizations l) {
     switch (notice.scopeLevel) {
       case 'national':
-        return 'জাতীয়';
+        return l.noticeScopeNational;
       case 'district':
-        return 'জেলা';
+        return l.noticeScopeDistrict;
       case 'upazila':
-        return 'উপজেলা';
+        return l.noticeScopeUpazila;
       case 'union':
-        return 'ইউনিয়ন';
+        return l.noticeScopeUnion;
       default:
         return notice.scopeLevel;
     }
@@ -62,6 +63,7 @@ class NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final (icon, color) = metaFor(notice.type);
     final isUrgent = notice.isUrgent;
     final date = notice.startsAt ?? notice.createdAt;
@@ -110,7 +112,7 @@ class NoticeCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              _typeLabel,
+                              _typeLabel(l),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -120,7 +122,7 @@ class NoticeCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            _scopeLabel(),
+                            _scopeLabel(l),
                             style: const TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,

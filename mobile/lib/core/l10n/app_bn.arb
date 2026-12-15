@@ -541,5 +541,17 @@
   },
   "statDonors": "মোট ডোনার",
   "statFulfilled": "পূরণ হওয়া আবেদন",
-  "statDistricts": "জেলা জুড়ে"
+  "statDistricts": "জেলা জুড়ে",
+  "noticeTypeUrgent": "জরুরি",
+  "noticeTypeEvent": "ইভেন্ট",
+  "noticeTypeSafety": "নিরাপত্তা",
+  "noticeTypeGeneral": "সাধারণ",
+  "noticeScopeNational": "জাতীয়",
+  "noticeScopeDistrict": "জেলা",
+  "noticeScopeUpazila": "উপজেলা",
+  "noticeScopeUnion": "ইউনিয়ন",
+  "noticeTickerLabel": "নোটিশ",
+  "hospitalTypeHospital": "হাসপাতাল",
+  "hospitalTypeBloodBank": "রক্তব্যাংক",
+  "hospitalTypeClinic": "ক্লিনিক"
 }

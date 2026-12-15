@@ -2,8 +2,8 @@
  * Pure search-form logic (no Flutter imports) so it is unit-testable.
  * Mirrors the backend query contract from Part 5:
  *  - cascade: selecting a district resets upazila + union
- *  - sadar toggles are mutually exclusive
- *  - searchReady requires blood group + district + upazila
+ *  - sadar toggles are independent; whole-district ignores upazila/union
+ *  - searchReady requires blood group + district
  */
 class DonorSearchState {
   const DonorSearchState({
@@ -13,7 +13,7 @@ class DonorSearchState {
     this.unionId,
     this.districtSadar = false,
     this.upazilaSadar = false,
-    this.onlyAvailable = true,
+    this.wholeDistrict = false,
   });
 
   final String? bloodGroup;
@@ -22,7 +22,7 @@ class DonorSearchState {
   final int? unionId;
   final bool districtSadar;
   final bool upazilaSadar;
-  final bool onlyAvailable;
+  final bool wholeDistrict;
 
   DonorSearchState copyWith({
     String? bloodGroup,
@@ -35,7 +35,7 @@ class DonorSearchState {
     bool clearUnion = false,
     bool? districtSadar,
     bool? upazilaSadar,
-    bool? onlyAvailable,
+    bool? wholeDistrict,
   }) {
     return DonorSearchState(
       bloodGroup: clearBloodGroup ? null : (bloodGroup ?? this.bloodGroup),
@@ -44,7 +44,7 @@ class DonorSearchState {
       unionId: clearUnion ? null : (unionId ?? this.unionId),
       districtSadar: districtSadar ?? this.districtSadar,
       upazilaSadar: upazilaSadar ?? this.upazilaSadar,
-      onlyAvailable: onlyAvailable ?? this.onlyAvailable,
+      wholeDistrict: wholeDistrict ?? this.wholeDistrict,
     );
   }
 
@@ -54,7 +54,7 @@ class DonorSearchState {
   DonorSearchState selectDistrict(int id) => DonorSearchState(
         bloodGroup: bloodGroup,
         districtId: id,
-        onlyAvailable: onlyAvailable,
+        districtSadar: districtSadar,
       );
 
   DonorSearchState selectUpazila(int id) => DonorSearchState(
@@ -62,41 +62,30 @@ class DonorSearchState {
         districtId: districtId,
         upazilaId: id,
         districtSadar: districtSadar,
-        onlyAvailable: onlyAvailable,
+        upazilaSadar: upazilaSadar,
       );
 
   DonorSearchState selectUnion(int id) =>
-      copyWith(unionId: id, districtSadar: districtSadar);
+      copyWith(unionId: id);
 
-  DonorSearchState toggleDistrictSadar(bool value) => DonorSearchState(
+  DonorSearchState toggleDistrictSadar(bool value) =>
+      copyWith(districtSadar: value);
+
+  DonorSearchState toggleUpazilaSadar(bool value) =>
+      copyWith(upazilaSadar: value);
+
+  DonorSearchState toggleWholeDistrict(bool value) => DonorSearchState(
         bloodGroup: bloodGroup,
         districtId: districtId,
-        upazilaId: upazilaId,
-        unionId: unionId,
-        districtSadar: value,
-        upazilaSadar: value ? false : upazilaSadar,
-        onlyAvailable: onlyAvailable,
+        districtSadar: districtSadar,
+        wholeDistrict: value,
       );
 
-  DonorSearchState toggleUpazilaSadar(bool value) => DonorSearchState(
-        bloodGroup: bloodGroup,
-        districtId: districtId,
-        upazilaId: upazilaId,
-        unionId: unionId,
-        districtSadar: value ? false : districtSadar,
-        upazilaSadar: value,
-        onlyAvailable: onlyAvailable,
-      );
-
-  DonorSearchState toggleOnlyAvailable(bool value) =>
-      copyWith(onlyAvailable: value);
-
-  bool get searchReady =>
-      bloodGroup != null && districtId != null && upazilaId != null;
+  bool get searchReady => bloodGroup != null && districtId != null;
 
   String? get sadarParam {
-    if (districtSadar) return 'district';
     if (upazilaSadar) return 'upazila';
+    if (districtSadar) return 'district';
     return null;
   }
 }

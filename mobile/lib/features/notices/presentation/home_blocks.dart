@@ -13,7 +13,8 @@ import 'notice_card.dart';
 import 'notices_providers.dart';
 import 'notices_screen.dart' show dateLabel, scopeLabel;
 
-Widget _blockHeader(BuildContext context, String title, VoidCallback? onSeeAll, String? seeAllLabel) {
+Widget _blockHeader(BuildContext context, String title, VoidCallback? onSeeAll,
+    [String? seeAllLabel]) {
   final l = AppLocalizations.of(context)!;
   return Padding(
     padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),

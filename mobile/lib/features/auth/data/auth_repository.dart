@@ -18,11 +18,12 @@ class AuthRepository {
   final DioClient _client;
   final SecureStorage _secure;
 
-  /// Phone + password login (used whenever gateway OTP is disabled in the
-  /// admin panel). Returns the signed-in user after saving tokens.
-  Future<UserModel> loginWithPassword(String phone, String password) async {
+  /// Identifier (phone or email) + password login (used whenever gateway
+  /// OTP is disabled in the admin panel). Returns the signed-in user after
+  /// saving tokens.
+  Future<UserModel> loginWithPassword(String identifier, String password) async {
     final data = await _client.request<Map<String, dynamic>>('POST', '/auth/login',
-        body: {'phone': phone, 'password': password});
+        body: {'identifier': identifier, 'password': password});
     if (data['otp_required'] == true && data['login_token'] is String) {
       throw Login2faRequired(data['login_token'] as String);
     }
@@ -33,10 +34,11 @@ class AuthRepository {
     return UserModel.fromJson(data['user'] as Map<String, dynamic>);
   }
 
-  /// Sends an SMS reset code. Requires otp_enabled=true; otherwise the
-  /// backend answers 403 otp_disabled and the screen shows a support hint.
-  Future<void> forgotPassword(String phone) async {
-    await _client.request<void>('POST', '/auth/forgot-password', body: {'phone': phone});
+  /// Sends a reset code to the account behind the given identifier
+  /// (email or phone). The code is delivered by email or SMS depending on
+  /// what the admin configured.
+  Future<void> forgotPassword(String identifier) async {
+    await _client.request<void>('POST', '/auth/forgot-password', body: {'identifier': identifier});
   }
 
   /// Second step of the two-factor login for moderators+ on a new device.
@@ -50,9 +52,9 @@ class AuthRepository {
     return UserModel.fromJson(data['user'] as Map<String, dynamic>);
   }
 
-  Future<void> resetPassword(String phone, String code, String newPassword) async {
+  Future<void> resetPassword(String identifier, String code, String newPassword) async {
     await _client.request<void>('POST', '/auth/reset-password', body: {
-      'phone': phone,
+      'identifier': identifier,
       'code': code,
       'new_password': newPassword,
     });

@@ -8,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/utils/phone_utils.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../session/session_controller.dart';
 
@@ -73,6 +74,8 @@ class AuthErrorMapper {
         return 'errorWrongPassword';
       case 'PHONE_ALREADY_REGISTERED':
         return 'errorPhoneTaken';
+      case 'EMAIL_ALREADY_REGISTERED':
+        return 'errorEmailTaken';
       case 'OTP_REQUIRED':
         return 'errorOtpRequired';
       case 'OTP_INVALID':
@@ -220,11 +223,17 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
-  /// Phone + password login for the OTP-disabled mode.
-  Future<AuthOutcome?> loginWithPassword(String rawPhone, String password) async {
-    final digits = rawPhone.trim();
-    if (!PhoneUtils.isValidBdMobile(digits)) {
+  /// Identifier (phone or email) + password login for the OTP-disabled mode.
+  Future<AuthOutcome?> loginWithPassword(String rawIdentifier, String password) async {
+    final value = rawIdentifier.trim();
+    final isEmail = value.contains('@');
+    final identifier = isEmail ? value.toLowerCase() : PhoneUtils.toE164(value);
+    if (!isEmail && !PhoneUtils.isValidBdMobile(value)) {
       state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPhoneInvalid');
+      return null;
+    }
+    if (isEmail && Validators.email(value) != null) {
+      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorEmailInvalid');
       return null;
     }
     if (password.isEmpty) {
@@ -233,7 +242,7 @@ class AuthController extends StateNotifier<AuthState> {
     }
     state = state.copyWith(phase: AuthPhase.verifying, clearError: true);
     try {
-      final user = await _repo.loginWithPassword(PhoneUtils.toE164(digits), password);
+      final user = await _repo.loginWithPassword(identifier, password);
       await _session.onLoginSuccess(user);
       unawaited(_registerFcmToken());
       state = state.copyWith(phase: AuthPhase.idle, clearError: true);

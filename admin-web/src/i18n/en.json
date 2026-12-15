@@ -37,7 +37,8 @@
     "created": "Created",
     "bulkHide": "Hide selected",
     "selected": "selected",
-    "delete": "Delete"
+    "delete": "Delete",
+    "email": "Email"
   },
   "nav": {
     "dashboard": "Dashboard",

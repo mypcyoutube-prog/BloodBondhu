@@ -10,15 +10,21 @@ const router = Router();
 
 const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
+// z.coerce.boolean() treats the string "0" as true, so 0/1 flags must be parsed explicitly.
+const boolParam = z
+  .enum(['0', '1', 'true', 'false'])
+  .default('true')
+  .transform((v) => v === '1' || v === 'true');
+
 const searchQuerySchema = z.object({
   blood_group: z.enum(bloodGroups),
   district_id: z.coerce.number().int().positive(),
   upazila_id: z.coerce.number().int().positive().optional(),
   union_id: z.coerce.number().int().positive().optional(),
   sadar: z.enum(['district', 'upazila']).optional(),
-  available: z.coerce.boolean().default(true),
-  eligible_only: z.coerce.boolean().default(true),
-  widen: z.coerce.boolean().default(true),
+  available: boolParam,
+  eligible_only: boolParam,
+  widen: boolParam,
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(30).default(20)
 });

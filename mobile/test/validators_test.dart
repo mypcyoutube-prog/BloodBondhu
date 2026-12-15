@@ -95,4 +95,31 @@ void main() {
       expect(Validators.weight('abc'), 'weight_invalid');
     });
   });
+
+  group('Validators.email', () {
+    test('accepts a valid address', () {
+      expect(Validators.email('rahim@gmail.com'), isNull);
+      expect(Validators.email(' Rahim@Gmail.com '), isNull);
+    });
+
+    test('rejects missing or malformed addresses', () {
+      expect(Validators.email(''), 'email_required');
+      expect(Validators.email(null), 'email_required');
+      expect(Validators.email('rahim'), 'email_invalid');
+      expect(Validators.email('rahim@gmail'), 'email_invalid');
+    });
+  });
+
+  group('Validators.identifier', () {
+    test('routes @-texts to the email rules', () {
+      expect(Validators.identifier('rahim@gmail.com'), isNull);
+      expect(Validators.identifier('rahim@gmail'), 'email_invalid');
+    });
+
+    test('routes plain numbers to the phone rules', () {
+      expect(Validators.identifier('01700000000'), isNull);
+      expect(Validators.identifier('12345'), 'phone_invalid');
+      expect(Validators.identifier(''), 'phone_required');
+    });
+  });
 }

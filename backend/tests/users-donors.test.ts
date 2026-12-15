@@ -202,6 +202,21 @@ describe('donor search', () => {
     expect(countCalls()).toBe(2);
   });
 
+  it('never widens when widen=0 is sent as a string flag', async () => {
+    const app = buildApp();
+    const countCalls = searchMock(0, 0);
+
+    const res = await request(app)
+      .get('/api/v1/donors')
+      .query({ blood_group: 'O+', district_id: 3, upazila_id: 400, union_id: 900, widen: 0 })
+      .set('Authorization', `Bearer ${signAccessToken(300, [])}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.meta.widened).toBe(false);
+    expect(res.body.data.meta.searched_level).toBe('union');
+    expect(countCalls()).toBe(1);
+  });
+
   it('applies district-sadar and upazila-sadar filters', async () => {
     const app = buildApp();
     searchMock(1, 1);

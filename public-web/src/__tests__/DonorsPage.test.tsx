@@ -69,7 +69,7 @@ describe('DonorsPage filters', () => {
     mockSession = { user: { id: 1 } };
   });
 
-  it('makes district sadar and upazila sadar mutually exclusive', async () => {
+  it('lets district sadar and upazila sadar be ticked independently', async () => {
     renderPage();
     const user = userEvent.setup();
     const districtSadar = checkboxFor(/শুধু জেলা সদর/);
@@ -81,7 +81,13 @@ describe('DonorsPage filters', () => {
 
     await user.click(upazilaSadar);
     expect(upazilaSadar.checked).toBe(true);
-    expect(districtSadar.checked).toBe(false);
+    expect(districtSadar.checked).toBe(true);
+  });
+
+  it('has a whole-district checkbox and no availability filter', () => {
+    renderPage();
+    expect(checkboxFor(/পুরো জেলা/)).toBeTruthy();
+    expect(screen.queryByText(/শুধু এখন রক্ত দিতে পারবেন/)).not.toBeInTheDocument();
   });
 
   it('upazila sadar is disabled until an upazila is chosen', () => {
@@ -119,7 +125,7 @@ describe('DonorsPage privacy', () => {
     expect(telLink.getAttribute('href')).toBe('tel:+8801712345678');
   });
 
-  it('shows the auto-widen banner when the backend widened the search', () => {
+  it('never shows the auto-widen banner', () => {
     vi.mocked(useDonorsQuery).mockReturnValueOnce({
       data: {
         items: [],
@@ -128,6 +134,7 @@ describe('DonorsPage privacy', () => {
       isLoading: false
     } as never);
     renderPage();
-    expect(screen.getByText(/পুরো উপজেলা দেখানো হচ্ছে/)).toBeInTheDocument();
+    expect(screen.queryByText(/দেখানো হচ্ছে/)).not.toBeInTheDocument();
+    expect(screen.getByText(/কোনো ডোনার পাওয়া যায়নি/)).toBeInTheDocument();
   });
 });

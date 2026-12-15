@@ -30,12 +30,14 @@ export function DonorsPage() {
   const [unionId, setUnionId] = React.useState<number | null>(
     params.get('union_id') ? Number(params.get('union_id')) : null
   );
-  const [sadar, setSadar] = React.useState<'' | 'district' | 'upazila'>('');
-  const [onlyAvailable, setOnlyAvailable] = React.useState(true);
+  const [districtSadar, setDistrictSadar] = React.useState(false);
+  const [upazilaSadar, setUpazilaSadar] = React.useState(false);
+  const [wholeDistrict, setWholeDistrict] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(
     () => !!params.get('blood_group') && !!params.get('district_id')
   );
   const [page, setPage] = React.useState(1);
+  const [searchNonce, setSearchNonce] = React.useState(0);
 
   useSeo({
     title: `${t('donors.title')} — BloodBD`,
@@ -51,6 +53,7 @@ export function DonorsPage() {
   const search = () => {
     setSubmitted(true);
     setPage(1);
+    setSearchNonce((n) => n + 1);
   };
 
   const canSearch = !!blood && !!districtId;
@@ -58,20 +61,20 @@ export function DonorsPage() {
     {
       blood_group: blood,
       district_id: districtId ?? 0,
-      upazila_id: upazilaId ?? undefined,
-      union_id: unionId ?? undefined,
-      sadar: sadar || undefined,
-      available: onlyAvailable ? 1 : 0,
+      upazila_id: wholeDistrict ? undefined : (upazilaId ?? undefined),
+      union_id: wholeDistrict ? undefined : (unionId ?? undefined),
+      sadar: upazilaSadar ? 'upazila' : districtSadar ? 'district' : undefined,
+      available: 0,
       eligible_only: 1,
       widen: 0,
       page,
-      limit: 20
+      limit: 20,
+      nonce: searchNonce
     },
     { skip: !canSearch || !submitted }
   );
 
   const items = donors.data?.items ?? [];
-  const meta = donors.data?.meta;
 
   const call = async (d: DonorResult) => {
     setRevealError(null);
@@ -92,14 +95,14 @@ export function DonorsPage() {
       <h1 className="text-2xl font-bold">{t('donors.title')}</h1>
 
       <Card className="space-y-4 p-5">
-        <BloodGroupPicker value={blood} onChange={(g) => { setBlood(g); }} id="donors-bg" />
+        <BloodGroupPicker value={blood} onChange={(g) => { setBlood(g); setSubmitted(false); }} id="donors-bg" />
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="d-district">{t('donors.district')}</Label>
             <Select
               id="d-district"
               value={districtId ?? ''}
-              onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); setUnionId(null); }}
+              onChange={(e) => { setDistrictId(e.target.value ? Number(e.target.value) : null); setUpazilaId(null); setUnionId(null); setSubmitted(false); }}
             >
               <option value="">{t('donors.select')}</option>
               {sortByName(districts.data?.items ?? []).map((d) => (
@@ -113,7 +116,7 @@ export function DonorsPage() {
               id="d-upazila"
               value={upazilaId ?? ''}
               disabled={!districtId}
-              onChange={(e) => { setUpazilaId(e.target.value ? Number(e.target.value) : null); setUnionId(null); }}
+              onChange={(e) => { setUpazilaId(e.target.value ? Number(e.target.value) : null); setUnionId(null); setSubmitted(false); }}
             >
               <option value="">{t('donors.any')}</option>
               {sortByName(upazilas.data?.items ?? []).map((u) => (
@@ -127,7 +130,7 @@ export function DonorsPage() {
               id="d-union"
               value={unionId ?? ''}
               disabled={!upazilaId}
-              onChange={(e) => { setUnionId(e.target.value ? Number(e.target.value) : null); }}
+              onChange={(e) => { setUnionId(e.target.value ? Number(e.target.value) : null); setSubmitted(false); }}
             >
               <option value="">{t('donors.any')}</option>
               {sortByName(unions.data?.items ?? []).map((u) => (
@@ -140,8 +143,8 @@ export function DonorsPage() {
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              checked={sadar === 'district'}
-              onChange={(e) => { setSadar(e.target.checked ? 'district' : ''); }}
+              checked={districtSadar}
+              onChange={(e) => { setDistrictSadar(e.target.checked); setSubmitted(false); }}
             />
             {t('donors.districtSadar')}
           </label>
@@ -151,9 +154,9 @@ export function DonorsPage() {
           >
             <input
               type="checkbox"
-              checked={sadar === 'upazila'}
+              checked={upazilaSadar}
               disabled={!upazilaId}
-              onChange={(e) => { setSadar(e.target.checked ? 'upazila' : ''); }}
+              onChange={(e) => { setUpazilaSadar(e.target.checked); setSubmitted(false); }}
             />
             {t('donors.upazilaSadar')}
             {!upazilaId ? (
@@ -163,22 +166,16 @@ export function DonorsPage() {
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              checked={onlyAvailable}
-              onChange={(e) => { setOnlyAvailable(e.target.checked); }}
+              checked={wholeDistrict}
+              onChange={(e) => { setWholeDistrict(e.target.checked); setSubmitted(false); }}
             />
-            {t('donors.onlyAvailable')}
+            {t('donors.wholeDistrict')}
           </label>
           <Button onClick={search} disabled={!canSearch} size="lg">
             {t('donors.search')}
           </Button>
         </div>
       </Card>
-
-      {meta?.widened ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-          {meta.searched_level === 'upazila' ? t('donors.widenedUnion') : t('donors.widenedUpazila')}
-        </div>
-      ) : null}
 
       {revealError ? <p className="text-sm text-destructive text-red-600">{revealError}</p> : null}
 
@@ -248,7 +245,7 @@ export function DonorsPage() {
         </div>
       )}
 
-      {items.length > 0 && items.length < (meta?.total ?? 0) ? (
+      {items.length > 0 && items.length < (donors.data?.meta?.total ?? 0) ? (
         <div className="text-center">
           <Button variant="outline" onClick={() => setPage(page + 1)}>
             {formatNumber(page + 1, lang)}

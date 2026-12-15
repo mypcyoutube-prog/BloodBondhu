@@ -18,7 +18,7 @@ Notice _notice({required int id, required String title, String display = 'banner
   );
 }
 
-Widget _wrap(Widget child, List<Override> overrides = const []) {
+Widget _wrap(Widget child, [List<Override> overrides = const []]) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
@@ -103,7 +103,8 @@ void main() {
         ),
       ],
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('নোটিশ'), findsOneWidget);
     expect(find.textContaining('চলমান নোটিশ'), findsOneWidget);
   });

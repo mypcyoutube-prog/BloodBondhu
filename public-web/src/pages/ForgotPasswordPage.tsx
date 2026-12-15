@@ -13,8 +13,8 @@ import { errMessage, errCode } from '@/api/baseApi';
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
 
-  const [step, setStep] = React.useState<'phone' | 'reset' | 'done'>('phone');
-  const [phone, setPhone] = React.useState('');
+  const [step, setStep] = React.useState<'email' | 'reset' | 'done'>('email');
+  const [email, setEmail] = React.useState('');
   const [code, setCode] = React.useState('');
   const [newPassword, setNewPassword] = React.useState('');
   const [confirm, setConfirm] = React.useState('');
@@ -24,19 +24,18 @@ export function ForgotPasswordPage() {
   const [forgot] = authApi.useForgotPasswordMutation();
   const [reset] = authApi.useResetPasswordMutation();
 
-  const digits = phone.replace(/\D/g, '');
-  const phoneValid = /^(?:8801|01)[3-9]\d{8}$/.test(digits);
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordValid = newPassword.length >= 8 && /[a-zA-Z]/.test(newPassword) && /\d/.test(newPassword);
 
   const sendCode = async () => {
     setError(null);
-    if (!phoneValid) {
-      setError(t('auth.phoneInvalid'));
+    if (!emailValid) {
+      setError(t('auth.emailInvalid'));
       return;
     }
     setBusy(true);
     try {
-      await forgot({ phone: phone.trim() }).unwrap();
+      await forgot({ identifier: email.trim() }).unwrap();
       setStep('reset');
     } catch (e) {
       if (errCode(e) === 'otp_disabled') {
@@ -63,7 +62,7 @@ export function ForgotPasswordPage() {
     }
     setBusy(true);
     try {
-      await reset({ phone: phone.trim(), code, new_password: newPassword }).unwrap();
+      await reset({ identifier: email.trim(), code, new_password: newPassword }).unwrap();
       setStep('done');
     } catch (e) {
       if (errCode(e) === 'otp_invalid') setError(t('auth.otpWrong'));
@@ -82,17 +81,17 @@ export function ForgotPasswordPage() {
           <p className="mt-1 text-sm text-gray-500">{t('auth.forgotHint')}</p>
         </div>
 
-        {step === 'phone' ? (
+        {step === 'email' ? (
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="fp-phone">{t('auth.phone')}</Label>
+              <Label htmlFor="fp-email">{t('auth.email')}</Label>
               <Input
-                id="fp-phone"
+                id="fp-email"
                 dir="ltr"
-                inputMode="tel"
-                placeholder="01XXXXXXXXX"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                inputMode="email"
+                placeholder="name@gmail.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && sendCode()}
               />
             </div>
@@ -102,7 +101,7 @@ export function ForgotPasswordPage() {
           </div>
         ) : step === 'reset' ? (
           <div className="space-y-3">
-            <p className="text-center text-sm text-gray-500" dir="ltr">{phone}</p>
+            <p className="text-center text-sm text-gray-500" dir="ltr">{email}</p>
             <div className="space-y-1.5">
               <Label htmlFor="fp-code">{t('auth.otp')}</Label>
               <Input

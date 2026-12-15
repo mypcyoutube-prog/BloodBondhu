@@ -294,6 +294,8 @@ function UserDetailDrawer({ id, onClose }: { id: number | null; onClose: () => v
                 </>
               )}
             </dd>
+            <dt className="text-muted-foreground">{t('common.email')}</dt>
+            <dd dir="ltr">{data.email ?? '—'}</dd>
             <dt className="text-muted-foreground">{t('common.bloodGroup')}</dt>
             <dd>{data.blood_group}</dd>
             <dt className="text-muted-foreground">{t('users.donations')}</dt>

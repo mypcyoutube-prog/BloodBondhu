@@ -17,12 +17,12 @@ const _homeNoticeLimit = 6;
 const _homeHospitalLimit = 3;
 const _homeEventLimit = 6;
 
-Future<T?> _cached<T>(String boxName, Object key, T Function(dynamic json) fromJson) async {
+Future<List<T>?> _cached<T>(String boxName, Object key, T Function(dynamic json) fromJson) async {
   try {
     final box = await Hive.openBox(boxName);
     final raw = box.get(key);
     if (raw is List && raw.isNotEmpty) {
-      return raw.map(fromJson).toList() as T;
+      return raw.map(fromJson).toList();
     }
   } catch (_) {}
   return null;
@@ -44,7 +44,7 @@ final homeNoticesProvider =
     await _saveCache('notices', 'home', normal.map((n) => n.toJson()).toList());
     return (items: normal, fromCache: false);
   } catch (_) {
-    final cached = await _cached<List<Notice>>(
+    final cached = await _cached<Notice>(
         'notices', 'home', (json) => Notice.fromJson(json as Map<String, dynamic>));
     if (cached != null) return (items: cached.take(_homeNoticeLimit).toList(), fromCache: true);
     rethrow;
@@ -68,9 +68,9 @@ final homeBarsProvider =
     await _saveCache('notices', 'home_tickers', tickers.map((n) => n.toJson()).toList());
     return (banners: banners, tickers: tickers, fromCache: false);
   } catch (_) {
-    final cachedBanners = await _cached<List<Notice>>(
+    final cachedBanners = await _cached<Notice>(
         'notices', 'home_banners', (json) => Notice.fromJson(json as Map<String, dynamic>));
-    final cachedTickers = await _cached<List<Notice>>(
+    final cachedTickers = await _cached<Notice>(
         'notices', 'home_tickers', (json) => Notice.fromJson(json as Map<String, dynamic>));
     if (cachedBanners != null || cachedTickers != null) {
       return (
@@ -97,7 +97,7 @@ final homeHospitalsProvider =
     await _saveCache('hospitals', 'home', result.items.map((h) => h.toJson()).toList());
     return (items: result.items, fromCache: false);
   } catch (_) {
-    final cached = await _cached<List<HospitalSummary>>(
+    final cached = await _cached<HospitalSummary>(
         'hospitals', 'home', (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
     if (cached != null) return (items: cached.take(_homeHospitalLimit).toList(), fromCache: true);
     rethrow;
@@ -118,7 +118,7 @@ final homeEventsProvider =
     await _saveCache('events', 'home', result.items.map((e) => e.toJson()).toList());
     return (items: result.items, fromCache: false);
   } catch (_) {
-    final cached = await _cached<List<EventSummary>>(
+    final cached = await _cached<EventSummary>(
         'events', 'home', (json) => EventSummary.fromJson(json as Map<String, dynamic>));
     if (cached != null) return (items: cached.take(_homeEventLimit).toList(), fromCache: true);
     rethrow;
@@ -161,6 +161,24 @@ class NoticesState {
   final String? cursor;
 
   bool get hasMore => cursor != null;
+
+  NoticesState copyWith({
+    List<Notice>? items,
+    bool? loading,
+    bool? loadingMore,
+    bool? error,
+    bool? fromCache,
+    String? cursor,
+  }) {
+    return NoticesState(
+      items: items ?? this.items,
+      loading: loading ?? this.loading,
+      loadingMore: loadingMore ?? this.loadingMore,
+      error: error ?? this.error,
+      fromCache: fromCache ?? this.fromCache,
+      cursor: cursor ?? this.cursor,
+    );
+  }
 }
 
 class NoticesNotifier extends StateNotifier<NoticesState> {
@@ -183,7 +201,7 @@ class NoticesNotifier extends StateNotifier<NoticesState> {
       );
       _save();
     } catch (_) {
-      final cached = await _cached<List<Notice>>(
+      final cached = await _cached<Notice>(
           'notices', 'list_${_filter.type ?? 'all'}', (json) => Notice.fromJson(json as Map<String, dynamic>));
       if (cached != null) {
         state = NoticesState(items: cached, fromCache: true);
@@ -303,7 +321,7 @@ class HospitalsNotifier extends StateNotifier<HospitalsState> {
       );
       _save();
     } catch (_) {
-      final cached = await _cached<List<HospitalSummary>>(
+      final cached = await _cached<HospitalSummary>(
           'hospitals', 'list_${state.type ?? 'all'}', (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
       if (cached != null) {
         state = HospitalsState(
@@ -413,7 +431,7 @@ class EventsNotifier extends StateNotifier<EventsState> {
       state = EventsState(items: result.items, page: 1, total: result.total);
       _save();
     } catch (_) {
-      final cached = await _cached<List<EventSummary>>(
+      final cached = await _cached<EventSummary>(
           'events', 'list', (json) => EventSummary.fromJson(json as Map<String, dynamic>));
       if (cached != null) {
         state = EventsState(items: cached, page: 1, total: cached.length, fromCache: true);

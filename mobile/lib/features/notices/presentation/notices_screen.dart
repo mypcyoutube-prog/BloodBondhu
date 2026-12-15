@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/notice_models.dart';
+import '../data/notice_repository.dart';
 import 'notice_card.dart';
 import 'notices_providers.dart';
 

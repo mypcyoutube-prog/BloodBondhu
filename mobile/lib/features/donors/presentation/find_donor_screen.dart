@@ -120,10 +120,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       final result = await ref.read(donorRepositoryProvider).search(
             bloodGroup: _state.bloodGroup!,
             districtId: _state.districtId!,
-            upazilaId: _state.upazilaId,
-            unionId: _state.unionId,
+            upazilaId: _state.wholeDistrict ? null : _state.upazilaId,
+            unionId: _state.wholeDistrict ? null : _state.unionId,
             sadar: _state.sadarParam,
-            available: _state.onlyAvailable,
+            available: false,
           );
       if (!mounted) return;
       setState(() {
@@ -148,10 +148,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       final result = await ref.read(donorRepositoryProvider).search(
             bloodGroup: _state.bloodGroup!,
             districtId: _state.districtId!,
-            upazilaId: _state.upazilaId,
-            unionId: _state.unionId,
+            upazilaId: _state.wholeDistrict ? null : _state.upazilaId,
+            unionId: _state.wholeDistrict ? null : _state.unionId,
             sadar: _state.sadarParam,
-            available: _state.onlyAvailable,
+            available: false,
             page: _page + 1,
           );
       if (!mounted) return;
@@ -179,15 +179,6 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       if (!mounted) return;
       _snack(_apiMessage(l, e));
     }
-  }
-
-  String _widenedText(AppLocalizations l, DonorSearchMeta meta) {
-    final level = switch (meta.searchedLevel) {
-      'union' => l.levelUnion,
-      'upazila' => l.levelUpazila,
-      _ => l.levelDistrict,
-    };
-    return l.widenedBanner(level);
   }
 
   @override
@@ -235,12 +226,12 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
             onSelected: (v) =>
                 setState(() => _state = _state.toggleUpazilaSadar(v)),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.onlyAvailable),
-            value: _state.onlyAvailable,
-            onChanged: (v) =>
-                setState(() => _state = _state.toggleOnlyAvailable(v)),
+          const SizedBox(width: 8),
+          FilterChip(
+            label: Text(l.wholeDistrictOnly),
+            selected: _state.wholeDistrict,
+            onSelected: (v) =>
+                setState(() => _state = _state.toggleWholeDistrict(v)),
           ),
           const SizedBox(height: 8),
           PrimaryButton(
@@ -251,23 +242,7 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
           const SizedBox(height: 12),
           if (_error)
             ErrorState(message: l.errorNetwork, onRetry: _search)
-          else if (_meta != null && _meta!.widened)
-            Container(
-              padding: const EdgeInsets.all(12),
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade100,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.travel_explore, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(_widenedText(l, _meta!))),
-                ],
-              ),
-            ),
-          if (_results.isEmpty && !_error && !_searching && _meta != null)
+          else if (_results.isEmpty && !_error && !_searching && _meta != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Column(

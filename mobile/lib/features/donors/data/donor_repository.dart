@@ -16,7 +16,7 @@ class DonorRepository {
     String? sadar,
     bool available = true,
     bool eligibleOnly = true,
-    bool widen = true,
+    bool widen = false,
     int page = 1,
     int limit = 20,
   }) async {

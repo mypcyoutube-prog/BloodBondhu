@@ -37,6 +37,7 @@ export function DonorsPage() {
     () => !!params.get('blood_group') && !!params.get('district_id')
   );
   const [page, setPage] = React.useState(1);
+  const [searchNonce, setSearchNonce] = React.useState(0);
 
   useSeo({
     title: `${t('donors.title')} — BloodBD`,
@@ -52,6 +53,7 @@ export function DonorsPage() {
   const search = () => {
     setSubmitted(true);
     setPage(1);
+    setSearchNonce((n) => n + 1);
   };
 
   const canSearch = !!blood && !!districtId;
@@ -66,7 +68,8 @@ export function DonorsPage() {
       eligible_only: 1,
       widen: 0,
       page,
-      limit: 20
+      limit: 20,
+      nonce: searchNonce
     },
     { skip: !canSearch || !submitted }
   );

@@ -165,6 +165,7 @@ export const publicApi = createApi({
         widen?: number;
         page?: number;
         limit?: number;
+        nonce?: number;
       }
     >({
       query: (params) => ({

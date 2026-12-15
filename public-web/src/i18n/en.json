@@ -87,7 +87,8 @@
     "lastDonation": "Last donation",
     "nextEligible": "Next eligible date",
     "badges": "Badges",
-    "privacyNote": "Phone numbers stay hidden — tapping \"Call\" reveals the number with the donor's consent, and the view is logged."
+    "privacyNote": "Phone numbers stay hidden — tapping \"Call\" reveals the number with the donor's consent, and the view is logged.",
+    "selectBloodGroup": "Blood group is not selected"
   },
   "requests": {
     "title": "Blood requests",

@@ -42,6 +42,7 @@ export function HomePage() {
   const previewEvents = useEventsQuery({ days: 60 });
 
   const [blood, setBlood] = React.useState('');
+  const [bgError, setBgError] = React.useState(false);
   const [districtId, setDistrictId] = React.useState<number | null>(null);
   const [upazilaId, setUpazilaId] = React.useState<number | null>(null);
   const [unionId, setUnionId] = React.useState<number | null>(null);
@@ -76,6 +77,10 @@ export function HomePage() {
   });
 
   const search = () => {
+    if (!blood) {
+      setBgError(true);
+      return;
+    }
     const params = new URLSearchParams();
     if (blood) params.set('blood_group', blood);
     if (districtId) params.set('district_id', String(districtId));
@@ -121,7 +126,17 @@ export function HomePage() {
         <Card className="p-6">
           <h2 className="mb-4 text-lg font-semibold">{t('home.findDonor')}</h2>
           <div className="space-y-4">
-            <BloodGroupPicker value={blood} onChange={setBlood} id="home-bg" />
+            <div className="space-y-1">
+              <BloodGroupPicker
+                value={blood}
+                onChange={(g) => {
+                  setBlood(g);
+                  setBgError(false);
+                }}
+                id="home-bg"
+              />
+              {bgError ? <p className="text-sm text-red-600">{t('donors.selectBloodGroup')}</p> : null}
+            </div>
             <LocationCascade
               districtId={districtId}
               upazilaId={upazilaId}
@@ -132,7 +147,7 @@ export function HomePage() {
                 setUnionId(v.unionId);
               }}
             />
-            <Button onClick={search} disabled={!blood || !districtId} size="lg" className="w-full sm:w-auto">
+            <Button onClick={search} disabled={!districtId} size="lg" className="w-full sm:w-auto">
               {t('donors.search')}
             </Button>
           </div>

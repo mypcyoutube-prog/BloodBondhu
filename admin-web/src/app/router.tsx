@@ -13,6 +13,7 @@ import { DeleteRequestsPage } from '@/features/deleteRequests/DeleteRequestsPage
 import { ReportsPage } from '@/features/reports/ReportsPage';
 import { BroadcastsPage } from '@/features/broadcasts/BroadcastsPage';
 import { EventsPage } from '@/features/events/EventsPage';
+import { NoticesPage } from '@/features/notices/NoticesPage';
 import { HospitalsPage } from '@/features/hospitals/HospitalsPage';
 import { AuditLogsPage } from '@/features/auditLogs/AuditLogsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
       { path: 'reports', element: page('reports', <ReportsPage />) },
       { path: 'broadcasts', element: page('broadcasts', <BroadcastsPage />) },
       { path: 'events', element: page('events', <EventsPage />) },
+      { path: 'notices', element: page('notices', <NoticesPage />) },
       { path: 'hospitals', element: page('hospitals', <HospitalsPage />) },
       { path: 'audit-logs', element: page('auditLogs', <AuditLogsPage />) },
       { path: 'settings', element: page('settings', <SettingsPage />) },

@@ -14,6 +14,7 @@ export type Page =
   | 'reports'
   | 'broadcasts'
   | 'events'
+  | 'notices'
   | 'hospitals'
   | 'auditLogs'
   | 'settings';
@@ -40,6 +41,9 @@ export type Action =
   | 'viewEvents'
   | 'createEvent'
   | 'approveEvent'
+  | 'viewNotices'
+  | 'manageNotices'
+  | 'approveNotice'
   | 'viewHospitals'
   | 'manageHospitals'
   | 'deleteHospital'
@@ -72,6 +76,9 @@ const FULL_ACTIONS: Action[] = [
   'viewEvents',
   'createEvent',
   'approveEvent',
+  'viewNotices',
+  'manageNotices',
+  'approveNotice',
   'viewHospitals',
   'manageHospitals',
   'deleteHospital',
@@ -91,6 +98,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'reports',
     'broadcasts',
     'events',
+    'notices',
     'hospitals',
     'auditLogs',
     'settings',
@@ -103,6 +111,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'reports',
     'broadcasts',
     'events',
+    'notices',
     'hospitals',
     'auditLogs',
   ],
@@ -113,6 +122,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'reports',
     'broadcasts',
     'events',
+    'notices',
     'hospitals',
     'auditLogs',
   ],
@@ -124,6 +134,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'reports',
     'broadcasts',
     'events',
+    'notices',
     'auditLogs',
   ],
   union_mod: [
@@ -132,6 +143,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'users',
     'reports',
     'events',
+    'notices',
     'auditLogs',
   ],
 };
@@ -157,6 +169,9 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'viewEvents',
     'createEvent',
     'approveEvent',
+    'viewNotices',
+    'manageNotices',
+    'approveNotice',
     'viewHospitals',
     'manageHospitals',
     'viewAuditLogs',
@@ -179,6 +194,9 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'viewEvents',
     'createEvent',
     'approveEvent',
+    'viewNotices',
+    'manageNotices',
+    'approveNotice',
     'viewHospitals',
     'manageHospitals',
     'viewAuditLogs',
@@ -200,6 +218,9 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'viewEvents',
     'createEvent',
     'approveEvent',
+    'viewNotices',
+    'manageNotices',
+    'approveNotice',
     'viewAuditLogs',
   ],
   union_mod: [
@@ -215,6 +236,8 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'createBroadcast',
     'viewEvents',
     'createEvent',
+    'viewNotices',
+    'manageNotices',
     'viewAuditLogs',
   ],
 };

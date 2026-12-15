@@ -36,7 +36,8 @@
     "area": "Area",
     "created": "Created",
     "bulkHide": "Hide selected",
-    "selected": "selected"
+    "selected": "selected",
+    "delete": "Delete"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -80,7 +81,11 @@
     "reviewed": "Reviewed",
     "dismissed": "Dismissed",
     "suspended": "Suspended",
-    "reported": "Reported"
+    "reported": "Reported",
+    "published": "Published",
+    "draft": "Draft",
+    "expired": "Expired",
+    "pending_approval": "Pending approval"
   },
   "auth": {
     "title": "BloodBD Admin",
@@ -292,7 +297,10 @@
       "smtp_port": "SMTP port",
       "smtp_user": "SMTP user (email)",
       "smtp_pass": "SMTP password (leave blank to keep current)",
-      "email_from": "From email"
+      "email_from": "From email",
+      "notice_approval_required": "Notices need approval",
+      "max_pinned_per_scope": "Max pinned notices per scope",
+      "notice_default_expiry_days": "Default notice expiry (days)"
     },
     "testEmail": "Send test email",
     "testEmailEmail": "Email address",
@@ -300,5 +308,46 @@
     "testEmailSending": "Sending...",
     "testEmailSent": "Email sent — check the inbox",
     "testEmailFailed": "Could not send — check the SMTP settings"
+  },
+  "notices": {
+    "menu": "Notices",
+    "create": "New notice",
+    "edit": "Edit notice",
+    "title": "Title",
+    "titleField": "Title",
+    "bodyField": "Body",
+    "type": "Type",
+    "scope": "Scope",
+    "dates": "Start / expiry",
+    "types": {
+      "general": "General",
+      "urgent": "Urgent",
+      "event": "Event",
+      "safety": "Safety"
+    },
+    "scopes": {
+      "national": "National",
+      "district": "District",
+      "upazila": "Upazila",
+      "union": "Union"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "hide": "Hide",
+    "restore": "Restore",
+    "hidden": "Hidden",
+    "expired": "Expired",
+    "search": "Search title or body",
+    "image": "Image (optional)",
+    "sendPush": "Send push (urgent only)",
+    "preview": "Preview as it will appear",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "approvalInbox": "Approval inbox",
+    "deleteTitle": "Delete notice",
+    "startsAt": "Starts at",
+    "expiresAt": "Expires at"
   }
 }

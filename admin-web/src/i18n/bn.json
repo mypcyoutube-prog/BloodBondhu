@@ -36,7 +36,8 @@
     "area": "এলাকা",
     "created": "তৈরির সময়",
     "bulkHide": "নির্বাচিত লুকান",
-    "selected": "টি নির্বাচিত"
+    "selected": "টি নির্বাচিত",
+    "delete": "Delete"
   },
   "nav": {
     "dashboard": "ড্যাশবোর্ড",
@@ -80,7 +81,11 @@
     "reviewed": "পর্যালোচিত",
     "dismissed": "বাতিল",
     "suspended": "স্থগিত",
-    "reported": "রিপোর্টেড"
+    "reported": "রিপোর্টেড",
+    "published": "প্রকাশিত",
+    "draft": "ড্রাফট",
+    "expired": "মেয়াদোত্তীর্ণ",
+    "pending_approval": "অনুমোদনের অপেক্ষায়"
   },
   "auth": {
     "title": "BloodBD অ্যাডমিন",
@@ -292,7 +297,10 @@
       "smtp_port": "SMTP পোর্ট",
       "smtp_user": "SMTP ইউজার (ইমেইল)",
       "smtp_pass": "SMTP পাসওয়ার্ড (খালি রাখলে পুরনোটা থাকবে)",
-      "email_from": "প্রেরকের ইমেইল (From)"
+      "email_from": "প্রেরকের ইমেইল (From)",
+      "notice_approval_required": "নোটিশে অনুমোদন লাগবে কি না",
+      "max_pinned_per_scope": "প্রতি পরিসরে সর্বোচ্চ পিন করা নোটিশ",
+      "notice_default_expiry_days": "নোটিশের ডিফল্ট মেয়াদ (দিন)"
     },
     "testEmail": "টেস্ট ইমেইল পাঠান",
     "testEmailEmail": "ইমেইল ঠিকানা",
@@ -300,5 +308,46 @@
     "testEmailSending": "পাঠানো হচ্ছে...",
     "testEmailSent": "ইমেইল পাঠানো হয়েছে — ইনবক্স চেক করুন",
     "testEmailFailed": "পাঠানো যায়নি — SMTP সেটিংস দেখুন"
+  },
+  "notices": {
+    "menu": "নোটিশ",
+    "create": "নতুন নোটিশ",
+    "edit": "নোটিশ সম্পাদনা",
+    "title": "শিরোনাম",
+    "titleField": "শিরোনাম",
+    "bodyField": "বিষয়",
+    "type": "ধরন",
+    "scope": "পরিসর",
+    "dates": "শুরু / মেয়াদ",
+    "types": {
+      "general": "সাধারণ",
+      "urgent": "জরুরি",
+      "event": "ইভেন্ট",
+      "safety": "নিরাপত্তা"
+    },
+    "scopes": {
+      "national": "জাতীয়",
+      "district": "জেলা",
+      "upazila": "উপজেলা",
+      "union": "ইউনিয়ন"
+    },
+    "approve": "অনুমোদন",
+    "reject": "বাতিল",
+    "pin": "পিন করুন",
+    "unpin": "পিন সরান",
+    "hide": "লুকান",
+    "restore": "ফিরিয়ে আনুন",
+    "hidden": "লুকানো",
+    "expired": "মেয়াদোত্তীর্ণ",
+    "search": "শিরোনাম বা বিষয় খুঁজুন",
+    "image": "ছবি (ঐচ্ছিক)",
+    "sendPush": "পুশ পাঠান (শুধু জরুরি)",
+    "preview": "যেমন দেখাবে তার প্রিভিউ",
+    "saveDraft": "ড্রাফট সংরক্ষণ",
+    "publish": "প্রকাশ",
+    "approvalInbox": "অনুমোদনের অপেক্ষায়",
+    "deleteTitle": "নোটিশ মুছুন",
+    "startsAt": "শুরু",
+    "expiresAt": "মেয়াদ শেষ"
   }
 }

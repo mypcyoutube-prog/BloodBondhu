@@ -1,159 +1,292 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/state_views.dart';
-import '../../profile/data/profile_models.dart';
+import '../../auth/data/user_model.dart';
+import '../../location/data/location_models.dart';
+import '../../location/data/location_repository.dart';
+import '../../moderation/data/moderation_providers.dart';
+import '../../profile/data/profile_repository.dart';
 import '../../requests/data/request_models.dart';
-import '../../requests/data/request_repository.dart';
 import '../../requests/presentation/requests_providers.dart';
-import '../../requests/presentation/request_card.dart';
 import '../../session/session_controller.dart';
+import '../data/home_data.dart';
 import 'home_provider.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _scrollController = ScrollController();
+  final _requestsKey = GlobalKey();
+
+  String? _searchGroup;
+  int? _searchDistrict;
+  bool _showMore = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _goToRequests() {
+    final ctx = _requestsKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 400));
+    }
+  }
+
+  Future<void> _toggleAvailability(bool v) async {
     final l = AppLocalizations.of(context)!;
+    try {
+      await ref.read(profileRepositoryProvider).setAvailability(v);
+      await ref.read(sessionProvider.notifier).refreshUser();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.errorGeneric)));
+    }
+  }
+
+  void _respond(BuildContext context, BloodRequest request) {
+    ref.read(requestRepositoryProvider).respond(request.id).then((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.saved)),
+      );
+    }).catchError((Object e) {
+      if (!mounted) return;
+      final l = AppLocalizations.of(context)!;
+      final message = e is ApiException
+          ? localizeErrorKey(l, errorKeyFromApi(e))
+          : l.errorGeneric;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final bangla = Localizations.localeOf(context).languageCode == 'bn';
     final user = ref.watch(sessionProvider).user;
+    final isModerator = ref.watch(isModeratorProvider);
     final filter = ref.watch(homeFilterProvider).withArea(
           districtId: user?.districtId,
           upazilaId: user?.upazilaId,
           unionId: user?.unionId,
         );
     final feed = ref.watch(feedProvider(filter));
-    final stats = ref.watch(publicStatsProvider);
+    final urgent = feed.items.where((r) => r.isUrgent && !r.isMine).toList();
+    final mine = feed.items.where((r) => r.isMine && r.status == 'active').toList();
+    final matching = user == null
+        ? const <BloodRequest>[]
+        : feed.items.where((r) => !r.isMine && r.bloodGroup == user.bloodGroup).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.homeTitle),
-        actions: [
-          IconButton(
-            tooltip: l.filter,
-            icon: const Icon(Icons.filter_list),
-            onPressed: () => _showFilterSheet(context, ref, filter),
-          ),
-        ],
-      ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(feedProvider(filter).notifier).refresh(),
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: _sosCard(context)),
-            SliverToBoxAdapter(
-              child: stats.when(
-                data: (s) => _statsStrip(context, l, s),
-                loading: () => const SizedBox.shrink(),
-                error: (_, __) => const SizedBox.shrink(),
-              ),
-            ),
-            if (feed.fromCache)
-              SliverToBoxAdapter(
-                child: Container(
-                  color: Colors.amber.shade700,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-                  child: Text(l.savedOffline,
-                      style: const TextStyle(color: Colors.white)),
-                ),
-              ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(l.requestsInArea,
-                    style: Theme.of(context).textTheme.titleMedium),
-              ),
-            ),
+        onRefresh: () async {
+          await ref.read(feedProvider(filter).notifier).refresh();
+          await ref.read(publicStatsProvider.future);
+        },
+        child: ListView(
+          controller: _scrollController,
+          padding: EdgeInsets.zero,
+          children: [
+            _header(context, l, ref, user?.name),
+            _eligibilityCard(context, l, user),
+            _actionButtons(context, l),
+            _quickSearch(context, l, bangla),
+            if (feed.fromCache) _offlineBanner(l),
+            if (mine.isNotEmpty) _myRequestCard(context, l, mine.first),
+            _sectionHeader(context, l.homeUrgentNear, null),
             if (feed.loading && feed.items.isEmpty)
-              const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()))
-            else if (feed.error && feed.items.isEmpty)
-              SliverFillRemaining(
-                child: ErrorState(
-                  message: l.errorNetwork,
-                  onRetry: () =>
-                      ref.read(feedProvider(filter).notifier).refresh(),
-                ),
-              )
-            else if (feed.items.isEmpty)
-              SliverFillRemaining(
-                child: EmptyState(
-                  message: l.noRequestsSubtitle,
-                  icon: Icons.volunteer_activism,
-                ),
-              )
+              const _SkeletonCard(height: 150)
+            else if (urgent.isEmpty)
+              _urgentEmpty(context, l)
             else
-              SliverList.builder(
-                itemCount: feed.items.length + (feed.hasMore ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index >= feed.items.length) {
-                    _loadMore(ref, filter);
-                    return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  final request = feed.items[index];
-                  return RequestCard(
-                    request: request,
-                    onTap: () => context.push('/requests/${request.id}'),
-                    respondDisabledReason: request.isMine ? l.iWillComeOwn : null,
-                    onRespond: request.isMine
-                        ? null
-                        : () => _respond(context, ref, request),
-                    onCall: () => context.push('/requests/${request.id}'),
-                  );
-                },
-              ),
+              _urgentCarousel(context, l, urgent),
+            const SizedBox(height: 16),
+            _sectionHeader(
+              context,
+              user == null ? l.homeRequestsInArea : l.homeMatchGroup,
+              null,
+            ),
+            Container(
+              key: _requestsKey,
+              child: feed.loading && feed.items.isEmpty
+                  ? const _SkeletonCard(height: 220)
+                  : feed.error && feed.items.isEmpty
+                      ? ErrorState(
+                          message: l.errorNetwork,
+                          onRetry: () => ref.read(feedProvider(filter).notifier).refresh(),
+                        )
+                      : (user == null ? feed.items : matching).isEmpty
+                          ? EmptyState(
+                              message: user == null
+                                  ? l.noRequestsSubtitle
+                                  : l.homeNoMatch,
+                              icon: Icons.volunteer_activism,
+                            )
+                          : Column(
+                              children: [
+                                for (final r in (user == null ? feed.items : matching)
+                                    .take(3))
+                                  _matchTile(context, l, r),
+                                TextButton(
+                                  onPressed: () => context.push('/home/my-requests'),
+                                  child: Text(l.homeView),
+                                ),
+                              ],
+                            ),
+            ),
+            _impactCard(context, l, bangla, user?.lastDonationDate),
+            _compatibilityCard(context, l),
+            TextButton(
+              onPressed: () => setState(() => _showMore = !_showMore),
+              child: Text(_showMore ? l.homeSeeLess : l.homeSeeMore),
+            ),
+            if (_showMore) ...[
+              _tipsCarousel(context, l),
+              _warningCard(context, l),
+              _inviteCard(context, l),
+              if (!isModerator) _volunteerCard(context, l),
+            ],
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
 
-  void _loadMore(WidgetRef ref, FeedFilter filter) {
-    Future<void>.microtask(
-        () => ref.read(feedProvider(filter).notifier).loadMore());
-  }
-
-  Widget _sosCard(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Card(
-        color: AppColors.primary,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => context.push('/request-new?urgent=1'),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                const Icon(Icons.emergency, color: Colors.white, size: 40),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.sosTitle,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Text(l.sosSubtitle,
-                          style: TextStyle(
-                              color: Colors.white.withOpacity(0.85))),
-                    ],
+  Widget _header(BuildContext context, AppLocalizations l, WidgetRef ref, String? name) {
+    final isBangla = ref.watch(localeIsBanglaProvider);
+    final unread = ref.watch(unreadCountProvider);
+    final firstName = (name ?? '').trim().split(' ').first;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 48, 16, 36),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryDark],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  firstName.isEmpty
+                      ? l.homeGreeting
+                      : '${l.homeGreeting}, $firstName',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Icon(Icons.arrow_forward, color: Colors.white),
+              ),
+              Stack(
+                children: [
+                  IconButton(
+                    tooltip: l.tabNotifications,
+                    icon: const Icon(Icons.notifications_none, color: Colors.white, size: 28),
+                    onPressed: () => context.push('/notifications'),
+                  ),
+                  if (unread > 0)
+                    Positioned(
+                      right: 10,
+                      top: 10,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              TextButton(
+                onPressed: () {
+                  final v = !isBangla;
+                  ref.read(localeIsBanglaProvider.notifier).state = v;
+                  ref.read(prefsProvider).setLanguage(v ? 'bn' : 'en');
+                },
+                child: Text(
+                  isBangla ? 'EN' : 'বাং',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _eligibilityCard(BuildContext context, AppLocalizations l, UserModel? user) {
+    final days = daysUntilEligible(user?.lastDonationDate, DateTime.now());
+    final eligible = days == 0;
+    return Transform.translate(
+      offset: const Offset(0, -24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Material(
+          borderRadius: BorderRadius.circular(16),
+          elevation: 2,
+          shadowColor: Colors.black26,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: eligible ? AppColors.success : AppColors.warning,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    eligible
+                        ? l.eligibleNow
+                        : l.nextDonationIn(days),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                if (user != null)
+                  Switch(
+                    value: user.isAvailable,
+                    onChanged: _toggleAvailability,
+                  ),
               ],
             ),
           ),
@@ -162,33 +295,95 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _statsStrip(BuildContext context, AppLocalizations l, PublicStats s) {
+  Widget _actionButtons(BuildContext context, AppLocalizations l) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Row(
         children: [
-          _stat(context, l.statDonors, s.donors),
-          _stat(context, l.statFulfilled, s.fulfilledRequests),
-          _stat(context, l.statDistricts, s.districtsCovered),
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                minimumSize: const Size.fromHeight(56),
+              ),
+              icon: const Icon(Icons.bloodtype),
+              label: Text(l.homeNeedBlood),
+              onPressed: () => context.push('/request-new?urgent=1'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                minimumSize: const Size.fromHeight(56),
+              ),
+              icon: const Icon(Icons.favorite_border),
+              label: Text(l.homeWantDonate),
+              onPressed: _goToRequests,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _stat(BuildContext context, String label, int value) {
-    return Expanded(
+  Widget _quickSearch(BuildContext context, AppLocalizations l, bool bangla) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.all(12),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$value',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(color: AppColors.primary)),
-              const SizedBox(height: 2),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
+              Text(l.homeQuickSearch, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (final g in allBloodGroups)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: _groupCircle(
+                          g,
+                          selected: _searchGroup == g,
+                          onTap: () => setState(() =>
+                              _searchGroup = _searchGroup == g ? null : g),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DistrictDropdown(
+                      value: _searchDistrict,
+                      bangla: bangla,
+                      allLabel: l.homeAllDistricts,
+                      onChanged: (v) => setState(() => _searchDistrict = v),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    onPressed: () {
+                      final params = <String, String>{
+                        if (_searchGroup != null) 'blood_group': _searchGroup!,
+                        if (_searchDistrict != null)
+                          'district_id': '$_searchDistrict',
+                      };
+                      context.push('/donors?${Uri(queryParameters: params).query}');
+                    },
+                    child: Text(l.homeSearch),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -196,80 +391,441 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  void _showFilterSheet(BuildContext context, WidgetRef ref, FeedFilter filter) {
-    final l = AppLocalizations.of(context)!;
-    var group = filter.bloodGroup;
-    var urgent = filter.urgentOnly;
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
+  Widget _groupCircle(String g, {required bool selected, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.primarySoft,
+          shape: BoxShape.circle,
+        ),
+        child: Text(
+          g,
+          style: TextStyle(
+            color: selected ? Colors.white : AppColors.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _offlineBanner(AppLocalizations l) {
+    return Container(
+      color: AppColors.warning,
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+      child: Text(l.savedOffline, style: const TextStyle(color: Colors.white)),
+    );
+  }
+
+  Widget _myRequestCard(BuildContext context, AppLocalizations l, BloodRequest r) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        child: ListTile(
+          leading: _bloodBadge(r.bloodGroup),
+          title: Text(l.homeMyRequest),
+          subtitle: Text(r.status),
+          trailing: TextButton(
+            onPressed: () => context.push('/requests/${r.id}'),
+            child: Text(l.homeView),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionHeader(BuildContext context, String title, VoidCallback? onSeeAll) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(title,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _urgentEmpty(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card(
+        child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.homeUrgentEmpty, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => context.push('/donors'),
+                child: Text(l.homeBecomeDonor),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _urgentCarousel(BuildContext context, AppLocalizations l, List<BloodRequest> urgent) {
+    return SizedBox(
+      height: 170,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: Axis.horizontal,
+        itemCount: urgent.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, i) {
+          final r = urgent[i];
+          return Container(
+            width: 280,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _bloodBadge(r.bloodGroup),
+                    const SizedBox(width: 8),
+                    if (r.isUrgent)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l.urgentLabel,
+                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  r.hospitalName ?? r.patientName ?? l.homeUrgentNear,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text('${r.bagsNeeded} ${l.bagsLabel}'),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  height: 40,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    onPressed: r.isMine ? null : () => _respond(context, r),
+                    child: Text(l.iWillCome),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _matchTile(BuildContext context, AppLocalizations l, BloodRequest r) {
+    return ListTile(
+      leading: _bloodBadge(r.bloodGroup),
+      title: Text(r.hospitalName ?? r.patientName ?? l.homeUrgentNear,
+          maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text('${r.bagsNeeded} ${l.bagsLabel}',
+          maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: r.isUrgent
+          ? Text(l.urgentLabel, style: const TextStyle(color: AppColors.warning))
+          : null,
+      onTap: () => context.push('/requests/${r.id}'),
+    );
+  }
+
+  Widget _bloodBadge(String group, {double size = 44}) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        group,
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: size * 0.32,
+        ),
+      ),
+    );
+  }
+
+  Widget _impactCard(
+      BuildContext context, AppLocalizations l, bool bangla, DateTime? lastDonation) {
+    final badges = ref.watch(myBadgesProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l.filter, style: Theme.of(context).textTheme.titleMedium),
+              Text(l.homeMyImpact,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
+              badges.when(
+                data: (b) {
+                  final next = b.nextBadge;
+                  return Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(l.homeTotalDonations),
+                          Text('${b.donationCount}',
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(l.homeLastDonation),
+                          Text(
+                            lastDonation == null
+                                ? l.neverDonated
+                                : AppDateUtils.formatDate(lastDonation, banglaLocale: bangla),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      if (next != null) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(l.homeNextBadge),
+                            Text(
+                              '${next.donationsRemaining}',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, color: AppColors.primary),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  );
+                },
+                loading: () => const _SkeletonCard(height: 80),
+                error: (_, __) => Text(l.errorGeneric),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _compatibilityCard(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        child: ListTile(
+          leading: const Icon(Icons.swap_horiz, color: AppColors.primary),
+          title: Text(l.homeCompatTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showModalBottomSheet<void>(
+            context: context,
+            builder: (_) => SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                shrinkWrap: true,
                 children: [
-                  ChoiceChip(
-                    label: Text(l.all),
-                    selected: group == null,
-                    onSelected: (_) => setSheetState(() => group = null),
-                  ),
-                  for (final g in const [
-                    'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'
-                  ])
-                    ChoiceChip(
-                      label: Text(g),
-                      selected: group == g,
-                      onSelected: (_) => setSheetState(() => group = g),
+                  Text(l.homeCompatReceive,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  for (final entry in bloodCompatibility.entries)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _bloodBadge(entry.key, size: 36),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(entry.value.join(' · ')),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),
-              SwitchListTile(
-                title: Text(l.urgentOnly),
-                value: urgent,
-                onChanged: (v) => setSheetState(() => urgent = v),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    ref.read(homeFilterProvider.notifier).state =
-                        filter.copyWith(bloodGroup: group, urgentOnly: urgent);
-                  },
-                  child: Text(l.ok),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _respond(
-      BuildContext context, WidgetRef ref, BloodRequest request) async {
-    final l = AppLocalizations.of(context)!;
-    try {
-      await ref.read(requestRepositoryProvider).respond(request.id);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.saved)));
-    } on ApiException catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))),
-      );
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.errorGeneric)));
-    }
+  Widget _tipsCarousel(BuildContext context, AppLocalizations l) {
+    final tips = [l.homeTip1, l.homeTip2, l.homeTip3];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader(context, l.homeTipsTitle, null),
+        SizedBox(
+          height: 110,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: tips.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, i) => Container(
+              width: 260,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(tips[i]),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _warningCard(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        color: AppColors.warning.withOpacity(0.08),
+        child: ListTile(
+          leading: const Icon(Icons.warning_amber, color: AppColors.warning),
+          title: Text(l.homeScamTitle),
+          subtitle: Text(l.homeScamBody),
+        ),
+      ),
+    );
+  }
+
+  Widget _inviteCard(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        child: ListTile(
+          leading: const Icon(Icons.share, color: AppColors.primary),
+          title: Text(l.homeInviteTitle),
+          subtitle: Text(l.homeInviteBody, maxLines: 2),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Share.share(l.homeInviteBody),
+        ),
+      ),
+    );
+  }
+
+  Widget _volunteerCard(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Card(
+        color: AppColors.primarySoft,
+        child: ListTile(
+          leading: const Icon(Icons.volunteer_activism, color: AppColors.primary),
+          title: Text(l.homeVolunteerTitle),
+          subtitle: Text(l.homeVolunteerBody, maxLines: 2),
+          onTap: () => context.push('/profile'),
+        ),
+      ),
+    );
+  }
+}
+
+class _DistrictDropdown extends ConsumerStatefulWidget {
+  const _DistrictDropdown({
+    required this.value,
+    required this.bangla,
+    required this.allLabel,
+    required this.onChanged,
+  });
+
+  final int? value;
+  final bool bangla;
+  final String allLabel;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  ConsumerState<_DistrictDropdown> createState() => _DistrictDropdownState();
+}
+
+class _DistrictDropdownState extends ConsumerState<_DistrictDropdown> {
+  Future<List<District>>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = ref.read(locationRepositoryProvider).districts();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<District>>(
+      future: _future,
+      builder: (context, snap) {
+        final items = snap.data ?? const <District>[];
+        items.sort((a, b) => (widget.bangla ? a.nameBn : a.nameEn)
+            .compareTo(widget.bangla ? b.nameBn : b.nameEn));
+        return DropdownButtonFormField<int>(
+          value: widget.value,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
+          hint: Text(widget.allLabel),
+          items: [
+            for (final d in items)
+              DropdownMenuItem(
+                value: d.id,
+                child: Text(widget.bangla ? d.nameBn : d.nameEn),
+              ),
+          ],
+          onChanged: widget.onChanged,
+        );
+      },
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard({required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+    );
   }
 }

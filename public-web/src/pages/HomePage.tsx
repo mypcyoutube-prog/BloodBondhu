@@ -1,6 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Droplet, Smartphone, UserPlus, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  Droplet,
+  HandHeart,
+  Smartphone,
+  UserPlus,
+  Users
+} from 'lucide-react';
 import { useStatsQuery, useRequestsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { SITE_URL, PLAY_STORE_URL } from '@/lib/constants';
@@ -9,6 +16,17 @@ import { formatNumber, timeAgo } from '@/lib/utils';
 import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { BloodGroupPicker, LocationCascade } from '@/components/LocationCascade';
 import * as React from 'react';
+
+const bloodCompatibility: Record<string, string[]> = {
+  'A+': ['A+', 'A-', 'O+', 'O-'],
+  'A-': ['A-', 'O-'],
+  'B+': ['B+', 'B-', 'O+', 'O-'],
+  'B-': ['B-', 'O-'],
+  'AB+': ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
+  'AB-': ['AB-', 'A-', 'B-', 'O-'],
+  'O+': ['O+', 'O-'],
+  'O-': ['O-']
+};
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
@@ -26,7 +44,7 @@ export function HomePage() {
     () => ({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: [1, 2, 3].map((n) => ({
+      mainEntity: [1, 2, 3, 4, 5].map((n) => ({
         '@type': 'Question',
         name: t(`home.faqQ${n}`),
         acceptedAnswer: { '@type': 'Answer', text: t(`home.faqA${n}`) }
@@ -176,9 +194,54 @@ export function HomePage() {
       </section>
 
       <section>
+        <h2 className="mb-4 text-lg font-semibold">{t('home.compatTitle')}</h2>
+        <p className="mb-3 text-sm text-gray-500">{t('home.compatReceive')}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {Object.entries(bloodCompatibility).map(([group, donors]) => (
+            <Card key={group} className="p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                  {group}
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {donors.map((d) => (
+                    <span
+                      key={d}
+                      className="rounded-full border bg-gray-50 px-2 py-0.5 text-xs text-gray-700"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-orange-200 bg-orange-50 p-6">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-orange-600" />
+          <div>
+            <h2 className="font-semibold text-orange-800">{t('home.scamTitle')}</h2>
+            <p className="mt-1 text-sm text-orange-700">{t('home.scamBody')}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl bg-primary-50 p-8 text-center">
+        <HandHeart className="mx-auto h-10 w-10 text-primary" />
+        <h2 className="mt-3 text-xl font-bold text-gray-900">{t('home.volunteerTitle')}</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-gray-600">{t('home.volunteerBody')}</p>
+        <Link to="/volunteer">
+          <Button size="lg" className="mt-4">{t('home.volunteerCta')}</Button>
+        </Link>
+      </section>
+
+      <section>
         <h2 className="mb-4 text-lg font-semibold">{t('home.faq')}</h2>
         <div className="space-y-3">
-          {[1, 2, 3].map((n) => (
+          {[1, 2, 3, 4, 5].map((n) => (
             <details key={n} className="rounded-lg border bg-white p-4">
               <summary className="cursor-pointer font-medium">{t(`home.faqQ${n}`)}</summary>
               <p className="mt-2 text-sm text-gray-600">{t(`home.faqA${n}`)}</p>

@@ -3,26 +3,28 @@ import 'package:flutter/material.dart';
 class AppColors {
   const AppColors._();
 
-  static const Color primary = Color(0xFFC62828);
-  static const Color primaryDark = Color(0xFF8E1B1B);
-  static const Color primaryLight = Color(0xFFE57373);
+  static const Color primary = Color(0xFFD32F2F);
+  static const Color primaryDark = Color(0xFFB71C1C);
+  static const Color primaryLight = Color(0xFFEF5350);
+  static const Color primarySoft = Color(0xFFFDECEA);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
-  static const Color backgroundLight = Color(0xFFF5F5F5);
+  static const Color backgroundLight = Color(0xFFF6F7F9);
   static const Color surfaceLight = Color(0xFFFFFFFF);
   static const Color backgroundDark = Color(0xFF121212);
   static const Color surfaceDark = Color(0xFF1E1E1E);
 
-  static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFF616161);
+  static const Color textPrimary = Color(0xFF1F2937);
+  static const Color textSecondary = Color(0xFF6B7280);
   static const Color textOnDark = Color(0xFFEDEDED);
 
   static const Color success = Color(0xFF2E7D32);
-  static const Color warning = Color(0xFFF9A825);
-  static const Color danger = Color(0xFFC62828);
+  static const Color warning = Color(0xFFED6C02);
+  static const Color danger = Color(0xFFD32F2F);
   static const Color info = Color(0xFF1565C0);
 
-  static const Color bloodGroupBg = Color(0xFFFFEBEE);
+  static const Color bloodGroupBg = Color(0xFFFDECEA);
+  static const Color border = Color(0xFFE5E7EB);
 
   static const double s4 = 4;
   static const double s8 = 8;

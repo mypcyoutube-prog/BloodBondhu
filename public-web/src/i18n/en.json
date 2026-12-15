@@ -36,7 +36,18 @@
     "faqQ2": "Is the information on the site safe?",
     "faqA2": "Yes. Phone numbers are visible only to logged-in users and every reveal is logged.",
     "faqQ3": "Is registration free?",
-    "faqA3": "Yes, completely free."
+    "faqA3": "Yes, completely free.",
+    "faqQ4": "How do I find a donor?",
+    "faqA4": "Search by blood group and district on the home page, or call nearby donors directly from the app.",
+    "faqQ5": "What should I do before donating blood?",
+    "faqA5": "Drink plenty of water, eat a normal meal, and rest well before coming to donate.",
+    "scamTitle": "Warning",
+    "scamBody": "Never pay money to a donor. Report fake requests.",
+    "compatTitle": "Blood compatibility",
+    "compatReceive": "Who can receive from whom",
+    "volunteerTitle": "Become a volunteer",
+    "volunteerBody": "Want to help organize donations in your area? Apply now.",
+    "volunteerCta": "Apply to volunteer"
   },
   "donors": {
     "title": "Find a donor",

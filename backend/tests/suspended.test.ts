@@ -81,3 +81,34 @@ describe('suspended accounts are blocked on write endpoints', () => {
     expect(res.status).not.toBe(401);
   });
 });
+
+describe('blocked accounts get a consistent 403 shape on auth endpoints', () => {
+  beforeEach(() => {
+    executeMock.mockReset();
+    executeMock.mockImplementation((sql, values) => {
+      if (sql.includes('FROM users WHERE id = ?')) {
+        return [[userFor(values as unknown[]) ?? { id: -1, status: 'removed', deleted_at: new Date() }]];
+      }
+      if (sql.includes('FROM refresh_tokens WHERE token_hash')) {
+        return [[{ id: 9, user_id: SUSPENDED.id, expires_at: new Date(Date.now() + 86_400_000), revoked_at: null }]];
+      }
+      return [[]];
+    });
+  });
+
+  it('GET /users/me answers 403 account_suspended', async () => {
+    const res = await request(buildApp())
+      .get('/api/v1/users/me')
+      .set('Authorization', `Bearer ${tokenFor(SUSPENDED.id)}`);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('account_suspended');
+  });
+
+  it('POST /auth/refresh answers 403 account_suspended (same shape as login)', async () => {
+    const res = await request(buildApp())
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: 'raw-refresh-token-0123456789abcdef' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('account_suspended');
+  });
+});

@@ -275,7 +275,13 @@
     "p1": "In the app, log in and go to Profile → Delete my account to remove your account.",
     "p2": "To delete from the web, enter your phone number below. Data is removed after a 30-day grace period.",
     "phone": "Phone number",
+    "otp": "Verification code",
     "submit": "Send deletion request",
+    "confirm": "Confirm deletion",
+    "successLong": "Deletion requested. Your account is hidden now and will be permanently removed after a 30-day grace period. You can cancel by logging in to the app.",
+    "otpInvalid": "The code is wrong or expired. Request a new one.",
+    "otpLimit": "Too many codes requested. Try again tomorrow.",
+    "support": "We could not send a code right now. Please contact support — an admin will process your deletion request.",
     "success": "Request sent"
   },
   "download": {

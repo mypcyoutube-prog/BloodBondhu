@@ -44,3 +44,17 @@ export const noticesLimiter = wrap(
     message: jsonMessage('rate_limited', 'Too many notice actions, try again later')
   })
 );
+
+/* Deletion-OTP requests: daily cap per user (authenticated app flow) or per
+   IP (public web flow), on top of the per-phone caps inside the OTP service. */
+export const deletionOtpLimiter = wrap(
+  rateLimit({
+    windowMs: 24 * 60 * 60_000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req: Request): string =>
+      `deletion-otp:${req.user?.id ?? 'anon'}:${req.ip ?? 'unknown'}`,
+    message: jsonMessage('otp_daily_limit', 'Daily message limit reached. Try again tomorrow.')
+  })
+);

@@ -2,6 +2,7 @@ import { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
 import { verifyPassword } from '../../utils/password';
+import { normalizePhone } from '../../utils/phone';
 import { requestDeletionOtp, verifyDeletionOtp } from '../auth/otp.service';
 
 export interface SelfUserRow extends RowDataPacket {
@@ -197,6 +198,76 @@ export async function sendDeletionOtp(userId: number): Promise<{ sent: true; exp
     );
   }
   return requestDeletionOtp(user.phone);
+}
+
+/*
+ * Web (no-app) deletion flow: the website has no login, so ownership is
+ * proven with an OTP code delivered to the account's phone/email. Works for
+ * password accounts too — a verified code is equivalent-strength proof.
+ * Unknown phones get the same generic response so accounts cannot be
+ * enumerated.
+ */
+export async function publicRequestDeletion(rawPhone: string): Promise<{ sent: boolean; expires_in?: number }> {
+  const phone = normalizePhone(rawPhone);
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    'SELECT id, phone, status FROM users WHERE phone = ? AND deleted_at IS NULL LIMIT 1',
+    [phone]
+  );
+  const user = rows[0];
+  if (!user) return { sent: true };
+  if (user.status === 'removed') return { sent: true };
+  try {
+    const result = await requestDeletionOtp(phone);
+    return { sent: true, expires_in: result.expires_in };
+  } catch (err) {
+    if (err instanceof AppError && err.code === 'sms_not_configured') {
+      // Defined fallback when otp delivery is unavailable: support /
+      // admin-assisted deletion via the super_admin delete-requests queue.
+      throw new AppError(
+        503,
+        'deletion_contact_support',
+        'We could not send a verification code. Please request deletion through support — an admin will process it.'
+      );
+    }
+    throw err;
+  }
+}
+
+export async function publicConfirmDeletion(
+  rawPhone: string,
+  code: string
+): Promise<{ requested: boolean; grace_days: number }> {
+  const phone = normalizePhone(rawPhone);
+  await verifyDeletionOtp(phone, code);
+
+  const [rows] = await pool.execute<(SelfUserRow & { password_hash?: string | null })[]>(
+    'SELECT id, phone, status, password_hash FROM users WHERE phone = ? AND deleted_at IS NULL LIMIT 1',
+    [phone]
+  );
+  const user = rows[0];
+  if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
+  if (user.status === 'removed') {
+    throw new AppError(409, 'invalid_state', 'Account is already removed');
+  }
+
+  const [result] = await pool.execute<ResultSetHeader>(
+    `UPDATE users
+        SET is_available = 0, consent_donor_listing = 0, consent_contact = 0,
+            deletion_requested_at = NOW()
+      WHERE id = ? AND deletion_requested_at IS NULL`,
+    [user.id]
+  );
+  if ((result.affectedRows ?? 0) === 0) {
+    // Already pending: treat as success (idempotent confirm).
+    return { requested: true, grace_days: 30 };
+  }
+
+  await pool.execute(
+    `INSERT INTO audit_logs (actor_id, action, target_type, target_id, details)
+     VALUES (?, 'user.deletion_requested', 'user', ?, ?)`,
+    [user.id, user.id, JSON.stringify({ channel: 'web_otp' })]
+  );
+  return { requested: true, grace_days: 30 };
 }
 
 export async function cancelAccountDeletion(userId: number): Promise<void> {

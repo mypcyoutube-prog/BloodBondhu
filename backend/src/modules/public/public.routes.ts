@@ -2,7 +2,9 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { validate } from '../../middleware/validate';
+import { deletionOtpLimiter } from '../../middleware/rateLimit';
 import { ok } from '../../utils/response';
+import { publicConfirmDeletion, publicRequestDeletion } from '../users/users.service';
 import {
   publicRequests,
   publicRequestDetail,
@@ -81,6 +83,34 @@ router.get(
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as { district_id?: number; days: number };
     ok(res, { items: await publicEvents(q) });
+  })
+);
+
+const phoneSchema = z.object({ phone: z.string().trim().min(6).max(20) });
+const phoneOtpSchema = z.object({
+  phone: z.string().trim().min(6).max(20),
+  otp: z.string().trim().regex(/^\d{4,8}$/)
+});
+
+/* Web (no-app) account deletion: ownership is proven with an OTP code sent
+   to the account's phone/email. Password accounts can also confirm here —
+   a verified code is equivalent-strength proof of ownership. */
+router.post(
+  '/delete-account/request',
+  deletionOtpLimiter,
+  validate(phoneSchema),
+  asyncHandler(async (req, res) => {
+    ok(res, await publicRequestDeletion((req.body as { phone: string }).phone));
+  })
+);
+
+router.post(
+  '/delete-account/confirm',
+  deletionOtpLimiter,
+  validate(phoneOtpSchema),
+  asyncHandler(async (req, res) => {
+    const { phone, otp } = req.body as { phone: string; otp: string };
+    ok(res, await publicConfirmDeletion(phone, otp));
   })
 );
 

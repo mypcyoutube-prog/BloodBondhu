@@ -36,6 +36,7 @@ export interface UserRow extends RowDataPacket {
   is_verified: number;
   status: string;
   password_hash?: string | null;
+  deletion_requested_at?: Date | string | null;
   deleted_at: Date | null;
   created_at: Date;
 }
@@ -65,6 +66,8 @@ export interface PublicUser {
   last_donation_date: string | null;
   is_available: boolean;
   is_verified: boolean;
+  has_password: boolean;
+  deletion_requested_at: string | null;
   roles: RoleSnapshot[];
 }
 
@@ -93,6 +96,13 @@ function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
           : user.last_donation_date.toISOString().slice(0, 10),
     is_available: user.is_available === 1,
     is_verified: user.is_verified === 1,
+    has_password: Boolean(user.password_hash),
+    deletion_requested_at:
+      user.deletion_requested_at == null
+        ? null
+        : typeof user.deletion_requested_at === 'string'
+          ? user.deletion_requested_at
+          : new Date(user.deletion_requested_at).toISOString(),
     roles
   };
 }

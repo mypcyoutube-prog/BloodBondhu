@@ -103,10 +103,13 @@ class _BloodAppState extends ConsumerState<BloodApp> {
       final becameAuthenticated =
           next.isAuthenticated && previous?.isAuthenticated != true;
       if (becameAuthenticated) {
+        // A fresh login always starts unblocked, even if a previous session
+        // was suspended/removed.
         accountBlockedNotifier.value = null;
         ref.read(unreadCountProvider.notifier).refresh();
       } else if (!next.isAuthenticated && previous?.isAuthenticated == true) {
-        accountBlockedNotifier.value = null;
+        // Keep the blocked gate on logout: a suspended/removed session ends
+        // with a failed refresh + logout, and the blocking screen must stay.
         ref.read(unreadCountProvider.notifier).clear();
       }
     });

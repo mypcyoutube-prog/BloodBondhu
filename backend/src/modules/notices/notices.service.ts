@@ -436,7 +436,7 @@ export async function create(
     ip: actor.ip
   });
 
-  if (status === 'published') {
+  if (status === 'published' && data.send_push !== false) {
     await pushIfUrgent(id);
   }
   const [rows] = await pool.execute<NoticeRow[]>('SELECT * FROM notices WHERE id = ?', [id]);

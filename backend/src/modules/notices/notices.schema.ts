@@ -63,6 +63,7 @@ export const createSchema = z
     union_id: z.coerce.number().int().positive().nullable().optional(),
     image_url: z.string().trim().max(500).optional(),
     is_pinned: z.coerce.boolean().default(false),
+    send_push: z.coerce.boolean().default(true),
     status: z.enum(['draft', 'published']).default('published'),
     starts_at: z.coerce.date().optional(),
     expires_at: z.coerce.date().nullable().optional()

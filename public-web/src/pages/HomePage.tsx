@@ -86,11 +86,6 @@ export function HomePage() {
 
   return (
     <div className="space-y-10">
-      <div className="space-y-3 pb-6">
-        <NoticeBannerBar />
-        <NoticeTicker />
-      </div>
-
       <section className="rounded-2xl bg-gradient-to-b from-primary-50 to-white p-8 text-center">
         <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">{t('home.heroTitle')}</h1>
         <p className="mx-auto mt-3 max-w-xl text-gray-600">{t('home.heroSubtitle')}</p>
@@ -106,6 +101,11 @@ export function HomePage() {
           </a>
         </div>
       </section>
+
+      <div className="space-y-3">
+        <NoticeBannerBar />
+        <NoticeTicker />
+      </div>
 
       <section>
         <div className="mb-3 flex items-center justify-between">

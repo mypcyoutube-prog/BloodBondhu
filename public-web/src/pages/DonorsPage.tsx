@@ -166,12 +166,6 @@ export function DonorsPage() {
         </div>
       </Card>
 
-      {meta?.widened ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-          {meta.searched_level === 'upazila' ? t('donors.widenedUnion') : t('donors.widenedUpazila')}
-        </div>
-      ) : null}
-
       {revealError ? <p className="text-sm text-destructive text-red-600">{revealError}</p> : null}
 
       {donors.isLoading ? (

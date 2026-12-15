@@ -11,7 +11,8 @@
     "download": "Download App",
     "login": "Log in",
     "account": "My account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "notices": "Notices"
   },
   "home": {
     "heroTitle": "One donation, one life",
@@ -47,7 +48,10 @@
     "compatReceive": "Who can receive from whom",
     "volunteerTitle": "Become a volunteer",
     "volunteerBody": "Want to help organize donations in your area? Apply now.",
-    "volunteerCta": "Apply to volunteer"
+    "volunteerCta": "Apply to volunteer",
+    "noticesTitle": "Notices and news",
+    "hospitalsTitle": "Hospitals & blood banks",
+    "eventsTitle": "Upcoming events / camps"
   },
   "donors": {
     "title": "Find a donor",
@@ -301,5 +305,20 @@
     "address": "Village / area (optional)",
     "review": "Review your information",
     "phoneVerified": "Your mobile number has been verified"
+  },
+  "notices": {
+    "title": "Notices & news",
+    "empty": "No notices now",
+    "readMore": "Read more",
+    "viewAll": "All notices",
+    "type_general": "General",
+    "type_urgent": "Urgent",
+    "type_event": "Event",
+    "type_safety": "Safety",
+    "scope_national": "National",
+    "scope_district": "District",
+    "scope_upazila": "Upazila",
+    "scope_union": "Union",
+    "filterDistrict": "District"
   }
 }

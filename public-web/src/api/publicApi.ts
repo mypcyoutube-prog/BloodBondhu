@@ -36,6 +36,20 @@ export interface PublicHospital {
   upazila_en: string | null;
 }
 
+export interface PublicNotice {
+  id: number;
+  title: string;
+  body: string;
+  type: 'general' | 'urgent' | 'event' | 'safety';
+  scope_level: 'national' | 'district' | 'upazila' | 'union';
+  district_id: number | null;
+  image_url: string | null;
+  is_pinned: number;
+  starts_at: string;
+  expires_at: string | null;
+  created_at: string;
+}
+
 export interface PublicEvent {
   id: number;
   title: string;
@@ -111,6 +125,14 @@ export const publicApi = createApi({
         url: `/public/hospitals${toQuery(params)}`,
       })
     }),
+    notices: builder.query<
+      { items: PublicNotice[] },
+      { district_id?: number; limit?: number }
+    >({
+      query: (params) => ({
+        url: `/public/notices${toQuery(params)}`,
+      })
+    }),
     events: builder.query<{ items: PublicEvent[] }, { district_id?: number; days?: number }>({
       query: (params) => ({
         url: `/public/events${toQuery(params)}`,
@@ -157,6 +179,7 @@ export const {
   useRequestsQuery,
   useRequestQuery,
   useHospitalsQuery,
+  useNoticesQuery,
   useEventsQuery,
   useDistrictsQuery,
   useUpazilasQuery,

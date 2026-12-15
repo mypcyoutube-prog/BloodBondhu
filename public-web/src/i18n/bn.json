@@ -11,7 +11,8 @@
     "download": "অ্যাপ ডাউনলোড",
     "login": "লগইন",
     "account": "আমার অ্যাকাউন্ট",
-    "logout": "লগ আউট"
+    "logout": "লগ আউট",
+    "notices": "নোটিশ"
   },
   "home": {
     "heroTitle": "একটি রক্তদান, একটি জীবন",
@@ -47,7 +48,10 @@
     "compatReceive": "কে কার কাছ থেকে রক্ত নিতে পারবে",
     "volunteerTitle": "স্বেচ্ছাসেবক হোন",
     "volunteerBody": "আপনার এলাকায় রক্তদানের আয়োজনে সাহায্য করতে চাইলে এখনই আবেদন করুন।",
-    "volunteerCta": "স্বেচ্ছাসেবক আবেদন"
+    "volunteerCta": "স্বেচ্ছাসেবক আবেদন",
+    "noticesTitle": "নোটিশ ও খবর",
+    "hospitalsTitle": "হাসপাতাল ও রক্তব্যাংক",
+    "eventsTitle": "আসন্ন ইভেন্ট / ক্যাম্প"
   },
   "donors": {
     "title": "ডোনার খুঁজুন",
@@ -301,5 +305,20 @@
     "address": "গ্রাম / এলাকা (ঐচ্ছিক)",
     "review": "আপনার তথ্য যাচাই করুন",
     "phoneVerified": "আপনার মোবাইল নম্বর যাচাই হয়ে গেছে"
+  },
+  "notices": {
+    "title": "নোটিশ ও খবর",
+    "empty": "এখন কোনো নোটিশ নেই",
+    "readMore": "আরও পড়ুন",
+    "viewAll": "সব নোটিশ",
+    "type_general": "সাধারণ",
+    "type_urgent": "জরুরি",
+    "type_event": "ইভেন্ট",
+    "type_safety": "নিরাপত্তা",
+    "scope_national": "জাতীয়",
+    "scope_district": "জেলা",
+    "scope_upazila": "উপজেলা",
+    "scope_union": "ইউনিয়ন",
+    "filterDistrict": "জেলা"
   }
 }

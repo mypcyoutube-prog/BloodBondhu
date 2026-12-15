@@ -11,6 +11,7 @@ const LINKS = [
   { to: '/donors', key: 'nav.donors' },
   { to: '/requests', key: 'nav.requests' },
   { to: '/hospitals', key: 'nav.hospitals' },
+  { to: '/notices', key: 'nav.notices' },
   { to: '/events', key: 'nav.events' },
   { to: '/learn', key: 'nav.learn' },
   { to: '/about', key: 'nav.about' }

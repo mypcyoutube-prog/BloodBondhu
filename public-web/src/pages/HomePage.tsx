@@ -3,17 +3,19 @@ import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   Droplet,
+  MapPin,
   HandHeart,
   Smartphone,
   UserPlus,
   Users
 } from 'lucide-react';
-import { useStatsQuery, useRequestsQuery } from '@/api/publicApi';
+import { useStatsQuery, useRequestsQuery, useNoticesQuery, useHospitalsQuery, useEventsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { SITE_URL, PLAY_STORE_URL } from '@/lib/constants';
 import { useSession } from '@/app/hooks';
 import { formatNumber, timeAgo } from '@/lib/utils';
 import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import { NoticeCard, noticeDateLabel } from '@/components/NoticeCard';
 import { BloodGroupPicker, LocationCascade } from '@/components/LocationCascade';
 import * as React from 'react';
 
@@ -34,6 +36,9 @@ export function HomePage() {
   const session = useSession();
   const stats = useStatsQuery();
   const urgent = useRequestsQuery({ is_urgent: true, limit: 5 });
+  const notices = useNoticesQuery({ limit: 3 });
+  const previewHospitals = useHospitalsQuery({ limit: 3 });
+  const previewEvents = useEventsQuery({ days: 60 });
 
   const [blood, setBlood] = React.useState('');
   const [districtId, setDistrictId] = React.useState<number | null>(null);
@@ -176,6 +181,83 @@ export function HomePage() {
             {t('requests.loginToContact')} — <Link to="/login" className="text-primary hover:underline">{t('nav.login')}</Link>
           </p>
         ) : null}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.noticesTitle')}</h2>
+          <Link to="/notices" className="text-sm text-primary hover:underline">
+            {t('notices.viewAll')}
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {notices.isLoading
+            ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
+            : (notices.data?.items ?? []).map((n) => (
+                <NoticeCard key={n.id} notice={n} lang={lang} linkTo={`/notices/${n.id}`} compact />
+              ))}
+        </div>
+        {!notices.isLoading && (notices.data?.items ?? []).length === 0 ? (
+          <EmptyState title={t('notices.empty')} />
+        ) : null}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.hospitalsTitle')}</h2>
+          <Link to="/hospitals" className="text-sm text-primary hover:underline">
+            {t('common.viewAll')}
+          </Link>
+        </div>
+        {previewHospitals.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : (previewHospitals.data?.items ?? []).length === 0 ? (
+          <EmptyState title={t('hospitals.empty')} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(previewHospitals.data?.items ?? []).map((h) => (
+              <Link key={h.id} to="/hospitals" className="block">
+                <Card className="flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+                  <MapPin className="h-5 w-5 shrink-0 text-primary" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {lang === 'bn' && h.name_bn ? h.name_bn : h.name}
+                    </p>
+                    <p className="truncate text-xs text-gray-500">
+                      {t(`hospitals.${h.type}`, h.type)}
+                    </p>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.eventsTitle')}</h2>
+          <Link to="/events" className="text-sm text-primary hover:underline">
+            {t('common.viewAll')}
+          </Link>
+        </div>
+        {previewEvents.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : (previewEvents.data?.items ?? []).length === 0 ? (
+          <EmptyState title={t('events.empty')} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(previewEvents.data?.items ?? []).slice(0, 3).map((e) => (
+              <Link key={e.id} to="/events" className="block">
+                <Card className="p-4 transition-shadow hover:shadow-md">
+                  <p className="truncate text-sm font-medium">{e.title}</p>
+                  <p className="truncate text-xs text-gray-500">{e.venue ?? ''}</p>
+                  <p className="mt-1 text-xs text-gray-500">{noticeDateLabel(e.starts_at, lang)}</p>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section>

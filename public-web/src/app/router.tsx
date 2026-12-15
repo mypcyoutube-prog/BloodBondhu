@@ -11,6 +11,8 @@ import { RequestDetailPage } from '@/pages/RequestDetailPage';
 import { RequestBloodPage } from '@/pages/RequestBloodPage';
 import { HospitalsPage } from '@/pages/HospitalsPage';
 import { EventsPage } from '@/pages/EventsPage';
+import { NoticesPage } from '@/pages/NoticesPage';
+import { NoticeDetailPage } from '@/pages/NoticeDetailPage';
 import { LearnPage } from '@/pages/LearnPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { VolunteerPage } from '@/pages/VolunteerPage';
@@ -62,6 +64,8 @@ export const router = createBrowserRouter([
       { path: '/request-blood', element: <RequestBloodPage /> },
       { path: '/hospitals', element: <HospitalsPage /> },
       { path: '/events', element: <EventsPage /> },
+      { path: '/notices', element: <NoticesPage /> },
+      { path: '/notices/:id', element: <NoticeDetailPage /> },
       { path: '/learn', element: <LearnPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/volunteer', element: <VolunteerPage /> },

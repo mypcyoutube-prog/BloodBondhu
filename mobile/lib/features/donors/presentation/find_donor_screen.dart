@@ -181,15 +181,6 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
     }
   }
 
-  String _widenedText(AppLocalizations l, DonorSearchMeta meta) {
-    final level = switch (meta.searchedLevel) {
-      'union' => l.levelUnion,
-      'upazila' => l.levelUpazila,
-      _ => l.levelDistrict,
-    };
-    return l.widenedBanner(level);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -251,23 +242,7 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
           const SizedBox(height: 12),
           if (_error)
             ErrorState(message: l.errorNetwork, onRetry: _search)
-          else if (_meta != null && _meta!.widened)
-            Container(
-              padding: const EdgeInsets.all(12),
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade100,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.travel_explore, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(_widenedText(l, _meta!))),
-                ],
-              ),
-            ),
-          if (_results.isEmpty && !_error && !_searching && _meta != null)
+          else if (_results.isEmpty && !_error && !_searching && _meta != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Column(

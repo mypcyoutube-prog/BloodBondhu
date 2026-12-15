@@ -125,7 +125,7 @@ describe('DonorsPage privacy', () => {
     expect(telLink.getAttribute('href')).toBe('tel:+8801712345678');
   });
 
-  it('shows the auto-widen banner when the backend widened the search', () => {
+  it('never shows the auto-widen banner', () => {
     vi.mocked(useDonorsQuery).mockReturnValueOnce({
       data: {
         items: [],
@@ -134,6 +134,7 @@ describe('DonorsPage privacy', () => {
       isLoading: false
     } as never);
     renderPage();
-    expect(screen.getByText(/পুরো উপজেলা দেখানো হচ্ছে/)).toBeInTheDocument();
+    expect(screen.queryByText(/দেখানো হচ্ছে/)).not.toBeInTheDocument();
+    expect(screen.getByText(/কোনো ডোনার পাওয়া যায়নি/)).toBeInTheDocument();
   });
 });

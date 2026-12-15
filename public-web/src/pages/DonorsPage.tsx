@@ -72,7 +72,6 @@ export function DonorsPage() {
   );
 
   const items = donors.data?.items ?? [];
-  const meta = donors.data?.meta;
 
   const call = async (d: DonorResult) => {
     setRevealError(null);
@@ -175,12 +174,6 @@ export function DonorsPage() {
         </div>
       </Card>
 
-      {meta?.widened ? (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-          {meta.searched_level === 'upazila' ? t('donors.widenedUnion') : t('donors.widenedUpazila')}
-        </div>
-      ) : null}
-
       {revealError ? <p className="text-sm text-destructive text-red-600">{revealError}</p> : null}
 
       {donors.isLoading ? (
@@ -249,7 +242,7 @@ export function DonorsPage() {
         </div>
       )}
 
-      {items.length > 0 && items.length < (meta?.total ?? 0) ? (
+      {items.length > 0 && items.length < (donors.data?.meta?.total ?? 0) ? (
         <div className="text-center">
           <Button variant="outline" onClick={() => setPage(page + 1)}>
             {formatNumber(page + 1, lang)}

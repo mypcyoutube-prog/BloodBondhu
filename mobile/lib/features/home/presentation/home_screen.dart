@@ -798,7 +798,7 @@ class _DistrictDropdownState extends ConsumerState<_DistrictDropdown> {
     return FutureBuilder<List<District>>(
       future: _future,
       builder: (context, snap) {
-        final items = snap.data ?? const <District>[];
+        final items = List<District>.of(snap.data ?? const <District>[]);
         items.sort((a, b) => (widget.bangla ? a.nameBn : a.nameEn)
             .compareTo(widget.bangla ? b.nameBn : b.nameEn));
         return DropdownButtonFormField<int>(

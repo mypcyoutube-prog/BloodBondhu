@@ -9,13 +9,14 @@ import {
   UserPlus,
   Users
 } from 'lucide-react';
-import { useStatsQuery, useRequestsQuery, useNoticesQuery, useHospitalsQuery, useEventsQuery } from '@/api/publicApi';
+import { useStatsQuery, useRequestsQuery, useHospitalsQuery, useEventsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { SITE_URL, PLAY_STORE_URL } from '@/lib/constants';
 import { useSession } from '@/app/hooks';
 import { formatNumber, timeAgo } from '@/lib/utils';
 import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
-import { NoticeCard, noticeDateLabel } from '@/components/NoticeCard';
+import { noticeDateLabel } from '@/components/NoticeCard';
+import { NoticeCardsSlider } from '@/components/NoticeCardsSlider';
 import { NoticeBannerBar, NoticeTicker } from '@/components/NoticeBar';
 import { BloodGroupPicker, LocationCascade } from '@/components/LocationCascade';
 import * as React from 'react';
@@ -37,7 +38,6 @@ export function HomePage() {
   const session = useSession();
   const stats = useStatsQuery();
   const urgent = useRequestsQuery({ is_urgent: true, limit: 5 });
-  const notices = useNoticesQuery({ display: 'none', limit: 6 });
   const previewHospitals = useHospitalsQuery({ limit: 3 });
   const previewEvents = useEventsQuery({ days: 60 });
 
@@ -114,19 +114,7 @@ export function HomePage() {
             {t('notices.viewAll')}
           </Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {notices.isLoading
-            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
-            : (notices.data?.items ?? [])
-                .filter((n) => !n.display_mode || n.display_mode === 'none')
-                .map((n) => (
-                  <NoticeCard key={n.id} notice={n} lang={lang} linkTo={`/notices/${n.id}`} compact />
-                ))}
-        </div>
-        {!notices.isLoading &&
-        (notices.data?.items ?? []).filter((n) => !n.display_mode || n.display_mode === 'none').length === 0 ? (
-          <EmptyState title={t('notices.empty')} />
-        ) : null}
+        <NoticeCardsSlider lang={lang} />
       </section>
 
       <section>

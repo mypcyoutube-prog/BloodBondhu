@@ -37,11 +37,34 @@ Widget _blockHeader(BuildContext context, String title, VoidCallback? onSeeAll, 
 
 /* ---------------------------- notice board block --------------------------- */
 
-class HomeNoticesBlock extends ConsumerWidget {
+class HomeNoticesBlock extends ConsumerStatefulWidget {
   const HomeNoticesBlock({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeNoticesBlock> createState() => _HomeNoticesBlockState();
+}
+
+class _HomeNoticesBlockState extends ConsumerState<HomeNoticesBlock> {
+  Timer? _timer;
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startRotation(int count) {
+    _timer?.cancel();
+    if (count < 2) return;
+    _timer = Timer.periodic(_barRotateDuration, (_) {
+      if (!mounted) return;
+      setState(() => _index = (_index + 1) % count);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final async = ref.watch(homeNoticesProvider);
     final unread = ref.watch(unreadNoticesProvider).value ?? 0;
@@ -53,7 +76,7 @@ class HomeNoticesBlock extends ConsumerWidget {
         async.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: ShimmerLoader(height: 96, count: 2),
+            child: ShimmerLoader(height: 96, count: 1),
           ),
           error: (_, __) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -80,18 +103,52 @@ class HomeNoticesBlock extends ConsumerWidget {
                 ),
               );
             }
-            return Column(
-              children: [
-                for (final notice in data.items)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            final items = data.items;
+            WidgetsBinding.instance.addPostFrameCallback((_) => _startRotation(items.length));
+            final notice = items[_index % items.length];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  AnimatedSwitcher(
+                    duration: _barSlideDuration,
+                    transitionBuilder: (child, animation) {
+                      final slide = Tween<Offset>(
+                        begin: const Offset(1, 0),
+                        end: Offset.zero,
+                      ).animate(animation);
+                      return SlideTransition(position: slide, child: child);
+                    },
                     child: NoticeCard(
+                      key: ValueKey(notice.id),
                       notice: notice,
                       showUnreadDot: unread > 0,
                       onTap: () => context.push('/notices/${notice.id}'),
                     ),
                   ),
-              ],
+                  if (items.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            Container(
+                              width: 6,
+                              height: 6,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i == _index % items.length
+                                    ? AppColors.primary
+                                    : AppColors.border,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             );
           },
         ),

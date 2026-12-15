@@ -32,7 +32,9 @@ export function DonorsPage() {
   );
   const [sadar, setSadar] = React.useState<'' | 'district' | 'upazila'>('');
   const [onlyAvailable, setOnlyAvailable] = React.useState(true);
-  const [submitted, setSubmitted] = React.useState(false);
+  const [submitted, setSubmitted] = React.useState(
+    () => !!params.get('blood_group') && !!params.get('district_id')
+  );
   const [page, setPage] = React.useState(1);
 
   useSeo({

@@ -61,7 +61,7 @@ export function DonorsPage() {
       sadar: sadar || undefined,
       available: onlyAvailable ? 1 : 0,
       eligible_only: 1,
-      widen: 1,
+      widen: 0,
       page,
       limit: 20
     },

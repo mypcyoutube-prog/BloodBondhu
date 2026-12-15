@@ -26,4 +26,7 @@ router.post('/users/:id/unsuspend', requireRole('super_admin', 'district_leader'
 
 router.post('/users/:id/delete-request', requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'), validate(idParamSchema, 'params'), validate(deleteRequestSchema), ctrl.requestDelete);
 
+// super_admin only (service enforces it too): issue a temporary password.
+router.post('/users/:id/temporary-password', requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'), validate(idParamSchema, 'params'), ctrl.tempPassword);
+
 export default router;

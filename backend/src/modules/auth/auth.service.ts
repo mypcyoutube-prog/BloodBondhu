@@ -10,6 +10,7 @@ import {
   generateRefreshToken,
   persistRefreshToken,
   revokeAllForUser,
+  revokeOthersForUser,
   revokeRefreshToken,
   rotateRefreshToken,
   signAccessToken,
@@ -267,15 +268,99 @@ export async function devLogin(rawPhone: string, deviceInfo?: string) {
   return issueSession(user, deviceInfo);
 }
 
-export async function passwordLogin(rawPhone: string, password: string, deviceInfo?: string) {
+const LOCKOUT_WINDOW_MINUTES = 15;
+const LOCKOUT_MAX_PHONE_FAILURES = 5;
+const LOCKOUT_MAX_IP_FAILURES = 20;
+
+async function recordLoginFailure(phone: string | null, ip: string | null): Promise<void> {
+  await pool.execute(
+    'INSERT INTO login_attempts (phone, ip, success) VALUES (?, ?, 0)',
+    [phone, ip]
+  );
+}
+
+async function clearLoginFailures(phone: string): Promise<void> {
+  await pool.execute('DELETE FROM login_attempts WHERE phone = ?', [phone]);
+}
+
+async function assertNotLocked(phone: string, ip: string | null): Promise<void> {
+  const [phoneRows] = await pool.execute<RowDataPacket[]>(
+    `SELECT COUNT(*) AS n FROM login_attempts
+      WHERE success = 0 AND phone = ? AND created_at > DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
+    [phone, LOCKOUT_WINDOW_MINUTES]
+  );
+  if (Number(phoneRows[0]?.n ?? 0) >= LOCKOUT_MAX_PHONE_FAILURES) {
+    throw new AppError(
+      429,
+      'account_locked',
+      `Too many failed attempts. Try again in ${LOCKOUT_WINDOW_MINUTES} minutes.`
+    );
+  }
+  if (ip) {
+    const [ipRows] = await pool.execute<RowDataPacket[]>(
+      `SELECT COUNT(*) AS n FROM login_attempts
+        WHERE success = 0 AND ip = ? AND created_at > DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
+      [ip, LOCKOUT_WINDOW_MINUTES]
+    );
+    if (Number(ipRows[0]?.n ?? 0) >= LOCKOUT_MAX_IP_FAILURES) {
+      throw new AppError(
+        429,
+        'account_locked',
+        `Too many failed attempts from this network. Try again in ${LOCKOUT_WINDOW_MINUTES} minutes.`
+      );
+    }
+  }
+}
+
+export async function passwordLogin(
+  rawPhone: string,
+  password: string,
+  deviceInfo?: string,
+  ip?: string | null
+) {
   const phone = normalizePhone(rawPhone);
+  await assertNotLocked(phone, ip ?? null);
   const user = await findUserByPhone(phone);
   if (!user || !verifyPassword(password, user.password_hash)) {
+    await recordLoginFailure(phone, ip ?? null);
     throw new AppError(401, 'invalid_credentials', 'Phone or password is incorrect.');
   }
+  await clearLoginFailures(phone);
   assertLoginAllowed(user);
   return issueSession(user, deviceInfo);
 }
 
 export const adminLogin = passwordLogin;
 export const login = passwordLogin;
+
+/*
+ * Change password: requires the current password, keeps the calling device
+ * signed in and signs out every other device.
+ */
+export async function changePassword(
+  userId: number,
+  currentPassword: string,
+  newPassword: string,
+  keepRefreshToken?: string
+): Promise<{ changed: true }> {
+  const user = await findUserById(userId);
+  if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
+  if (!user.password_hash || !verifyPassword(currentPassword, user.password_hash)) {
+    throw new AppError(401, 'invalid_credentials', 'Current password is incorrect.');
+  }
+  if (verifyPassword(newPassword, user.password_hash)) {
+    throw new AppError(422, 'password_unchanged', 'The new password must be different.');
+  }
+
+  await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [
+    hashPassword(newPassword),
+    userId
+  ]);
+
+  if (keepRefreshToken) {
+    await revokeOthersForUser(userId, keepRefreshToken);
+  } else {
+    await revokeAllForUser(userId);
+  }
+  return { changed: true };
+}

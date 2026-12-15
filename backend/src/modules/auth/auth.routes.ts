@@ -6,7 +6,9 @@ import { validate } from '../../middleware/validate';
 import * as ctrl from './auth.controller';
 import {
   adminLoginSchema,
+  changePasswordSchema,
   devLoginSchema,
+  forgotPasswordSchema,
   fcmTokenSchema,
   loginSchema,
   logoutSchema,
@@ -14,6 +16,7 @@ import {
   otpVerifySchema,
   refreshSchema,
   registerSchema,
+  resetPasswordSchema,
   verifyTokenSchema
 } from './auth.schema';
 
@@ -26,6 +29,12 @@ router.post('/logout', authLimiter, validate(logoutSchema), ctrl.logout);
 router.post('/logout-all', authenticate, ctrl.logoutAll);
 router.post('/fcm-token', authenticate, validate(fcmTokenSchema), ctrl.saveFcmToken);
 router.get('/me', authenticate, ctrl.me);
+
+// Password self-service: reset needs an SMS OTP (otp_enabled must be on);
+// change-password always works with the current password.
+router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), ctrl.forgotPassword);
+router.post('/reset-password', authLimiter, validate(resetPasswordSchema), ctrl.resetPassword);
+router.post('/change-password', authLimiter, authenticate, validate(changePasswordSchema), ctrl.changePassword);
 
 // Admin password login (owner): works in production without Firebase OTP.
 router.post('/admin-login', authLimiter, validate(adminLoginSchema), ctrl.adminLogin);

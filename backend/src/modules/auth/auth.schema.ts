@@ -8,6 +8,29 @@ const phoneField = z
     message: 'phone must be 01XXXXXXXXX or +8801XXXXXXXXX'
   });
 
+/*
+ * Shared password rule (app, web and server must agree):
+ * at least 8 chars, one letter and one digit, no common passwords.
+ * The server is the final judge.
+ */
+const COMMON_PASSWORDS = new Set([
+  'password', 'password1', 'password123', '12345678', '123456789',
+  '1234567890', 'qwerty123', 'qwertyui', 'abcdefgh', '11111111',
+  'iloveyou', 'sunshine', 'princess', 'bloodbd', 'bangladesh',
+  'rony12345', 'letmein1'
+]);
+
+export const passwordField = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(128, 'Password must be at most 128 characters')
+  .refine((v) => /[a-zA-Z]/.test(v) && /\d/.test(v), {
+    message: 'Password must contain at least one letter and one digit'
+  })
+  .refine((v) => !COMMON_PASSWORDS.has(v.toLowerCase()), {
+    message: 'This password is too common. Please choose another.'
+  });
+
 export const verifyTokenSchema = z.object({
   idToken: z.string().min(20, 'idToken is required'),
   deviceInfo: z.string().max(255).optional()
@@ -32,7 +55,7 @@ export const registerSchema = z
   .object({
     registrationToken: z.string().min(20).optional(),
     phone: phoneField.optional(),
-    password: z.string().min(8, 'Password must be at least 8 characters').max(128).optional(),
+    password: passwordField.optional(),
     name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
     blood_group: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
     gender: z.enum(['male', 'female', 'other']),
@@ -112,6 +135,22 @@ export const otpVerifySchema = z.object({
   phone: phoneField,
   code: z.string().regex(/^\d{6}$/, 'code must be 6 digits'),
   deviceInfo: z.string().max(255).optional()
+});
+
+export const forgotPasswordSchema = z.object({
+  phone: phoneField
+});
+
+export const resetPasswordSchema = z.object({
+  phone: phoneField,
+  code: z.string().regex(/^\d{6}$/, 'code must be 6 digits'),
+  new_password: passwordField
+});
+
+export const changePasswordSchema = z.object({
+  current_password: z.string().min(1, 'Current password is required').max(128),
+  new_password: passwordField,
+  keep_refresh_token: z.string().min(20).optional()
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

@@ -122,3 +122,13 @@ export async function revokeAllForUser(userId: number): Promise<void> {
   await pool.execute('UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [userId]);
 }
 
+/// Revokes every active session of the user except the given refresh token
+/// (used by change-password: the current device stays signed in).
+export async function revokeOthersForUser(userId: number, keepRawToken: string): Promise<void> {
+  const keepHash = hashToken(keepRawToken);
+  await pool.execute(
+    'UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL AND token_hash <> ?',
+    [userId, keepHash]
+  );
+}
+

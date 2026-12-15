@@ -1,6 +1,8 @@
+import crypto from 'crypto';
 import { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
+import { hashPassword } from '../../utils/password';
 import { writeAudit } from '../audit/audit';
 import { notify } from '../notifications/notify';
 import {
@@ -12,6 +14,7 @@ import {
   getActiveAssignments,
   hasAnyAccess
 } from '../roles/scope.service';
+import { revokeAllForUser } from '../auth/token.service';
 
 interface AdminUserRow extends RowDataPacket {
   id: number;
@@ -351,4 +354,43 @@ export async function requestUserDeletion(
     }
   );
   return { delete_request_id: result.insertId, status: 'pending' };
+}
+
+/*
+ * super_admin-only: sets a temporary password for a user and signs out all
+ * their devices. The plaintext password is returned ONCE to the admin and
+ * never stored or logged — the audit entry records only the action.
+ */
+export async function temporaryPassword(
+  actorId: number,
+  targetId: number,
+  ip?: string | null
+) {
+  const assignments = await requireMinRole(actorId, 'union_mod');
+  if (!assignments.some((a) => a.role === 'super_admin')) {
+    throw new AppError(403, 'forbidden', 'Only the owner can reset a password');
+  }
+  const target = await loadTargetUser(targetId);
+
+  const raw = crypto.randomBytes(6).toString('base64').replace(/[^a-zA-Z0-9]/g, '');
+  const password = `Bb${raw}7x`.slice(0, 12);
+  if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+    throw new AppError(500, 'generation_failed', 'Could not generate a temporary password');
+  }
+
+  await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [
+    hashPassword(password),
+    targetId
+  ]);
+  await revokeAllForUser(targetId);
+  await writeAudit({
+    actorId,
+    action: 'user.temporary_password_set',
+    targetType: 'user',
+    targetId,
+    details: { note: 'temporary password issued; value not logged' },
+    ip: ip ?? null
+  });
+
+  return { id: targetId, name: target.name, temporary_password: password };
 }

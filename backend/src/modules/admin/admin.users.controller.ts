@@ -5,6 +5,7 @@ import {
   listUsers,
   requestUserDeletion,
   suspendUser,
+  temporaryPassword,
   unsuspendUser,
   verifyUser
 } from './admin.users.service';
@@ -45,4 +46,8 @@ export const unsuspend = asyncHandler(async (req: Request, res: Response) => {
 export const requestDelete = asyncHandler(async (req: Request, res: Response) => {
   const { reason } = req.body as { reason: string };
   ok(res, await requestUserDeletion(req.user!.id, Number(req.params.id), reason, req.ip ?? null), 201);
+});
+
+export const tempPassword = asyncHandler(async (req: Request, res: Response) => {
+  ok(res, await temporaryPassword(req.user!.id, Number(req.params.id), req.ip ?? null));
 });

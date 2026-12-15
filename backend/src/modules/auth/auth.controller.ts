@@ -56,7 +56,28 @@ export const adminLogin = asyncHandler(async (req: Request, res: Response) => {
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const deviceInfo = req.get('user-agent') ?? undefined;
-  const result = await authService.login(req.body.phone, req.body.password, deviceInfo);
+  const result = await authService.login(req.body.phone, req.body.password, deviceInfo, req.ip ?? null);
+  ok(res, result);
+});
+
+export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
+  const result = await otpService.requestPasswordReset(req.body.phone);
+  ok(res, result);
+});
+
+export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
+  const result = await otpService.resetPassword(req.body.phone, req.body.code, req.body.new_password);
+  ok(res, result);
+});
+
+export const changePassword = asyncHandler(async (req: Request, res: Response) => {
+  const { current_password, new_password, keep_refresh_token } = req.body;
+  const result = await authService.changePassword(
+    req.user!.id,
+    current_password,
+    new_password,
+    keep_refresh_token
+  );
   ok(res, result);
 });
 

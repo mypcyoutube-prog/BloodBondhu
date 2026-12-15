@@ -3,13 +3,14 @@ import { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
 import { normalizePhone } from '../../utils/phone';
+import { hashPassword } from '../../utils/password';
 import { getSetting } from '../settings/settings.service';
 import {
   findUserByPhone,
   assertLoginAllowed,
   sessionForUser
 } from './auth.service';
-import { signRegistrationToken } from './token.service';
+import { revokeAllForUser, signRegistrationToken } from './token.service';
 
 const OTP_TTL_SECONDS = 300;
 const OTP_MAX_ATTEMPTS = 5;
@@ -65,14 +66,14 @@ async function sendSms(phone: string, message: string): Promise<void> {
   }
 }
 
-export async function requestOtp(rawPhone: string): Promise<{ sent: true; expires_in: number }> {
+export async function requestOtp(rawPhone: string, purpose: 'login' | 'reset' = 'login'): Promise<{ sent: true; expires_in: number }> {
   await assertOtpEnabled();
   const phone = normalizePhone(rawPhone);
 
   const [recent] = await pool.execute<RowDataPacket[]>(
     `SELECT COUNT(*) AS n FROM otp_codes
-     WHERE phone = ? AND created_at > DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
-    [phone, OTP_RESEND_WINDOW_MINUTES]
+     WHERE phone = ? AND purpose = ? AND created_at > DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
+    [phone, purpose, OTP_RESEND_WINDOW_MINUTES]
   );
   if (Number(recent[0]?.n ?? 0) >= OTP_RESEND_LIMIT) {
     throw new AppError(429, 'otp_too_many_requests', 'Too many OTP requests. Try again later.');
@@ -80,19 +81,22 @@ export async function requestOtp(rawPhone: string): Promise<{ sent: true; expire
 
   const code = generateCode();
   await pool.execute<ResultSetHeader>(
-    'DELETE FROM otp_codes WHERE phone = ?',
-    [phone]
+    'DELETE FROM otp_codes WHERE phone = ? AND purpose = ?',
+    [phone, purpose]
   );
   await pool.execute<ResultSetHeader>(
-    `INSERT INTO otp_codes (phone, code_hash, expires_at)
-     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))`,
-    [phone, hashCode(phone, code), OTP_TTL_SECONDS]
+    `INSERT INTO otp_codes (phone, purpose, code_hash, expires_at)
+     VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))`,
+    [phone, purpose, hashCode(phone, code), OTP_TTL_SECONDS]
   );
 
   try {
-    await sendSms(phone, `BloodBD verification code: ${code}. Valid for 5 minutes.`);
+    const text = purpose === 'reset'
+      ? `BloodBD password reset code: ${code}. Valid for 5 minutes.`
+      : `BloodBD verification code: ${code}. Valid for 5 minutes.`;
+    await sendSms(phone, text);
   } catch (err) {
-    await pool.execute('DELETE FROM otp_codes WHERE phone = ?', [phone]);
+    await pool.execute('DELETE FROM otp_codes WHERE phone = ? AND purpose = ?', [phone, purpose]);
     throw err;
   }
 
@@ -111,8 +115,8 @@ export async function verifyOtp(
   const phone = normalizePhone(rawPhone);
 
   const [rows] = await pool.execute<OtpRow[]>(
-    'SELECT id, phone, code_hash, attempts, expires_at FROM otp_codes WHERE phone = ? ORDER BY id DESC LIMIT 1',
-    [phone]
+    'SELECT id, phone, code_hash, attempts, expires_at FROM otp_codes WHERE phone = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
+    [phone, 'login']
   );
   const row = rows[0];
   if (!row || new Date(row.expires_at).getTime() < Date.now()) {
@@ -130,7 +134,7 @@ export async function verifyOtp(
     throw new AppError(401, 'otp_invalid', 'Wrong verification code.');
   }
 
-  await pool.execute('DELETE FROM otp_codes WHERE phone = ?', [phone]);
+  await pool.execute('DELETE FROM otp_codes WHERE phone = ? AND purpose = ?', [phone, 'login']);
 
   const user = await findUserByPhone(phone);
   if (!user) {
@@ -139,4 +143,66 @@ export async function verifyOtp(
   assertLoginAllowed(user);
   const session = await sessionForUser(user.id, deviceInfo);
   return { isNewUser: false as const, ...session };
+}
+
+/*
+ * Forgot password: sends a reset code. Generic behaviour — the response is
+ * identical whether or not the phone is registered, so accounts cannot be
+ * enumerated. Requires otp_enabled; when it is off the client shows a
+ * "contact support" message and super_admin can set a temporary password.
+ */
+export async function requestPasswordReset(rawPhone: string): Promise<{ sent: true; expires_in: number }> {
+  await assertOtpEnabled();
+  const phone = normalizePhone(rawPhone);
+  const user = await findUserByPhone(phone);
+  if (!user) {
+    // Do not reveal account existence; pretend everything is fine.
+    return { sent: true, expires_in: OTP_TTL_SECONDS };
+  }
+  return requestOtp(phone, 'reset');
+}
+
+export async function resetPassword(
+  rawPhone: string,
+  code: string,
+  newPassword: string
+): Promise<{ reset: true }> {
+  await assertOtpEnabled();
+  const phone = normalizePhone(rawPhone);
+
+  const [rows] = await pool.execute<OtpRow[]>(
+    'SELECT id, phone, code_hash, attempts, expires_at FROM otp_codes WHERE phone = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
+    [phone, 'reset']
+  );
+  const row = rows[0];
+  if (!row || new Date(row.expires_at).getTime() < Date.now()) {
+    throw new AppError(401, 'otp_expired', 'Reset code expired. Request a new one.');
+  }
+  if (row.attempts >= OTP_MAX_ATTEMPTS) {
+    await pool.execute('DELETE FROM otp_codes WHERE id = ?', [row.id]);
+    throw new AppError(401, 'otp_expired', 'Too many wrong attempts. Request a new code.');
+  }
+
+  const stored = Buffer.from(row.code_hash, 'hex');
+  const given = Buffer.from(hashCode(phone, code), 'hex');
+  if (stored.length !== given.length || !crypto.timingSafeEqual(stored, given)) {
+    await pool.execute('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?', [row.id]);
+    throw new AppError(401, 'otp_invalid', 'Wrong reset code.');
+  }
+
+  await pool.execute('DELETE FROM otp_codes WHERE id = ?', [row.id]);
+
+  const user = await findUserByPhone(phone);
+  if (!user) {
+    throw new AppError(404, 'user_not_found', 'No account exists for this phone.');
+  }
+  assertLoginAllowed(user);
+
+  await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [
+    hashPassword(newPassword),
+    user.id
+  ]);
+  // The password changed: every signed-in device must log in again.
+  await revokeAllForUser(user.id);
+  return { reset: true };
 }

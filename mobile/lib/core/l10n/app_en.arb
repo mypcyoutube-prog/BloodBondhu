@@ -92,7 +92,7 @@
   "privacyCollect": "We store: name, phone number, optional email, blood group, gender, birth date, district/upazila/union, availability, and your donation history on the platform.",
   "privacyPhone": "Your phone number is used for login (SMS or email OTP) and never shown on your public donor card. When you reveal a donor's number through a contact request, that reveal is logged on the server.",
   "privacyModerators": "Area moderators (union, upazila, district) can see the donor information you consented to share — name, blood group, area and availability — plus request details in their area, to manage urgent cases. Moderators never see your password. Every contact reveal is audited.",
-  "privacyRetention": "Deletion: requesting account deletion hides your profile immediately and permanently removes it after 30 days. Donation records and audit logs may be kept for accountability; donor listings and contact consents are cleared.",
+  "privacyRetention": "Deletion: requesting account deletion hides your profile immediately and permanently removes it after 30 days. After removal, personal data (phone number, name, photo, email, address, push token) is anonymized and the phone number becomes available for a new account; only non-identifying donation statistics and audit logs are kept for accountability. Donor listings and contact consents are cleared.",
   "privacyThirdParty": "SMS/OTP and push notifications are delivered through Google Firebase. We do not sell your data or use it for advertising.",
   "privacyRights": "You can review and edit your data in the profile screen, turn availability or notifications off at any time, or delete your account from Profile → Delete my account.",
   "terms": "Terms",
@@ -156,9 +156,9 @@
   "requestsInArea": "Requests in your area",
   "noRequests": "No requests right now",
   "noRequestsSubtitle": "Good news - no one needs blood in your area",
-  "statDonors": "Donors",
-  "statFulfilled": "Fulfilled",
-  "statDistricts": "Districts",
+  "statDonors": "Total donors",
+  "statFulfilled": "Fulfilled requests",
+  "statDistricts": "Districts covered",
   "areaFilter": "Area",
   "urgentOnly": "Urgent only",
   "filter": "Filter",
@@ -581,9 +581,6 @@
       }
     }
   },
-  "statDonors": "Total donors",
-  "statFulfilled": "Fulfilled requests",
-  "statDistricts": "Districts covered",
   "noticeTypeUrgent": "Urgent",
   "noticeTypeEvent": "Event",
   "noticeTypeSafety": "Safety",
@@ -595,5 +592,14 @@
   "noticeTickerLabel": "Notice",
   "hospitalTypeHospital": "Hospital",
   "hospitalTypeBloodBank": "Blood bank",
-  "hospitalTypeClinic": "Clinic"
+  "hospitalTypeClinic": "Clinic",
+  "accountRemovedTitle": "Account removed",
+  "accountRemovedBody": "This account has been removed after the 30-day deletion window. If you think this is a mistake, contact the BloodBD team.",
+  "deleteAccountOtpHint": "This account has no password. We will send a verification code to your phone to confirm.",
+  "deletionOtpSend": "Send code",
+  "deletionOtpSent": "Code sent",
+  "deletionOtpLabel": "Verification code",
+  "deletionOtpRequired": "Enter the verification code",
+  "deletionCancel": "Cancel deletion",
+  "deletionCancelled": "Account deletion cancelled. Welcome back!"
 }

@@ -152,14 +152,17 @@ class MaintenanceScreen extends StatelessWidget {
 /// of MaterialApp.
 VoidCallback? appGateRetry;
 
-/// Blocking screen for suspended accounts. Rendered above MaterialApp like
-/// the maintenance gate, so it uses the default (Bangla) strings directly.
-/// The appeal line comes from app-config `message` when available.
+/// Blocking screen for suspended (or removed) accounts. Rendered above
+/// MaterialApp like the maintenance gate, so it uses the default (Bangla)
+/// strings directly. The appeal line comes from app-config `message` when
+/// available. [removed] switches to the removed-account wording; it is set
+/// either from the session user or by the Dio 403 interceptor gate.
 class SuspendedScreen extends ConsumerWidget {
-  const SuspendedScreen({super.key, this.reason, this.appealContact});
+  const SuspendedScreen({super.key, this.reason, this.appealContact, this.removed = false});
 
   final String? reason;
   final String? appealContact;
+  final bool removed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -173,23 +176,25 @@ class SuspendedScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.block,
+                Icon(
+                  removed ? Icons.person_off : Icons.block,
                   size: 64,
-                  color: Color(0xFFC62828),
+                  color: const Color(0xFFC62828),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  l.suspendedTitle,
+                  removed ? l.accountRemovedTitle : l.suspendedTitle,
                   style: const TextStyle(
                       fontSize: 20, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  (reason != null && reason!.isNotEmpty)
-                      ? reason!
-                      : l.suspendedBody,
+                  removed
+                      ? l.accountRemovedBody
+                      : (reason != null && reason!.isNotEmpty)
+                          ? reason!
+                          : l.suspendedBody,
                   textAlign: TextAlign.center,
                 ),
                 if (appealContact != null && appealContact!.isNotEmpty) ...[

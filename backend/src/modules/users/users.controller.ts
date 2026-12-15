@@ -4,11 +4,13 @@ import { ok } from '../../utils/response';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { writeAudit } from '../audit/audit';
 import {
+  cancelAccountDeletion,
   findSelfUser,
   getPublicUser,
   listMyDonations,
   myBadges,
   requestAccountDeletion,
+  sendDeletionOtp,
   toPublicCard,
   updateProfile
 } from './users.service';
@@ -57,9 +59,33 @@ function poolUpdate(userId: number, fields: Record<string, unknown>): Promise<un
 }
 
 export const deleteMe = asyncHandler(async (req: Request, res: Response) => {
-  const { reason, password } = (req.body ?? {}) as { reason?: string; password?: string };
-  const result = await requestAccountDeletion(req.user!.id, reason, password);
+  const { reason, password, otp } = (req.body ?? {}) as {
+    reason?: string;
+    password?: string;
+    otp?: string;
+  };
+  const result = await requestAccountDeletion(req.user!.id, reason, password, otp);
   ok(res, result);
+});
+
+// Confirmation code for accounts without a password (OTP-login accounts).
+export const deletionOtp = asyncHandler(async (req: Request, res: Response) => {
+  ok(res, await sendDeletionOtp(req.user!.id));
+});
+
+// Login stays possible during the 30-day window; this cancels the pending
+// deletion and restores availability.
+export const deleteCancel = asyncHandler(async (req: Request, res: Response) => {
+  await cancelAccountDeletion(req.user!.id);
+  await writeAudit({
+    actorId: req.user!.id,
+    action: 'user.deletion_cancelled',
+    targetType: 'user',
+    targetId: req.user!.id,
+    details: {},
+    ip: req.ip ?? null
+  });
+  ok(res, { cancelled: true });
 });
 
 export const myDonations = asyncHandler(async (req: Request, res: Response) => {

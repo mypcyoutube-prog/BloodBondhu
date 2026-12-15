@@ -6,6 +6,7 @@ import * as ctrl from './users.controller';
 import {
   availabilitySchema,
   deleteAccountSchema,
+  deletionOtpSchema,
   idParamSchema,
   lastDonationSchema,
   updateProfileSchema
@@ -22,7 +23,9 @@ router.patch('/me', validate(updateProfileSchema), ctrl.patchMe);
 router.patch('/me/availability', validate(availabilitySchema), ctrl.patchAvailability);
 router.patch('/me/last-donation', validate(lastDonationSchema), ctrl.patchLastDonation);
 router.post('/me/photo', upload.single('photo'), ctrl.uploadPhoto);
+router.post('/me/deletion-otp', validate(deletionOtpSchema), ctrl.deletionOtp);
 router.delete('/me', validate(deleteAccountSchema), ctrl.deleteMe);
+router.post('/me/delete-cancel', ctrl.deleteCancel);
 router.get('/me/donations', ctrl.myDonations);
 router.get('/me/badges', ctrl.myBadgesHandler);
 router.get('/:id/public', validate(idParamSchema, 'params'), ctrl.getPublicUserHandler);

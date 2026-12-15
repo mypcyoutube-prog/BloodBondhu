@@ -16,6 +16,8 @@ class UserModel {
     required this.isAvailable,
     required this.isVerified,
     this.status = 'active',
+    this.hasPassword = true,
+    this.deletionRequestedAt,
   });
 
   final int id;
@@ -37,6 +39,14 @@ class UserModel {
   /// 'active' | 'suspended' — suspended users are blocked app-wide.
   final String status;
 
+  /// False for OTP-registered accounts: deletion confirms with a code, not
+  /// a password. Defaults to true so cached sessions stay password-first.
+  final bool hasPassword;
+
+  /// Non-null while the 30-day deletion window is running; the profile
+  /// screen shows the pending-deletion banner with a cancel action.
+  final DateTime? deletionRequestedAt;
+
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
         id: (json['id'] as num).toInt(),
         phone: json['phone'] as String,
@@ -56,6 +66,12 @@ class UserModel {
         isAvailable: _asBool(json['is_available'], fallback: true),
         isVerified: _asBool(json['is_verified']),
         status: (json['status'] as String?) ?? 'active',
+        hasPassword: json['has_password'] == null
+            ? true
+            : _asBool(json['has_password'], fallback: true),
+        deletionRequestedAt: json['deletion_requested_at'] == null
+            ? null
+            : DateTime.tryParse(json['deletion_requested_at'].toString()),
       );
 
   /// The API sends booleans for these flags; accept numbers/strings too so a
@@ -84,6 +100,8 @@ class UserModel {
         'last_donation_date': lastDonationDate?.toIso8601String(),
         'is_available': isAvailable ? 1 : 0,
         'is_verified': isVerified ? 1 : 0,
+        'has_password': hasPassword ? 1 : 0,
+        'deletion_requested_at': deletionRequestedAt?.toIso8601String(),
       };
 }
 

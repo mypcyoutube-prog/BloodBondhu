@@ -14,7 +14,7 @@ import {
 } from './auth.service';
 import { revokeAllForUser, signRegistrationToken } from './token.service';
 
-export type OtpPurpose = 'login' | 'reset';
+export type OtpPurpose = 'login' | 'reset' | 'deletion';
 export type OtpChannel = 'sms' | 'email';
 
 type OtpSettings = {
@@ -225,8 +225,7 @@ export async function verifyOtp(
  * Shared verification: expiry, attempt cap, constant-time hash compare.
  * Marks the row used on success so dashboard stats can compute a rate.
  */
-async function verifyCodeRow(phone: string, code: string, purpose: OtpPurpose): Promise<void> {
-  const settings = await otpSettings();
+async function verifyCodeRow(phone: string, code: string, purpose: OtpPurpose): Promise<void> {  const settings = await otpSettings();
 
   const [rows] = await pool.execute<OtpRow[]>(
     'SELECT id, phone, code_hash, attempts, expires_at FROM otp_codes WHERE phone = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
@@ -317,11 +316,27 @@ export async function resetPassword(
 }
 
 /*
+ * Account-deletion confirmation for accounts without a password: same rules
+ * as password reset — works whatever the otp_enabled switch is, rate limited
+ * by the shared caps, delivered via SMS gateway or the account's email.
+ */
+export async function requestDeletionOtp(rawPhone: string): Promise<{ sent: true; expires_in: number }> {
+  const settings = await otpSettings();
+  const phone = normalizePhone(rawPhone);
+  await assertNotRateLimited(phone, 'deletion', settings);
+  const user = await findUserByPhone(phone);
+  return storeAndSendCode(phone, user?.email ?? null, 'deletion', settings);
+}
+
+export async function verifyDeletionOtp(rawPhone: string, code: string): Promise<void> {
+  await verifyCodeRow(normalizePhone(rawPhone), code, 'deletion');
+}
+
+/*
  * Admin panel "Send test SMS": confirms the gateway settings in Settings
  * actually deliver before real users depend on them. Not rate-limited by
  * the OTP caps; the route is super_admin only and audit-logged.
- */
-export async function sendTestSms(rawPhone: string): Promise<{ sent: true }> {
+ */export async function sendTestSms(rawPhone: string): Promise<{ sent: true }> {
   const phone = normalizePhone(rawPhone);
   await sendSms(phone, 'BloodBD test SMS \u2014 gateway settings are working.');
   return { sent: true };

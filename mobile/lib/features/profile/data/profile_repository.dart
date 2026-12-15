@@ -68,22 +68,36 @@ class ProfileRepository {
 
   /// Returns the deletion start date and grace days so the UI can show
   /// the exact final-removal date (30 days after the request).
+  /// Confirmation: password for password accounts, OTP code for
+  /// passwordless (OTP-registered) accounts.
   Future<({DateTime requestedAt, int graceDays})> deleteAccount({
     String? reason,
-    required String password,
+    String? password,
+    String? otp,
   }) async {
     final data = await _client.request<Map<String, dynamic>>(
       'DELETE',
       '/users/me',
       body: {
         if (reason != null && reason.isNotEmpty) 'reason': reason,
-        'password': password,
+        if (password != null && password.isNotEmpty) 'password': password,
+        if (otp != null && otp.isNotEmpty) 'otp': otp,
       },
     );
     return (
       requestedAt: DateTime.tryParse(data['deletion_requested_at'].toString()) ?? DateTime.now(),
       graceDays: (data['grace_days'] as num? ?? 30).toInt(),
     );
+  }
+
+  /// Sends the confirmation code for passwordless accounts.
+  Future<void> requestDeletionOtp() async {
+    await _client.request<void>('POST', '/users/me/deletion-otp');
+  }
+
+  /// Cancels a pending deletion during the 30-day window.
+  Future<void> cancelDeletion() async {
+    await _client.request<void>('POST', '/users/me/delete-cancel');
   }
 }
 

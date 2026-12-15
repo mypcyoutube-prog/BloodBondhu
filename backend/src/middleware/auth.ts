@@ -23,8 +23,14 @@ async function loadActiveUser(userId: number): Promise<{ id: number; phone: stri
     [userId]
   );
   const user = rows[0];
-  if (!user || user.deleted_at !== null || user.status !== 'active') {
-    throw new AppError(401, 'unauthorized', 'Account is not active');
+  if (!user || user.deleted_at !== null) {
+    throw new AppError(403, 'account_removed', 'Account has been removed');
+  }
+  if (user.status === 'suspended') {
+    throw new AppError(403, 'account_suspended', 'Account is suspended');
+  }
+  if (user.status !== 'active') {
+    throw new AppError(403, 'account_unavailable', 'Account is not active');
   }
   return { id: user.id, phone: user.phone, name: user.name };
 }

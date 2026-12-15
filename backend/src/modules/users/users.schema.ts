@@ -37,10 +37,14 @@ export const deleteAccountSchema = z
   .object({
     reason: z.string().trim().max(500).optional(),
     // Required when the account has a password (web parity: confirm before
-    // the 30-day deletion starts). Accounts without a password hash skip it.
-    password: z.string().min(1).max(128).optional()
+    // the 30-day deletion starts). Accounts without a password hash confirm
+    // with the OTP code from POST /users/me/deletion-otp instead.
+    password: z.string().min(1).max(128).optional(),
+    otp: z.string().trim().regex(/^\d{4,8}$/).optional()
   })
   .strict();
+
+export const deletionOtpSchema = z.object({}).strict();
 
 export const recordDonationSchema = z
   .object({

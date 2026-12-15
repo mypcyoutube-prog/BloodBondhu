@@ -1,10 +1,36 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/env.dart';
 import '../storage/secure_storage.dart';
 import 'api_exception.dart';
 
 typedef RefreshCallback = Future<bool> Function(Dio dio);
+
+/// Stable 403 codes the backend sends for blocked accounts.
+enum AccountBlockedKind { suspended, removed, unavailable }
+
+/// Set by the Dio interceptor when the backend answers 403 with an
+/// account-state code. The app shell listens and shows the blocking screen
+/// WITHOUT logging out or refreshing tokens, so there is no refresh/logout
+/// loop. Cleared when the session ends (logout) or the account is restored.
+final accountBlockedNotifier = ValueNotifier<AccountBlockedKind?>(null);
+
+AccountBlockedKind? _blockedKind(int? statusCode, dynamic body) {
+  if (statusCode != 403 || body is! Map) return null;
+  final error = body['error'];
+  if (error is! Map) return null;
+  switch (error['code']) {
+    case 'account_suspended':
+      return AccountBlockedKind.suspended;
+    case 'account_removed':
+      return AccountBlockedKind.removed;
+    case 'account_unavailable':
+      return AccountBlockedKind.unavailable;
+    default:
+      return null;
+  }
+}
 
 /*
  * Dio client with:
@@ -35,6 +61,14 @@ class DioClient {
         },
         onError: (error, handler) async {
           final response = error.response;
+
+          // Blocked-account gate: surface the state and let the request fail
+          // normally — no refresh, no logout, no retry loop.
+          final blocked = _blockedKind(response?.statusCode, response?.data);
+          if (blocked != null) {
+            accountBlockedNotifier.value = blocked;
+          }
+
           final isUnauthorized = response?.statusCode == 401;
           final isRefreshCall = error.requestOptions.path.contains('/auth/refresh');
           final alreadyRetried =

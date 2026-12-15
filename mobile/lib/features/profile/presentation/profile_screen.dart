@@ -120,49 +120,108 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _deleteAccount() async {
     final l = AppLocalizations.of(context)!;
+    final user = ref.read(sessionProvider).user;
+    final hasPassword = user?.hasPassword ?? true;
     final password = TextEditingController();
+    final otp = TextEditingController();
+    var otpSent = false;
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l.deleteAccountConfirmTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.deleteAccountConfirmBody),
-            const SizedBox(height: 12),
-            TextField(
-              controller: password,
-              obscureText: true,
-              decoration: InputDecoration(labelText: l.deleteAccountPassword),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(l.deleteAccountConfirmTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.deleteAccountConfirmBody),
+              const SizedBox(height: 12),
+              if (hasPassword)
+                TextField(
+                  controller: password,
+                  obscureText: true,
+                  decoration:
+                      InputDecoration(labelText: l.deleteAccountPassword),
+                )
+              else ...[
+                Text(l.deleteAccountOtpHint),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: otp,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                            labelText: l.deletionOtpLabel),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: otpSent
+                          ? null
+                          : () async {
+                              try {
+                                await ref
+                                    .read(profileRepositoryProvider)
+                                    .requestDeletionOtp();
+                                setDialogState(() => otpSent = true);
+                                if (dialogContext.mounted) {
+                                  ScaffoldMessenger.of(dialogContext)
+                                      .showSnackBar(
+                                    SnackBar(
+                                        content: Text(l.deletionOtpSent)),
+                                  );
+                                }
+                              } catch (e) {
+                                if (dialogContext.mounted) {
+                                  ScaffoldMessenger.of(dialogContext)
+                                      .showSnackBar(
+                                    SnackBar(
+                                        content: Text(_apiMessage(l, e))),
+                                  );
+                                }
+                              }
+                            },
+                      child: Text(otpSent ? l.deletionOtpSent : l.deletionOtpSend),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l.deleteAccount),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l.deleteAccount),
-          ),
-        ],
       ),
     );
     if (confirmed != true || !mounted) return;
-    if (password.text.isEmpty) {
+    if (hasPassword && password.text.isEmpty) {
       _snack(l.errorPasswordRequired);
+      return;
+    }
+    if (!hasPassword && otp.text.isEmpty) {
+      _snack(l.deletionOtpRequired);
       return;
     }
     try {
       final result = await ref.read(profileRepositoryProvider).deleteAccount(
-            password: password.text,
+            password: hasPassword ? password.text : null,
+            otp: hasPassword ? null : otp.text,
           );
       final removesOn =
           result.requestedAt.add(Duration(days: result.graceDays));
-      await ref.read(sessionProvider.notifier).logout();
+      await ref.read(sessionProvider.notifier).refreshUser();
       if (!mounted) return;
       _snack(l.deleteAccountRemovesOn(
         AppDateUtils.formatDate(
@@ -170,6 +229,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           banglaLocale: ref.read(localeIsBanglaProvider),
         ),
       ));
+    } catch (e) {
+      if (!mounted) return;
+      _snack(_apiMessage(l, e));
+    }
+  }
+
+  Future<void> _cancelDeletion() async {
+    final l = AppLocalizations.of(context)!;
+    try {
+      await ref.read(profileRepositoryProvider).cancelDeletion();
+      await ref.read(sessionProvider.notifier).refreshUser();
+      if (!mounted) return;
+      _snack(l.deletionCancelled);
     } catch (e) {
       if (!mounted) return;
       _snack(_apiMessage(l, e));
@@ -329,6 +401,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
             ),
+            if (user.deletionRequestedAt != null)
+              Card(
+                color: AppColors.danger.withOpacity(0.08),
+                child: ListTile(
+                  leading:
+                      const Icon(Icons.timer_off, color: AppColors.danger),
+                  title: Text(l.deleteAccountRemovesOn(
+                    AppDateUtils.formatDate(
+                      user.deletionRequestedAt!
+                          .add(const Duration(days: 30)),
+                      banglaLocale: bangla,
+                    ),
+                  )),
+                  trailing: TextButton(
+                    onPressed: _cancelDeletion,
+                    child: Text(l.deletionCancel),
+                  ),
+                ),
+              ),
             const SizedBox(height: 8),
             Card(
               child: ListTile(

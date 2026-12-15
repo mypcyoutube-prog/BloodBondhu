@@ -11,7 +11,6 @@ async function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
   try {
     const [got] = await conn.query<RowDataPacket[]>('SELECT GET_LOCK(?, 0) AS l', [name]);
     if (Number((got[0] as { l: number }).l) !== 1) return undefined as T;
-    await fn();
     return await fn();
   } finally {
     await conn.query('SELECT RELEASE_LOCK(?)', [name]);

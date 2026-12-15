@@ -1,7 +1,8 @@
-import { RowDataPacket } from 'mysql2/promise';
+import { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
 import { verifyPassword } from '../../utils/password';
+import { requestDeletionOtp, verifyDeletionOtp } from '../auth/otp.service';
 
 export interface SelfUserRow extends RowDataPacket {
   id: number;
@@ -28,12 +29,14 @@ export interface SelfUserRow extends RowDataPacket {
   consent_notifications: number;
   deletion_requested_at: Date | null;
   created_at: Date;
+  has_password: number;
 }
 
 const SELF_COLUMNS = `id, phone, name, blood_group, gender, birth_date, photo_url, address_line,
   weight_kg, is_diabetic, is_hypertensive, language, district_id, upazila_id, union_id,
   last_donation_date, is_available, is_verified, status, consent_donor_listing, consent_contact,
-  consent_notifications, deletion_requested_at, created_at`;
+  consent_notifications, deletion_requested_at, created_at,
+  (password_hash IS NOT NULL) AS has_password`;
 
 export async function findSelfUser(userId: number): Promise<SelfUserRow> {
   const [rows] = await pool.execute<SelfUserRow[]>(
@@ -123,10 +126,11 @@ export function calcAge(birthDate: string): number {
 export async function requestAccountDeletion(
   userId: number,
   reason?: string,
-  password?: string
+  password?: string,
+  otp?: string
 ): Promise<{ deletion_requested_at: Date; grace_days: number }> {
   const [rows] = await pool.execute<(SelfUserRow & { password_hash?: string | null })[]>(
-    'SELECT status, password_hash FROM users WHERE id = ? LIMIT 1',
+    'SELECT id, phone, status, password_hash FROM users WHERE id = ? LIMIT 1',
     [userId]
   );
   const user = rows[0];
@@ -134,12 +138,22 @@ export async function requestAccountDeletion(
   if (user.status === 'removed') {
     throw new AppError(409, 'invalid_state', 'Account is already removed');
   }
-  // Password confirmation before the 30-day deletion starts, same as the
-  // web account page. Accounts created without a password skip this.
+  // Confirmation before the 30-day deletion starts, same as the web account
+  // page: password when the account has one, otherwise an OTP code to the
+  // account's phone/email (accounts created via OTP login have no password).
   if (user.password_hash) {
     if (!password || !verifyPassword(password, user.password_hash)) {
       throw new AppError(401, 'invalid_credentials', 'Current password is incorrect.');
     }
+  } else {
+    if (!otp) {
+      throw new AppError(
+        422,
+        'otp_required',
+        'This account has no password. Request a code and confirm with it.'
+      );
+    }
+    await verifyDeletionOtp(user.phone, otp);
   }
 
   // Hide from search immediately; the 30-day removal cron (Part 7) finalizes status=removed.
@@ -161,11 +175,49 @@ export async function requestAccountDeletion(
   return { deletion_requested_at: new Date(), grace_days: 30 };
 }
 
-export async function cancelAccountDeletion(userId: number): Promise<void> {
-  await pool.execute(
-    'UPDATE users SET deletion_requested_at = NULL, is_available = 1 WHERE id = ? AND deleted_at IS NULL',
+/*
+ * Sends the confirmation code for accounts without a password. Only useful
+ * for that case; accounts with a password confirm with the password instead.
+ */
+export async function sendDeletionOtp(userId: number): Promise<{ sent: true; expires_in: number }> {
+  const [rows] = await pool.execute<(SelfUserRow & { password_hash?: string | null })[]>(
+    'SELECT id, phone, status, password_hash FROM users WHERE id = ? LIMIT 1',
     [userId]
   );
+  const user = rows[0];
+  if (!user) throw new AppError(404, 'not_found', 'User does not exist');
+  if (user.status === 'removed') {
+    throw new AppError(409, 'invalid_state', 'Account is already removed');
+  }
+  if (user.password_hash) {
+    throw new AppError(
+      409,
+      'password_exists',
+      'This account has a password; confirm the deletion with it.'
+    );
+  }
+  return requestDeletionOtp(user.phone);
+}
+
+export async function cancelAccountDeletion(userId: number): Promise<void> {
+  const [rows] = await pool.execute<(SelfUserRow & { password_hash?: string | null })[]>(
+    'SELECT id, phone, status, password_hash FROM users WHERE id = ? LIMIT 1',
+    [userId]
+  );
+  const user = rows[0];
+  if (!user) throw new AppError(404, 'not_found', 'User does not exist');
+  if (user.status === 'removed') {
+    throw new AppError(409, 'invalid_state', 'Account is already removed');
+  }
+  const [result] = await pool.execute<ResultSetHeader>(
+    `UPDATE users
+        SET deletion_requested_at = NULL, is_available = 1
+      WHERE id = ? AND deleted_at IS NULL AND deletion_requested_at IS NOT NULL`,
+    [userId]
+  );
+  if ((result.affectedRows ?? 0) === 0) {
+    throw new AppError(409, 'no_deletion_pending', 'No account deletion is pending');
+  }
 }
 
 export interface DonationRow extends RowDataPacket {

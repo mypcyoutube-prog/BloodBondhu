@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/config/app_config_service.dart';
 import 'core/l10n/app_localizations.dart';
+import 'core/network/dio_client.dart';
 import 'core/notifications/fcm_service.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/providers.dart';
@@ -81,12 +82,31 @@ class _BloodAppState extends ConsumerState<BloodApp> {
       );
     }
 
+    // Mid-session 403 account gate (suspended/removed/unavailable): shown
+    // without logging out, so the screen stays until the state is cleared.
+    final blocked = ref.watch(accountBlockedNotifier);
+    if (blocked != null) {
+      final appeal = ref.watch(appInfoProvider).valueOrNull?.message;
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        home: SuspendedScreen(
+          appealContact: appeal,
+          removed: blocked == AccountBlockedKind.removed,
+        ),
+      );
+    }
+
     ref.listen<SessionSnapshot>(sessionProvider, (previous, next) {
       final becameAuthenticated =
           next.isAuthenticated && previous?.isAuthenticated != true;
       if (becameAuthenticated) {
+        accountBlockedNotifier.value = null;
         ref.read(unreadCountProvider.notifier).refresh();
       } else if (!next.isAuthenticated && previous?.isAuthenticated == true) {
+        accountBlockedNotifier.value = null;
         ref.read(unreadCountProvider.notifier).clear();
       }
     });

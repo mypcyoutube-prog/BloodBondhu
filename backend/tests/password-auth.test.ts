@@ -243,63 +243,24 @@ describe('POST /api/v1/auth/login (phone + password)', () => {
   });
 });
 
-describe('2FA for moderator+ on a new device', () => {
+describe('moderator login on any device (2FA removed)', () => {
   const modUser = () => makeUser({ email: 'mod@test.local' });
   const modRoles = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 1, status: 'active' }];
 
-  it('requires an OTP code on a new device even when otp_enabled=false', async () => {
+  it('signs in a moderator with just the password on a brand-new device', async () => {
     SETTINGS.sms_gateway_url =
       'http://gateway.test/api?api_key={api_key}&number={number}&sender={sender}&message={message}';
     SETTINGS.sms_api_key = 'secretKey12345';
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((input: Request | string | URL) => {
-        smsUrls.push(String(input));
-        return Promise.resolve(new Response('ok', { status: 200 }));
-      })
-    );
     userByPhone = [modUser()];
-    insertedUser = modUser();
     roleRows = modRoles;
 
     const res = await request(buildApp())
       .post('/api/v1/auth/login')
-      .send({ phone: '01812345678', password: PASSWORD });
-    expect(res.status).toBe(200);
-    expect(res.body.data.otp_required).toBe(true);
-    expect(res.body.data.login_token).toBeTruthy();
-    expect(res.body.data.accessToken).toBeUndefined();
-
-    const url = new URL(smsUrls[smsUrls.length - 1]);
-    const code = (url.searchParams.get('message') ?? '').match(/\b(\d{6})\b/)![1];
-
-    const verify = await request(buildApp())
-      .post('/api/v1/auth/login/verify-2fa')
-      .send({ login_token: res.body.data.login_token, code });
-    expect(verify.status).toBe(200);
-    expect(verify.body.data.accessToken).toBeTruthy();
-    expect(JSON.stringify(verify.body.data.user)).not.toContain('password_hash');
-  });
-
-  it('signs in without OTP on a known device', async () => {
-    userByPhone = [modUser()];
-    roleRows = modRoles;
-    knownDeviceCount = 1;
-    const res = await request(buildApp())
-      .post('/api/v1/auth/login')
-      .set('user-agent', 'test-device')
+      .set('user-agent', 'brand-new-device')
       .send({ phone: '01812345678', password: PASSWORD });
     expect(res.status).toBe(200);
     expect(res.body.data.accessToken).toBeTruthy();
-  });
-
-  it('answers 503 sms_not_configured when no SMS gateway and no email is set', async () => {
-    userByPhone = [makeUser()];
-    roleRows = modRoles;
-    const res = await request(buildApp())
-      .post('/api/v1/auth/login')
-      .send({ phone: '01812345678', password: PASSWORD });
-    expect(res.status).toBe(503);
-    expect(res.body.error.code).toBe('sms_not_configured');
+    expect(res.body.data.otp_required).toBeUndefined();
+    expect(JSON.stringify(res.body.data.user)).not.toContain('password_hash');
   });
 });

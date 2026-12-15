@@ -60,12 +60,6 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   ok(res, result);
 });
 
-export const verifyTwoFactor = asyncHandler(async (req: Request, res: Response) => {
-  const deviceInfo = req.get('user-agent') ?? undefined;
-  const result = await authService.verifyLoginTwoFactor(req.body.login_token, req.body.code, deviceInfo);
-  ok(res, result);
-});
-
 export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
   const result = await otpService.requestPasswordReset(req.body.phone);
   ok(res, result);

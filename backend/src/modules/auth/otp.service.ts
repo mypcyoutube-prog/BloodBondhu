@@ -13,7 +13,7 @@ import {
 } from './auth.service';
 import { revokeAllForUser, signRegistrationToken } from './token.service';
 
-export type OtpPurpose = 'login' | 'reset' | 'login2fa';
+export type OtpPurpose = 'login' | 'reset';
 export type OtpChannel = 'sms' | 'email';
 
 type OtpSettings = {
@@ -218,29 +218,6 @@ export async function verifyOtp(
   assertLoginAllowed(user);
   const session = await sessionForUser(user.id, deviceInfo);
   return { isNewUser: false as const, ...session };
-}
-
-/*
- * Second factor for moderator+ password logins from a new device. Deliberately
- * ignores the otp_enabled switch: privileged accounts always verify a fresh
- * device, whatever the public login mode is.
- */
-export async function requestTwoFactorOtp(user: { id: number; phone: string; email: string | null }): Promise<{ sent: true; expires_in: number; channel: OtpChannel }> {
-  const phone = normalizePhone(user.phone);
-  const settings = await otpSettings();
-  await assertNotRateLimited(phone, 'login2fa', settings);
-  return storeAndSendCode(phone, user.email, 'login2fa', settings);
-}
-
-export async function verifyTwoFactorOtp(
-  userId: number,
-  phone: string,
-  code: string,
-  deviceInfo?: string
-): Promise<{ user: unknown; roles: unknown; accessToken: string; refreshToken: string }> {
-  const normalized = normalizePhone(phone);
-  await verifyCodeRow(normalized, code, 'login2fa');
-  return sessionForUser(userId, deviceInfo);
 }
 
 /*

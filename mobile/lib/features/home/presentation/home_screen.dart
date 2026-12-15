@@ -14,6 +14,7 @@ import '../../auth/data/user_model.dart';
 import '../../location/data/location_models.dart';
 import '../../location/data/location_repository.dart';
 import '../../moderation/data/moderation_providers.dart';
+import '../../notices/presentation/home_blocks.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../requests/data/request_models.dart';
@@ -124,6 +125,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _urgentEmpty(context, l)
             else
               _urgentCarousel(context, l, urgent),
+            const SizedBox(height: 16),
+            const HomeNoticesBlock(),
+            const SizedBox(height: 16),
+            const HomeHospitalsBlock(),
+            const SizedBox(height: 16),
+            const HomeEventsBlock(),
             const SizedBox(height: 16),
             _sectionHeader(
               context,

@@ -37,7 +37,7 @@ export function HomePage() {
   const session = useSession();
   const stats = useStatsQuery();
   const urgent = useRequestsQuery({ is_urgent: true, limit: 5 });
-  const notices = useNoticesQuery({ display: 'none', limit: 3 });
+  const notices = useNoticesQuery({ display: 'none', limit: 6 });
   const previewHospitals = useHospitalsQuery({ limit: 3 });
   const previewEvents = useEventsQuery({ days: 60 });
 
@@ -86,7 +86,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-10">
-      <div className="space-y-2">
+      <div className="space-y-3 pb-6">
         <NoticeBannerBar />
         <NoticeTicker />
       </div>
@@ -116,7 +116,7 @@ export function HomePage() {
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {notices.isLoading
-            ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
+            ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
             : (notices.data?.items ?? [])
                 .filter((n) => !n.display_mode || n.display_mode === 'none')
                 .map((n) => (

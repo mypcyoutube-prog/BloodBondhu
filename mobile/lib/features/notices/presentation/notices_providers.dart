@@ -13,7 +13,7 @@ import '../data/notice_repository.dart';
  * snapshot that is served when the network is unavailable.
  */
 
-const _homeNoticeLimit = 3;
+const _homeNoticeLimit = 6;
 const _homeHospitalLimit = 3;
 const _homeEventLimit = 6;
 

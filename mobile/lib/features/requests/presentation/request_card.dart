@@ -14,6 +14,7 @@ class RequestCard extends StatelessWidget {
     this.onCall,
     this.onEdit,
     this.respondDisabledReason,
+    this.heroContext,
   });
 
   final BloodRequest request;
@@ -22,6 +23,14 @@ class RequestCard extends StatelessWidget {
   final VoidCallback? onCall;
   final VoidCallback? onEdit;
   final String? respondDisabledReason;
+
+  /*
+   * Hero tags must be unique per LIST CONTEXT because the same request
+   * can appear on several tabs at once (home carousel, my requests).
+   * Pass a distinct heroContext (e.g. 'mine') per list; without it no
+   * Hero is emitted, which is always safe.
+   */
+  final String? heroContext;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +49,13 @@ class RequestCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  BloodGroupChip(group: request.bloodGroup, size: 52),
+                  BloodGroupChip(
+                    group: request.bloodGroup,
+                    size: 52,
+                    heroTag: heroContext == null
+                        ? null
+                        : 'request-$heroContext-${request.id}',
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -61,17 +76,25 @@ class RequestCard extends StatelessWidget {
                             if (request.isUrgent)
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
+                                    horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: AppColors.danger.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: AppColors.urgent,
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
-                                child: Text(
-                                  l.urgentLabel,
-                                  style: const TextStyle(
-                                      color: AppColors.danger,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.emergency,
+                                        size: 13, color: Colors.white),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      l.urgentLabel,
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
                                 ),
                               ),
                           ],

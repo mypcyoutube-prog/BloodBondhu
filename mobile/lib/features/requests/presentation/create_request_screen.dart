@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/utils/phone_utils.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/blood_drop_logo.dart';
 import '../../../core/widgets/blood_group_selector.dart';
+import '../../../core/widgets/celebration.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../location/data/location_models.dart';
@@ -57,6 +61,7 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
   bool _urgent = false;
   DateTime? _neededBy;
   bool _submitting = false;
+  bool _review = false;
   bool _loadingEdit = false;
   BloodRequest? _editing;
 
@@ -268,17 +273,61 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
         );
       }
       if (!mounted) return;
-      _snack(l.requestCreated);
+      setState(() => _submitting = false);
+      await _celebrate(l);
+      if (!mounted) return;
       context.pushReplacement('/requests/${result.id}');
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      _snack(localizeErrorKey(l, errorKeyFromApi(e)));
+      _snack(e.statusCode == 429
+          ? l.errorTooManyRequests
+          : localizeErrorKey(l, errorKeyFromApi(e)));
     } catch (_) {
       if (!mounted) return;
       setState(() => _submitting = false);
       _snack(l.errorGeneric);
     }
+  }
+
+  /// Success moment: Lottie drop (assets/lottie/request_created.json)
+  /// with the built-in animated-drop fallback; skipped when the user
+  /// disabled animations. Never blocks navigation for more than ~1.2 s.
+  Future<void> _celebrate(AppLocalizations l) async {
+    if (MediaQuery.of(context).disableAnimations) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        Future.delayed(const Duration(milliseconds: 1400), () {
+          if (dialogContext.mounted && Navigator.of(dialogContext).canPop()) {
+            Navigator.of(dialogContext).pop();
+          }
+        });
+        return Center(
+          child: PopScope(
+            canPop: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CelebrationLottie(
+                  asset: 'assets/lottie/request_created.json',
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l.requestCreated,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -298,9 +347,15 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_editing != null ? l.editRequest : l.createRequestTitle),
+        title: Text(_editing != null
+            ? l.editRequest
+            : _review
+                ? l.requestReviewTitle
+                : l.createRequestTitle),
       ),
-      body: ListView(
+      body: _review
+          ? _buildReview(context, l, bangla, formattedNeededBy)
+          : ListView(
         padding: const EdgeInsets.all(16),
         children: [
           AppTextField(
@@ -366,9 +421,128 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
           ),
           const SizedBox(height: 16),
           PrimaryButton(
-            label: l.submitRequest,
-            loading: _submitting,
-            onPressed: _submit,
+            label: l.next,
+            loading: false,
+            onPressed: _goToReview,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _goToReview() {
+    final l = AppLocalizations.of(context)!;
+    if (!_formValid) {
+      _snack(l.errorValidation);
+      return;
+    }
+    if (_neededBy!.isBefore(DateTime.now())) {
+      _snack(l.errorInvalidDate);
+      return;
+    }
+    setState(() => _review = true);
+  }
+
+  Widget _buildReview(
+    BuildContext context,
+    AppLocalizations l,
+    bool bangla,
+    String? formattedNeededBy,
+  ) {
+    String? areaName(dynamic row) =>
+        row == null ? null : (bangla ? row.nameBn as String : row.nameEn as String);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Center(child: BloodDropLogo(size: 56)),
+        const SizedBox(height: 12),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  BloodGroupChip(group: _bloodGroup!, size: 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '${_bags} ${l.bagsLabel}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  if (_urgent)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.urgent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.emergency,
+                              size: 13, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(
+                            l.urgentLabel,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              const Divider(height: 24),
+              _reviewRow(l.patientName,
+                  _patientController.text.trim().isEmpty ? null : _patientController.text.trim()),
+              _reviewRow(l.hospitalName,
+                  _hospitalController.text.trim().isEmpty ? null : _hospitalController.text.trim()),
+              _reviewRow(l.districtLabel, areaName(_district)),
+              _reviewRow(l.upazilaLabel, areaName(_upazila)),
+              _reviewRow(l.unionLabel, areaName(_union)),
+              _reviewRow(l.contactPhone, _phoneController.text.trim()),
+              _reviewRow(l.neededByDate, formattedNeededBy),
+              if (_noteController.text.trim().isNotEmpty)
+                _reviewRow(l.noteLabel, _noteController.text.trim()),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        PrimaryButton(
+          label: l.submitRequest,
+          loading: _submitting,
+          onPressed: _submit,
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: TextButton(
+            onPressed: _submitting ? null : () => setState(() => _review = false),
+            child: Text(l.back),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _reviewRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ),
+          Expanded(
+            child: Text(
+              value ?? '-',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
           ),
         ],
       ),

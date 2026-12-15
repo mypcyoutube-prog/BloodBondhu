@@ -4,6 +4,7 @@
   "skip": "Skip",
   "next": "Next",
   "back": "Back",
+  "requestReviewTitle": "Review & send",
   "submit": "Submit",
   "retry": "Retry",
   "cancel": "Cancel",

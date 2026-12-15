@@ -100,6 +100,7 @@ class MyRequestsScreen extends ConsumerWidget {
         final request = feed.items[index];
         return RequestCard(
           request: request,
+          heroContext: 'mine',
           onTap: () => context.push('/requests/${request.id}'),
           onEdit: request.isActive
               ? () => context.push('/request-new?edit=${request.id}')

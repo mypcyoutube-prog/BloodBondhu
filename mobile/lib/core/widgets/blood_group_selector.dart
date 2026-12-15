@@ -40,14 +40,15 @@ class BloodGroupSelector extends StatelessWidget {
 
 /// Large circular blood group badge for cards.
 class BloodGroupChip extends StatelessWidget {
-  const BloodGroupChip({super.key, required this.group, this.size = 56});
+  const BloodGroupChip({super.key, required this.group, this.size = 56, this.heroTag});
 
   final String group;
   final double size;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final chip = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -64,5 +65,7 @@ class BloodGroupChip extends StatelessWidget {
         ),
       ),
     );
+    if (heroTag == null) return chip;
+    return Hero(tag: heroTag!, child: chip);
   }
 }

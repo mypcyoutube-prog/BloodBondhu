@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/paged_notifier.dart';
+import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/notifications/presentation/unread_bell.dart';
 import '../data/request_models.dart';
 import 'requests_providers.dart';
 
@@ -18,11 +20,23 @@ class AllRequestsScreen extends ConsumerWidget {
     final feed = ref.watch(feedProvider(const FeedFilter()));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.allRequestsTitle)),
+      appBar: AppBar(
+        title: Text(l.allRequestsTitle),
+        actions: const [UnreadBell()],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-create-request',
+        onPressed: () => context.push('/requests/new'),
+        icon: const Icon(Icons.add),
+        label: Text(l.createRequestTitle),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(feedProvider(const FeedFilter()).notifier).refresh(),
         child: feed.loading && feed.items.isEmpty
-            ? const Center(child: CircularProgressIndicator())
+            ? const Padding(
+                padding: EdgeInsets.all(16),
+                child: SkeletonList(height: 110, count: 4),
+              )
             : feed.error && feed.items.isEmpty
                 ? ListView(children: [
                     SizedBox(
@@ -70,6 +84,7 @@ class AllRequestsScreen extends ConsumerWidget {
 
   Widget _requestTile(BuildContext context, AppLocalizations l, BloodRequest r) {
     return ListTile(
+      key: ValueKey('request-${r.id}'),
       leading: Container(
         width: 44,
         height: 44,

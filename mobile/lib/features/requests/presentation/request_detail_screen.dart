@@ -411,7 +411,11 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
             Text(l.noResponders, style: Theme.of(context).textTheme.bodySmall)
           else
             ..._responders.map((r) => ListTile(
-                  leading: BloodGroupChip(group: r.bloodGroup, size: 40),
+                  key: ValueKey('responder-${r.userId}'),
+                  leading: Hero(
+                    tag: 'responder-${r.userId}',
+                    child: BloodGroupChip(group: r.bloodGroup, size: 40),
+                  ),
                   title: Text(r.name),
                   subtitle: Text(_responderStatus(l, r.status)),
                   trailing: IconButton(

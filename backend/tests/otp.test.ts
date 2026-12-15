@@ -61,9 +61,12 @@ interface OtpRowMock {
   code_hash: string;
   attempts: number;
   expires_at: Date;
+  age: number;
 }
 
 let latestOtpRow: OtpRowMock | null = null;
+let lastOtpAgeSeconds = 9999;
+let otpSentLast24h = 0;
 let userByPhone: object[] = [];
 
 function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
@@ -71,13 +74,16 @@ function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
     const key = String(params[0]);
     return Promise.resolve(rows(SETTINGS[key] !== undefined ? [{ setting_key: key, setting_value: SETTINGS[key] }] : []));
   }
-  if (sql.includes('SELECT COUNT(*) AS n FROM otp_codes')) return Promise.resolve(rows([{ n: 0 }]));
+  if (sql.includes('SELECT COUNT(*) AS n FROM otp_codes')) return Promise.resolve(rows([{ n: otpSentLast24h }]));
   if (sql.includes('DELETE FROM otp_codes')) return Promise.resolve(none());
   if (sql.includes('INSERT INTO otp_codes')) {
     const phone = String(params[0]);
-    const codeHash = String(params[1]);
-    latestOtpRow = { id: 1, phone, code_hash: codeHash, attempts: 0, expires_at: new Date(Date.now() + 300_000) };
+    const codeHash = String(params[2]);
+    latestOtpRow = { id: 1, phone, code_hash: codeHash, attempts: 0, expires_at: new Date(Date.now() + 300_000), age: 0 };
     return Promise.resolve(none());
+  }
+  if (sql.includes('TIMESTAMPDIFF')) {
+    return Promise.resolve(rows(latestOtpRow ? [{ age: lastOtpAgeSeconds }] : []));
   }
   if (sql.includes('ORDER BY id DESC LIMIT 1')) {
     return Promise.resolve(rows(latestOtpRow ? [latestOtpRow] : []));
@@ -109,6 +115,8 @@ beforeEach(() => {
   executeRaw.mockReset();
   capturedSmsUrls = [];
   latestOtpRow = null;
+  lastOtpAgeSeconds = 9999;
+  otpSentLast24h = 0;
   userByPhone = [];
   executeRaw.mockImplementation(((sql: string, params: unknown[]) => defaultSql(sql, params)) as ExecuteFn);
   vi.stubGlobal(
@@ -179,14 +187,19 @@ describe('POST /api/v1/auth/otp-request', () => {
     expect(res.body.error.code).toBe('sms_send_failed');
   });
 
-  it('blocks after the resend limit within the window', async () => {
-    executeRaw.mockImplementation(((sql: string, params: unknown[]) => {
-      if (sql.includes('SELECT COUNT(*) AS n FROM otp_codes')) return Promise.resolve(rows([{ n: 3 }]));
-      return defaultSql(sql, params);
-    }) as ExecuteFn);
+  it('blocks a second request within the resend cooldown', async () => {
+    await request(buildApp()).post('/api/v1/auth/otp-request').send({ phone: '01712345678' });
+    lastOtpAgeSeconds = 5;
     const res = await request(buildApp()).post('/api/v1/auth/otp-request').send({ phone: '01712345678' });
     expect(res.status).toBe(429);
-    expect(res.body.error.code).toBe('otp_too_many_requests');
+    expect(res.body.error.code).toBe('otp_cooldown');
+  });
+
+  it('blocks after the daily SMS limit per phone', async () => {
+    otpSentLast24h = 10;
+    const res = await request(buildApp()).post('/api/v1/auth/otp-request').send({ phone: '01712345678' });
+    expect(res.status).toBe(429);
+    expect(res.body.error.code).toBe('otp_daily_limit');
   });
 });
 

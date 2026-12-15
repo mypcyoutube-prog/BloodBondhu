@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGetQuery, useUpdateMutation, type SettingRow } from '@/api/settingsApi';
+import { useGetQuery, useUpdateMutation, useTestSmsMutation, type SettingRow } from '@/api/settingsApi';
 import { auditApi } from '@/api/auditApi';
 import { Card, CardContent, CardHeader, CardTitle, Table, Th, Td } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,13 @@ import { formatDateTime } from '@/lib/utils';
 
 const BOOLEAN_KEYS = new Set(['broadcast_needs_approval', 'otp_enabled']);
 const SECRET_KEYS = new Set(['sms_api_key']);
+const NUMBER_KEYS = new Set([
+  'otp_length',
+  'otp_expiry_minutes',
+  'resend_cooldown_seconds',
+  'max_verify_attempts',
+  'daily_sms_limit_per_phone',
+]);
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -18,6 +25,9 @@ export function SettingsPage() {
   const [update, { isLoading: saving }] = useUpdateMutation();
   const [draft, setDraft] = React.useState<Record<string, string>>({});
   const [saved, setSaved] = React.useState(false);
+  const [testPhone, setTestPhone] = React.useState('');
+  const [testSms, { isLoading: testingSms }] = useTestSmsMutation();
+  const [testResult, setTestResult] = React.useState<'sent' | 'failed' | null>(null);
 
   const items = data?.items ?? [];
 
@@ -43,6 +53,17 @@ export function SettingsPage() {
     await update({ settings });
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
+  };
+
+  const sendTestSms = async () => {
+    setTestResult(null);
+    try {
+      await testSms({ phone: testPhone.trim() }).unwrap();
+      setTestResult('sent');
+    } catch {
+      setTestResult('failed');
+    }
+    setTimeout(() => setTestResult(null), 5000);
   };
 
   return (
@@ -86,7 +107,7 @@ export function SettingsPage() {
                   <Input
                     id={s.key}
                     dir="ltr"
-                    type={SECRET_KEYS.has(s.key) ? 'password' : s.key.includes('minutes') || s.key.includes('days') || s.key.includes('max_') || s.key.includes('threshold') ? 'number' : 'text'}
+                    type={SECRET_KEYS.has(s.key) || NUMBER_KEYS.has(s.key) ? (SECRET_KEYS.has(s.key) ? 'password' : 'number') : 'text'}
                     value={draft[s.key] ?? s.value}
                     onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })}
                   />
@@ -99,6 +120,35 @@ export function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('settings.testSms')}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-end gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="test-sms-phone">{t('settings.testSmsPhone')}</Label>
+            <Input
+              id="test-sms-phone"
+              dir="ltr"
+              inputMode="tel"
+              placeholder="01XXXXXXXXX"
+              className="w-56"
+              value={testPhone}
+              onChange={(e) => setTestPhone(e.target.value)}
+            />
+          </div>
+          <Button onClick={sendTestSms} disabled={testingSms || testPhone.trim().length < 11}>
+            {testingSms ? t('settings.testSmsSending') : t('settings.testSmsSend')}
+          </Button>
+          {testResult === 'sent' ? (
+            <span className="text-sm text-green-600">{t('settings.testSmsSent')}</span>
+          ) : null}
+          {testResult === 'failed' ? (
+            <span className="text-sm text-red-600">{t('settings.testSmsFailed')}</span>
+          ) : null}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

@@ -19,4 +19,8 @@ router.get('/settings', requireSuperAdmin, ctrl.get);
 
 router.put('/settings', requireSuperAdmin, validate(updateSchema), ctrl.update);
 
+const testSmsSchema = z.object({ phone: z.string().min(6).max(20) }).strict();
+
+router.post('/settings/test-sms', requireSuperAdmin, validate(testSmsSchema), ctrl.testSms);
+
 export default router;

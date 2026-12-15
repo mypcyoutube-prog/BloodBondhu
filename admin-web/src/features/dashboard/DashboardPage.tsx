@@ -9,6 +9,7 @@ import {
   UserCog,
   Flag,
   AlertTriangle,
+  MessageSquare,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -103,6 +104,38 @@ export function DashboardPage() {
           value={formatNumber(o?.open_reports, locale)}
         />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageSquare className="h-5 w-5" />
+            {t('dashboard.otpHealth')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard
+            loading={overview.isLoading}
+            label={t('dashboard.otpSentToday')}
+            value={formatNumber(o?.otp_sent_today, locale)}
+          />
+          <StatCard
+            loading={overview.isLoading}
+            label={t('dashboard.otpVerifiedToday')}
+            value={formatNumber(o?.otp_verified_today, locale)}
+          />
+          <StatCard
+            loading={overview.isLoading}
+            label={t('dashboard.otpSuccessRate')}
+            value={o?.otp_success_rate == null ? '—' : `${o.otp_success_rate}%`}
+          />
+          <StatCard
+            loading={overview.isLoading}
+            tone="warning"
+            label={t('dashboard.otpExpiredToday')}
+            value={formatNumber(o?.otp_expired_today, locale)}
+          />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

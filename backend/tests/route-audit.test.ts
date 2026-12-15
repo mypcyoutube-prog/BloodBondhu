@@ -67,6 +67,8 @@ const AUTH_PUBLIC_PATHS = new Set([
   '/api/v1/auth/login',
   '/api/v1/auth/otp-request',
   '/api/v1/auth/otp-verify',
+  '/api/v1/auth/forgot-password',
+  '/api/v1/auth/reset-password',
   '/api/v1/auth/dev-login'
 ]);
 

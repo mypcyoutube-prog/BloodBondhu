@@ -120,7 +120,12 @@
     "moderatorActivity": "মডারেটর কার্যক্রম",
     "shortage": "রক্তের সংকট",
     "noModeratorActivity": "কোনো মডারেটর কার্যক্রম নেই",
-    "drill": "ড্রিল-ডাউন"
+    "drill": "ড্রিল-ডাউন",
+    "otpHealth": "OTP / SMS পরিসংখ্যান",
+    "otpSentToday": "আজ পাঠানো",
+    "otpVerifiedToday": "আজ ভেরিফাই",
+    "otpSuccessRate": "সাফল্যের হার",
+    "otpExpiredToday": "আজ মেয়াদ শেষ"
   },
   "requests": {
     "title": "রক্তের আবেদন",
@@ -267,7 +272,18 @@
       "otp_enabled": "OTP লগইন (SMS গেটওয়ে)",
       "sms_gateway_url": "SMS গেটওয়ে URL ({api_key}, {number}, {sender}, {message})",
       "sms_api_key": "SMS গেটওয়ে API কী (খালি রাখলে পুরনোটা থাকবে)",
-      "sms_sender_id": "SMS Sender ID"
+      "sms_sender_id": "SMS Sender ID",
+      "otp_length": "OTP ডিজিট সংখ্যা",
+      "otp_expiry_minutes": "OTP মেয়াদ (মিনিট)",
+      "resend_cooldown_seconds": "আবার পাঠানোর অপেক্ষা (সেকেন্ড)",
+      "max_verify_attempts": "সর্বোচ্চ ভুল চেষ্টা",
+      "daily_sms_limit_per_phone": "দৈনিক SMS সীমা (প্রতি নম্বর)",
+      "testSms": "টেস্ট SMS পাঠান",
+      "testSmsPhone": "ফোন নম্বর",
+      "testSmsSend": "পাঠান",
+      "testSmsSending": "পাঠানো হচ্ছে...",
+      "testSmsSent": "SMS পাঠানো হয়েছে — ফোন চেক করুন",
+      "testSmsFailed": "পাঠানো যায়নি — গেটওয়ে সেটিংস দেখুন"
     }
   }
 }

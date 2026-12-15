@@ -120,7 +120,12 @@
     "moderatorActivity": "Moderator activity",
     "shortage": "Blood shortage",
     "noModeratorActivity": "No moderator activity",
-    "drill": "Drill down"
+    "drill": "Drill down",
+    "otpHealth": "OTP / SMS stats",
+    "otpSentToday": "Sent today",
+    "otpVerifiedToday": "Verified today",
+    "otpSuccessRate": "Success rate",
+    "otpExpiredToday": "Expired today"
   },
   "requests": {
     "title": "Blood requests",
@@ -267,7 +272,18 @@
       "otp_enabled": "OTP login (SMS gateway)",
       "sms_gateway_url": "SMS gateway URL ({api_key}, {number}, {sender}, {message})",
       "sms_api_key": "SMS gateway API key (leave blank to keep current)",
-      "sms_sender_id": "SMS Sender ID"
+      "sms_sender_id": "SMS Sender ID",
+      "otp_length": "OTP digit count",
+      "otp_expiry_minutes": "OTP expiry (minutes)",
+      "resend_cooldown_seconds": "Resend cooldown (seconds)",
+      "max_verify_attempts": "Max wrong attempts",
+      "daily_sms_limit_per_phone": "Daily SMS limit (per phone)",
+      "testSms": "Send test SMS",
+      "testSmsPhone": "Phone number",
+      "testSmsSend": "Send",
+      "testSmsSending": "Sending...",
+      "testSmsSent": "SMS sent — check the phone",
+      "testSmsFailed": "Could not send — check the gateway settings"
     }
   }
 }

@@ -10,6 +10,10 @@ export interface OverviewStats {
   pending_assignment_approvals: number;
   pending_delete_requests: number;
   open_reports: number;
+  otp_sent_today: number;
+  otp_verified_today: number;
+  otp_success_rate: number | null;
+  otp_expired_today: number;
 }
 
 export interface TimeseriesItem {

@@ -133,7 +133,7 @@ export const otpRequestSchema = z.object({
 
 export const otpVerifySchema = z.object({
   phone: phoneField,
-  code: z.string().regex(/^\d{6}$/, 'code must be 6 digits'),
+  code: z.string().regex(/^\d{4,8}$/, 'code must be 4-8 digits'),
   deviceInfo: z.string().max(255).optional()
 });
 
@@ -143,7 +143,7 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z.object({
   phone: phoneField,
-  code: z.string().regex(/^\d{6}$/, 'code must be 6 digits'),
+  code: z.string().regex(/^\d{4,8}$/, 'code must be 4-8 digits'),
   new_password: passwordField
 });
 

@@ -22,7 +22,10 @@ export const settingsApi = createApi({
       query: (body) => ({ url: '/admin/settings', method: 'PUT', body }),
       invalidatesTags: ['Settings'],
     }),
+    testSms: builder.mutation<{ sent: boolean }, { phone: string }>({
+      query: (body) => ({ url: '/admin/settings/test-sms', method: 'POST', body }),
+    }),
   }),
 });
 
-export const { useGetQuery, useUpdateMutation } = settingsApi;
+export const { useGetQuery, useUpdateMutation, useTestSmsMutation } = settingsApi;

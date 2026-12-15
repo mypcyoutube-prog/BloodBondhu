@@ -60,6 +60,18 @@ export async function overview(assignments: Assignment[]): Promise<Record<string
     "SELECT COUNT(*) AS c FROM reports WHERE status = 'pending'"
   );
 
+  // OTP health for the dashboard widget. Codes are marked used_at on a
+  // successful verify; rows older than a day are purged by requestOtp.
+  const [otp] = await pool.execute<RowDataPacket[]>(
+    `SELECT COUNT(*) AS sent,
+            SUM(CASE WHEN used_at IS NOT NULL AND used_at >= CURDATE() THEN 1 ELSE 0 END) AS verified,
+            SUM(CASE WHEN used_at IS NULL AND expires_at < NOW() THEN 1 ELSE 0 END) AS expired
+       FROM otp_codes
+      WHERE created_at >= CURDATE()`
+  );
+  const otpSent = Number(otp[0]?.sent ?? 0);
+  const otpVerified = Number(otp[0]?.verified ?? 0);
+
   const data = {
     donors: Number(donors[0].donors ?? 0),
     verified_donors: Number(donors[0].verified_donors ?? 0),
@@ -67,7 +79,11 @@ export async function overview(assignments: Assignment[]): Promise<Record<string
     fulfilled_this_month: Number(requests[0].fulfilled_this_month ?? 0),
     pending_assignment_approvals: Number(pendingAssignments[0].c ?? 0),
     pending_delete_requests: Number(pendingDeletes[0].c ?? 0),
-    open_reports: Number(openReports[0].c ?? 0)
+    open_reports: Number(openReports[0].c ?? 0),
+    otp_sent_today: otpSent,
+    otp_verified_today: otpVerified,
+    otp_success_rate: otpSent > 0 ? Math.round((otpVerified / otpSent) * 100) : null,
+    otp_expired_today: Number(otp[0]?.expired ?? 0)
   };
   cacheSet(key, data, ADMIN_TTL_MS);
   return data;

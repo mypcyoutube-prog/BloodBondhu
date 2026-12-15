@@ -30,8 +30,9 @@ export function DonorsPage() {
   const [unionId, setUnionId] = React.useState<number | null>(
     params.get('union_id') ? Number(params.get('union_id')) : null
   );
-  const [sadar, setSadar] = React.useState<'' | 'district' | 'upazila'>('');
-  const [onlyAvailable, setOnlyAvailable] = React.useState(true);
+  const [districtSadar, setDistrictSadar] = React.useState(false);
+  const [upazilaSadar, setUpazilaSadar] = React.useState(false);
+  const [wholeDistrict, setWholeDistrict] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(
     () => !!params.get('blood_group') && !!params.get('district_id')
   );
@@ -58,10 +59,10 @@ export function DonorsPage() {
     {
       blood_group: blood,
       district_id: districtId ?? 0,
-      upazila_id: upazilaId ?? undefined,
-      union_id: unionId ?? undefined,
-      sadar: sadar || undefined,
-      available: onlyAvailable ? 1 : 0,
+      upazila_id: wholeDistrict ? undefined : (upazilaId ?? undefined),
+      union_id: wholeDistrict ? undefined : (unionId ?? undefined),
+      sadar: upazilaSadar ? 'upazila' : districtSadar ? 'district' : undefined,
+      available: 0,
       eligible_only: 1,
       widen: 0,
       page,
@@ -140,8 +141,8 @@ export function DonorsPage() {
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              checked={sadar === 'district'}
-              onChange={(e) => { setSadar(e.target.checked ? 'district' : ''); }}
+              checked={districtSadar}
+              onChange={(e) => setDistrictSadar(e.target.checked)}
             />
             {t('donors.districtSadar')}
           </label>
@@ -151,9 +152,9 @@ export function DonorsPage() {
           >
             <input
               type="checkbox"
-              checked={sadar === 'upazila'}
+              checked={upazilaSadar}
               disabled={!upazilaId}
-              onChange={(e) => { setSadar(e.target.checked ? 'upazila' : ''); }}
+              onChange={(e) => setUpazilaSadar(e.target.checked)}
             />
             {t('donors.upazilaSadar')}
             {!upazilaId ? (
@@ -163,10 +164,10 @@ export function DonorsPage() {
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              checked={onlyAvailable}
-              onChange={(e) => { setOnlyAvailable(e.target.checked); }}
+              checked={wholeDistrict}
+              onChange={(e) => setWholeDistrict(e.target.checked)}
             />
-            {t('donors.onlyAvailable')}
+            {t('donors.wholeDistrict')}
           </label>
           <Button onClick={search} disabled={!canSearch} size="lg">
             {t('donors.search')}

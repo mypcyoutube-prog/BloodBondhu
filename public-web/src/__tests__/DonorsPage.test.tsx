@@ -69,7 +69,7 @@ describe('DonorsPage filters', () => {
     mockSession = { user: { id: 1 } };
   });
 
-  it('makes district sadar and upazila sadar mutually exclusive', async () => {
+  it('lets district sadar and upazila sadar be ticked independently', async () => {
     renderPage();
     const user = userEvent.setup();
     const districtSadar = checkboxFor(/শুধু জেলা সদর/);
@@ -81,7 +81,13 @@ describe('DonorsPage filters', () => {
 
     await user.click(upazilaSadar);
     expect(upazilaSadar.checked).toBe(true);
-    expect(districtSadar.checked).toBe(false);
+    expect(districtSadar.checked).toBe(true);
+  });
+
+  it('has a whole-district checkbox and no availability filter', () => {
+    renderPage();
+    expect(checkboxFor(/পুরো জেলা/)).toBeTruthy();
+    expect(screen.queryByText(/শুধু এখন রক্ত দিতে পারবেন/)).not.toBeInTheDocument();
   });
 
   it('upazila sadar is disabled until an upazila is chosen', () => {

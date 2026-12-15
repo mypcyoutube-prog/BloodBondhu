@@ -120,10 +120,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       final result = await ref.read(donorRepositoryProvider).search(
             bloodGroup: _state.bloodGroup!,
             districtId: _state.districtId!,
-            upazilaId: _state.upazilaId,
-            unionId: _state.unionId,
+            upazilaId: _state.wholeDistrict ? null : _state.upazilaId,
+            unionId: _state.wholeDistrict ? null : _state.unionId,
             sadar: _state.sadarParam,
-            available: _state.onlyAvailable,
+            available: false,
           );
       if (!mounted) return;
       setState(() {
@@ -148,10 +148,10 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       final result = await ref.read(donorRepositoryProvider).search(
             bloodGroup: _state.bloodGroup!,
             districtId: _state.districtId!,
-            upazilaId: _state.upazilaId,
-            unionId: _state.unionId,
+            upazilaId: _state.wholeDistrict ? null : _state.upazilaId,
+            unionId: _state.wholeDistrict ? null : _state.unionId,
             sadar: _state.sadarParam,
-            available: _state.onlyAvailable,
+            available: false,
             page: _page + 1,
           );
       if (!mounted) return;
@@ -235,12 +235,12 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
             onSelected: (v) =>
                 setState(() => _state = _state.toggleUpazilaSadar(v)),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.onlyAvailable),
-            value: _state.onlyAvailable,
-            onChanged: (v) =>
-                setState(() => _state = _state.toggleOnlyAvailable(v)),
+          const SizedBox(width: 8),
+          FilterChip(
+            label: Text(l.wholeDistrictOnly),
+            selected: _state.wholeDistrict,
+            onSelected: (v) =>
+                setState(() => _state = _state.toggleWholeDistrict(v)),
           ),
           const SizedBox(height: 8),
           PrimaryButton(

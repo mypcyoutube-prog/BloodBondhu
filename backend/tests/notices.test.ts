@@ -162,6 +162,19 @@ describe('notices — user feed', () => {
     expect(feedSql).toContain('expires_at IS NULL OR expires_at > NOW()');
   });
 
+  it('public feed filters by display mode (banner / ticker) for the website', async () => {
+    const app = buildApp();
+    mockWith(() => rows([]));
+
+    const res = await request(app).get('/api/v1/public/notices?display=banner&limit=5');
+    expect(res.status).toBe(200);
+    const sql = queryRaw.mock.calls.map((c) => String(c[0])).find((x) => x.includes('FROM notices'));
+    expect(sql).toContain("scope_level IN ('national', 'district')");
+    expect(sql).toContain('display_mode = ?');
+    const params = queryRaw.mock.calls.find((c) => String(c[0]).includes('FROM notices'))![1] as unknown[];
+    expect(params).toContain('banner');
+  });
+
   it('IDOR: /notices/:id outside the caller scope is 404', async () => {
     const app = buildApp();
     mockWith(() => rows([]));
@@ -281,7 +294,7 @@ describe('notices — admin create and scope rules', () => {
     const insert = executeRaw.mock.calls
       .map((c): [string, unknown[]] => [String(c[0]), c[1] as unknown[]])
       .find(([s]) => s.startsWith('INSERT INTO notices'));
-    expect(insert![1][9]).toBe('pending_approval');
+    expect(insert![1][10]).toBe('pending_approval');
   });
 
   it('HTML in title/body is sanitized away', async () => {

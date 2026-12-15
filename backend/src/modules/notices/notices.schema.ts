@@ -41,14 +41,18 @@ const optionalSanitized = (max: number) =>
 
 export const listQuerySchema = z.object({
   type: z.enum(NOTICE_TYPES).optional(),
+  display: z.enum(['banner', 'ticker']).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().trim().max(200).optional()
 });
 
 export const idParamSchema = z.object({ id: z.coerce.number().int().positive() });
 
+export const NOTICE_DISPLAY_MODES = ['none', 'banner', 'ticker'] as const;
+
 export const publicListQuerySchema = z.object({
   district_id: z.coerce.number().int().positive().optional(),
+  display: z.enum(['banner', 'ticker']).optional(),
   limit: z.coerce.number().int().min(1).max(20).default(10)
 });
 
@@ -63,6 +67,7 @@ export const createSchema = z
     union_id: z.coerce.number().int().positive().nullable().optional(),
     image_url: z.string().trim().max(500).optional(),
     is_pinned: z.coerce.boolean().default(false),
+    display_mode: z.enum(NOTICE_DISPLAY_MODES).default('none'),
     send_push: z.coerce.boolean().default(true),
     status: z.enum(['draft', 'published']).default('published'),
     starts_at: z.coerce.date().optional(),
@@ -81,6 +86,7 @@ export const updateSchema = z
     union_id: z.coerce.number().int().positive().nullable().optional(),
     image_url: z.string().trim().max(500).nullable().optional(),
     is_pinned: z.coerce.boolean().optional(),
+    display_mode: z.enum(NOTICE_DISPLAY_MODES).optional(),
     starts_at: z.coerce.date().optional(),
     expires_at: z.coerce.date().nullable().optional()
   })

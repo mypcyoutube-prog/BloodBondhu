@@ -21,6 +21,7 @@ export interface NoticeRow extends RowDataPacket {
   union_id: number | null;
   image_url: string | null;
   is_pinned: number;
+  display_mode: 'none' | 'banner' | 'ticker';
   status: 'draft' | 'pending_approval' | 'published' | 'rejected' | 'expired' | 'hidden';
   starts_at: string;
   expires_at: string | null;
@@ -75,7 +76,7 @@ function decodeCursor(raw: string | undefined): CursorData | null {
 }
 
 const FEED_COLUMNS =
-  'id, title, body, type, scope_level, district_id, upazila_id, union_id, image_url, is_pinned, status, starts_at, expires_at, created_at';
+  'id, title, body, type, scope_level, district_id, upazila_id, union_id, image_url, is_pinned, display_mode, status, starts_at, expires_at, created_at';
 
 const LIVE_VISIBLE = `status = 'published' AND deleted_at IS NULL
      AND starts_at <= NOW()
@@ -127,7 +128,7 @@ export async function getAreaForUser(userId: number): Promise<NoticeArea> {
 
 export async function listForUser(
   area: NoticeArea,
-  filters: { type?: string },
+  filters: { type?: string; display?: 'banner' | 'ticker' },
   limit: number,
   cursorRaw?: string
 ): Promise<{ items: NoticeRow[]; next_cursor: string | null }> {
@@ -135,10 +136,14 @@ export async function listForUser(
   const cursor = decodeCursor(cursorRaw);
   const cursorSql = cursorCondition(cursor);
   const where: string[] = [LIVE_VISIBLE, scope.fragment];
-  const params: any[] = [];  
+  const params: any[] = [];
   if (filters.type) {
     where.push('type = ?');
     params.push(filters.type);
+  }
+  if (filters.display) {
+    where.push('display_mode = ?');
+    params.push(filters.display);
   }
   where.push(cursorSql.fragment);
   params.push(...cursorSql.params);
@@ -192,19 +197,24 @@ export async function unreadCountForUser(userId: number): Promise<number> {
 
 export async function listPublic(
   districtId: number | undefined,
-  limit: number
+  limit: number,
+  display?: 'banner' | 'ticker'
 ): Promise<{ items: NoticeRow[] }> {
-  const key = `public_notices:${districtId ?? 'all'}:${limit}`;
+  const key = `public_notices:${districtId ?? 'all'}:${limit}:${display ?? 'all'}`;
   const hit = cacheGet<{ items: NoticeRow[] }>(key);
   if (hit) return hit;
   const where: string[] = [
     LIVE_VISIBLE,
     "scope_level IN ('national', 'district')"
   ];
-  const params: any[] = [];  
+  const params: any[] = [];
   if (districtId !== undefined) {
     where.push('district_id = ?');
     params.push(districtId);
+  }
+  if (display) {
+    where.push('display_mode = ?');
+    params.push(display);
   }
   const [rows] = await pool.query<NoticeRow[]>(
     `SELECT ${FEED_COLUMNS} FROM notices WHERE ${where.join(' AND ')}
@@ -347,6 +357,7 @@ interface WriteData {
   union_id: number | null;
   image_url: string | null;
   is_pinned: boolean;
+  display_mode: 'none' | 'banner' | 'ticker';
   starts_at: Date | null;
   expires_at: Date | null;
 }
@@ -388,6 +399,7 @@ export async function create(
     union_id: area.union_id,
     image_url: (data.image_url as string | undefined) ?? null,
     is_pinned: Boolean(data.is_pinned),
+    display_mode: (data.display_mode as 'none' | 'banner' | 'ticker' | undefined) ?? 'none',
     starts_at: (data.starts_at as Date | undefined) ?? null,
     expires_at: (data.expires_at as Date | null | undefined) ?? null
   };
@@ -403,8 +415,8 @@ export async function create(
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO notices
        (title, body, type, scope_level, district_id, upazila_id, union_id, image_url,
-        is_pinned, status, starts_at, expires_at, created_by, approved_by, approved_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        is_pinned, display_mode, status, starts_at, expires_at, created_by, approved_by, approved_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       write.title,
       write.body,
@@ -415,6 +427,7 @@ export async function create(
       write.union_id,
       write.image_url,
       write.is_pinned && status === 'published' ? 1 : 0,
+      write.display_mode,
       status,
       write.starts_at ?? new Date(),
       expiresAt,
@@ -538,6 +551,8 @@ export async function update(
     image_url:
       data.image_url === undefined ? notice.image_url : ((data.image_url as string | null) ?? null),
     is_pinned: data.is_pinned === undefined ? Boolean(notice.is_pinned) : Boolean(data.is_pinned),
+    display_mode:
+      (data.display_mode as 'none' | 'banner' | 'ticker' | undefined) ?? notice.display_mode ?? 'none',
     starts_at: (data.starts_at as Date | undefined) ?? new Date(notice.starts_at),
     expires_at:
       data.expires_at === undefined ? (notice.expires_at ? new Date(notice.expires_at) : null) : ((data.expires_at as Date | null) ?? null)
@@ -550,7 +565,7 @@ export async function update(
   await pool.execute<ResultSetHeader>(
     `UPDATE notices SET
        title = ?, body = ?, type = ?, scope_level = ?, district_id = ?, upazila_id = ?,
-       union_id = ?, image_url = ?, is_pinned = ?, starts_at = ?, expires_at = ?
+       union_id = ?, image_url = ?, is_pinned = ?, display_mode = ?, starts_at = ?, expires_at = ?
      WHERE id = ?`,
     [
       next.title,
@@ -562,6 +577,7 @@ export async function update(
       next.union_id,
       next.image_url,
       next.is_pinned ? 1 : 0,
+      next.display_mode,
       next.starts_at,
       next.expires_at,
       id

@@ -13,9 +13,14 @@ function limitOf(req: Request, fallback = 20): number {
 
 export const list = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const area = await service.getAreaForUser(req.user!.id);
+  const display =
+    req.query.display === 'banner' || req.query.display === 'ticker' ? String(req.query.display) : undefined;
   const result = await service.listForUser(
     area,
-    { type: req.query.type ? String(req.query.type) : undefined },
+    {
+      type: req.query.type ? String(req.query.type) : undefined,
+      display: display as 'banner' | 'ticker' | undefined
+    },
     limitOf(req),
     req.query.cursor ? String(req.query.cursor) : undefined
   );
@@ -38,10 +43,11 @@ export const unreadCount = asyncHandler(async (req: Request, res: Response): Pro
 
 export const publicList = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const districtId = req.query.district_id !== undefined ? Number(req.query.district_id) : undefined;
+  const display = req.query.display === 'banner' || req.query.display === 'ticker' ? req.query.display : undefined;
   const limitRaw = Number(req.query.limit ?? 10);
   const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(limitRaw, 20) : 10;
   res.set('Cache-Control', 'public, max-age=60');
-  ok(res, await service.listPublic(districtId, limit));
+  ok(res, await service.listPublic(districtId, limit, display));
 });
 
 export const uploadImage = asyncHandler(async (req: Request, res: Response): Promise<void> => {

@@ -97,15 +97,16 @@ describe('DonorsPage privacy', () => {
     mockSession = null;
   });
 
-  it('hides phone numbers until the call button is used, even for guests', async () => {
+  it('shows no phone number and blocks the call button for guests', async () => {
     renderPage();
     const user = userEvent.setup();
     expect(screen.getByText('রফিকুল ইসলাম')).toBeInTheDocument();
     expect(document.body.innerHTML).not.toMatch(/\+8801[3-9]\d{8}/);
 
     await user.click(screen.getByRole('button', { name: /কল/ }));
-    expect(contactMock).toHaveBeenCalledWith(101);
-    expect(await screen.findByRole('link', { name: /8801712345678/ })).toBeInTheDocument();
+    expect(await screen.findByText('নম্বর দেখতে লগইন করুন')).toBeInTheDocument();
+    expect(contactMock).not.toHaveBeenCalled();
+    expect(document.body.innerHTML).not.toMatch(/\+8801[3-9]\d{8}/);
   });
 
   it('reveals the number through the rate-limited endpoint only for logged-in users', async () => {

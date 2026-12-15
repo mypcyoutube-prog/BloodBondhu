@@ -5,6 +5,7 @@ import { BadgeCheck, Phone } from 'lucide-react';
 import { useDonorsQuery, useDistrictsQuery, useUpazilasQuery, useUnionsQuery, type DonorResult } from '@/api/publicApi';
 import { useDonorContactMutation } from '@/api/authApi';
 import { useSeo } from '@/lib/seo';
+import { useSession } from '@/app/hooks';
 import { formatNumber } from '@/lib/utils';
 import { Button, Card, EmptyState, Label, Select, Skeleton } from '@/components/ui';
 import { BloodGroupPicker } from '@/components/LocationCascade';
@@ -13,6 +14,7 @@ import { locName, sortByName } from '@/lib/locations';
 export function DonorsPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith('bn') ? 'bn' : 'en';
+  const session = useSession();
   const [params] = useSearchParams();
   const [contact] = useDonorContactMutation();
   const [revealError, setRevealError] = React.useState<string | null>(null);
@@ -71,6 +73,10 @@ export function DonorsPage() {
 
   const call = async (d: DonorResult) => {
     setRevealError(null);
+    if (!session) {
+      setRevealError(t('donors.loginToCall'));
+      return;
+    }
     try {
       const res = await contact(d.id).unwrap();
       setRevealed((prev) => ({ ...prev, [d.id]: res.phone }));

@@ -193,11 +193,10 @@ export interface ContactRevealResult {
 }
 
 export async function revealContact(
-  callerId: number | null,
-  donorId: number,
-  visitorKey: string | null = null
+  callerId: number,
+  donorId: number
 ): Promise<ContactRevealResult> {
-  if (callerId != null && callerId === donorId) {
+  if (callerId === donorId) {
     throw new AppError(422, 'own_contact', 'This is your own number');
   }
 
@@ -211,37 +210,30 @@ export async function revealContact(
     throw new AppError(404, 'not_found', 'Donor does not exist or is not active');
   }
 
-  const isScopeModerator =
-    callerId != null &&
-    hasAnyAccess(
-      await getActiveAssignments(callerId),
-      {
-        district_id: Number(donor.district_id),
-        upazila_id: donor.upazila_id == null ? null : Number(donor.upazila_id),
-        union_id: donor.union_id == null ? null : Number(donor.union_id)
-      }
-    );
+  const assignments = await getActiveAssignments(callerId);
+  const isScopeModerator = hasAnyAccess(assignments, {
+    district_id: Number(donor.district_id),
+    upazila_id: donor.upazila_id == null ? null : Number(donor.upazila_id),
+    union_id: donor.union_id == null ? null : Number(donor.union_id)
+  });
 
   if (!isScopeModerator) {
     if (Number(donor.consent_contact) !== 1) {
       throw new AppError(403, 'contact_not_allowed', 'This donor did not opt in to contact reveals');
     }
-    const dailyUsage = callerId != null
-      ? 'SELECT COUNT(*) AS c FROM contact_reveals WHERE caller_id = ? AND created_at >= CURDATE()'
-      : 'SELECT COUNT(*) AS c FROM contact_reveals WHERE visitor_key = ? AND created_at >= CURDATE()';
     const [countRows] = await pool.execute<RowDataPacket[]>(
-      dailyUsage,
-      [callerId ?? visitorKey]
+      'SELECT COUNT(*) AS c FROM contact_reveals WHERE caller_id = ? AND created_at >= CURDATE()',
+      [callerId]
     );
     if (Number(countRows[0].c) >= env.MAX_CONTACT_REVEALS_PER_DAY) {
       throw new AppError(429, 'reveal_limit_reached', 'Daily contact reveal limit reached. Try again tomorrow.');
     }
   }
 
-  await pool.execute(
-    'INSERT INTO contact_reveals (caller_id, donor_id, visitor_key) VALUES (?, ?, ?)',
-    [callerId, donorId, visitorKey]
-  );
+  await pool.execute('INSERT INTO contact_reveals (caller_id, donor_id) VALUES (?, ?)', [
+    callerId,
+    donorId
+  ]);
 
   return { phone: String(donor.phone), logged: true };
 }

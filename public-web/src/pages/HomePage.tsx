@@ -102,6 +102,25 @@ export function HomePage() {
       </section>
 
       <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('home.noticesTitle')}</h2>
+          <Link to="/notices" className="text-sm text-primary hover:underline">
+            {t('notices.viewAll')}
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {notices.isLoading
+            ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
+            : (notices.data?.items ?? []).map((n) => (
+                <NoticeCard key={n.id} notice={n} lang={lang} linkTo={`/notices/${n.id}`} compact />
+              ))}
+        </div>
+        {!notices.isLoading && (notices.data?.items ?? []).length === 0 ? (
+          <EmptyState title={t('notices.empty')} />
+        ) : null}
+      </section>
+
+      <section>
         <Card className="p-6">
           <h2 className="mb-4 text-lg font-semibold">{t('home.findDonor')}</h2>
           <div className="space-y-4">
@@ -180,25 +199,6 @@ export function HomePage() {
           <p className="mt-2 text-xs text-gray-500">
             {t('requests.loginToContact')} — <Link to="/login" className="text-primary hover:underline">{t('nav.login')}</Link>
           </p>
-        ) : null}
-      </section>
-
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t('home.noticesTitle')}</h2>
-          <Link to="/notices" className="text-sm text-primary hover:underline">
-            {t('notices.viewAll')}
-          </Link>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {notices.isLoading
-            ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
-            : (notices.data?.items ?? []).map((n) => (
-                <NoticeCard key={n.id} notice={n} lang={lang} linkTo={`/notices/${n.id}`} compact />
-              ))}
-        </div>
-        {!notices.isLoading && (notices.data?.items ?? []).length === 0 ? (
-          <EmptyState title={t('notices.empty')} />
         ) : null}
       </section>
 

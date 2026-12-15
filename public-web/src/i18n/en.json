@@ -12,7 +12,8 @@
     "login": "Log in",
     "account": "My account",
     "logout": "Log out",
-    "notices": "Notices"
+    "notices": "Notices",
+    "register": "Register"
   },
   "home": {
     "heroTitle": "One donation, one life",

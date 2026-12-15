@@ -76,9 +76,14 @@ export function DonorDetailPage() {
       <EmptyState
         title={t('donors.loginToView')}
         action={
-          <Link to="/login">
-            <Button>{t('nav.login')}</Button>
-          </Link>
+          <div className="flex justify-center gap-2">
+            <Link to="/login">
+              <Button>{t('nav.login')}</Button>
+            </Link>
+            <Link to="/register">
+              <Button variant="outline">{t('nav.register')}</Button>
+            </Link>
+          </div>
         }
       />
     );

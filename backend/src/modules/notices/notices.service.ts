@@ -136,7 +136,7 @@ export async function listForUser(
   const cursor = decodeCursor(cursorRaw);
   const cursorSql = cursorCondition(cursor);
   const where: string[] = [LIVE_VISIBLE, scope.fragment];
-  const params: any[] = [];
+  const params: any[] = [...scope.params];
   if (filters.type) {
     where.push('type = ?');
     params.push(filters.type);

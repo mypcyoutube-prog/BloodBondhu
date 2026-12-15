@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 enum AppFlavor { dev, prod }
 
 class Env {
@@ -6,26 +8,18 @@ class Env {
   final AppFlavor flavor;
   final String apiBaseUrl;
 
-  static Env instance = Env._(
+  static Env instance = const Env._(
     flavor: AppFlavor.dev,
     apiBaseUrl: 'http://10.0.2.2:4000/api/v1',
   );
 
   static void init(AppFlavor flavor) {
-    instance = flavor == AppFlavor.prod
-        ? Env._(
-            flavor: flavor,
-            apiBaseUrl: const String.fromEnvironment(
-              'API_BASE_URL',
-              defaultValue: 'https://api.example.com/api/v1',
-            ),
-          )
-        : Env._(
-            flavor: flavor,
-            apiBaseUrl: const String.fromEnvironment(
-              'API_BASE_URL',
-              defaultValue: 'http://10.0.2.2:4000/api/v1',
-            ),
-          );
+    final defined = const String.fromEnvironment('API_BASE_URL');
+    final fallback =
+        kIsWeb ? 'http://localhost:4000/api/v1' : 'http://10.0.2.2:4000/api/v1';
+    instance = Env._(
+      flavor: flavor,
+      apiBaseUrl: defined.isNotEmpty ? defined : fallback,
+    );
   }
 }

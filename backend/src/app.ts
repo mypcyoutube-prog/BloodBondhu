@@ -40,9 +40,22 @@ export function buildApp(): express.Express {
   const app = express();
 
   app.use(helmet());
+  const allowedOrigins = env.CORS_ORIGINS.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   app.use(
     cors({
-      origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes(origin)) return callback(null, true);
+        if (
+          env.NODE_ENV !== 'production' &&
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+        ) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true
     })
   );

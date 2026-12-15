@@ -26,6 +26,8 @@ export interface LoginResult {
   user?: { id: number; name: string; blood_group: string };
   accessToken?: string;
   refreshToken?: string;
+  otp_required?: boolean;
+  login_token?: string;
 }
 
 export interface ProfilePatch {
@@ -90,6 +92,13 @@ export const authApi = createApi({
     login: builder.mutation<LoginResult, { phone: string; password: string }>({
       query: (body) => ({
         url: '/auth/login',
+        method: 'POST',
+        body,
+      })
+    }),
+    verifyTwoFactor: builder.mutation<LoginResult, { login_token: string; code: string; deviceInfo?: string }>({
+      query: (body) => ({
+        url: '/auth/login/verify-2fa',
         method: 'POST',
         body,
       })
@@ -227,6 +236,7 @@ export const {
   useVerifyTokenMutation,
   useOtpRequestMutation,
   useOtpVerifyMutation,
+  useVerifyTwoFactorMutation,
   useLoginMutation,
   useRegisterMutation,
   useMeQuery,

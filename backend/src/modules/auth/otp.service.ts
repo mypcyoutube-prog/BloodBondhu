@@ -4,6 +4,7 @@ import { pool } from '../../config/db';
 import { AppError } from '../../utils/AppError';
 import { normalizePhone } from '../../utils/phone';
 import { hashPassword } from '../../utils/password';
+import { sendMail } from '../../utils/mailer';
 import { getSetting } from '../settings/settings.service';
 import {
   findUserByPhone,
@@ -11,6 +12,9 @@ import {
   sessionForUser
 } from './auth.service';
 import { revokeAllForUser, signRegistrationToken } from './token.service';
+
+export type OtpPurpose = 'login' | 'reset' | 'login2fa';
+export type OtpChannel = 'sms' | 'email';
 
 type OtpSettings = {
   length: number;
@@ -61,6 +65,14 @@ async function assertOtpEnabled(): Promise<void> {
   }
 }
 
+async function smsConfigured(): Promise<boolean> {
+  const [gatewayUrl, apiKey] = await Promise.all([
+    getSetting('sms_gateway_url'),
+    getSetting('sms_api_key')
+  ]);
+  return Boolean(gatewayUrl && apiKey);
+}
+
 async function sendSms(phone: string, message: string): Promise<void> {
   const [gatewayUrl, apiKey, senderId] = await Promise.all([
     getSetting('sms_gateway_url'),
@@ -87,11 +99,42 @@ async function sendSms(phone: string, message: string): Promise<void> {
   }
 }
 
-export async function requestOtp(rawPhone: string, purpose: 'login' | 'reset' = 'login'): Promise<{ sent: true; expires_in: number }> {
-  await assertOtpEnabled();
-  const phone = normalizePhone(rawPhone);
-  const settings = await otpSettings();
+function otpMessage(code: string, minutes: number, purpose: OtpPurpose, email: boolean): string {
+  const kind = purpose === 'reset' ? 'password reset' : 'verification';
+  if (email) {
+    return `Your BloodBD ${kind} code is ${code}. It is valid for ${minutes} minutes.`;
+  }
+  return `BloodBD ${kind} code: ${code}. Valid for ${minutes} minutes.`;
+}
 
+/*
+ * Sends the code through the first available channel: the SMS gateway if the
+ * owner configured one, otherwise email when the account has an address and
+ * SMTP is set up. When neither exists the account cannot receive codes.
+ */
+async function deliverCode(
+  phone: string,
+  email: string | null,
+  code: string,
+  purpose: OtpPurpose,
+  minutes: number
+): Promise<OtpChannel> {
+  if (await smsConfigured()) {
+    await sendSms(phone, otpMessage(code, minutes, purpose, false));
+    return 'sms';
+  }
+  if (email) {
+    await sendMail(email, 'BloodBD verification code', otpMessage(code, minutes, purpose, true));
+    return 'email';
+  }
+  throw new AppError(
+    503,
+    'sms_not_configured',
+    'No SMS gateway or email service is configured'
+  );
+}
+
+async function assertNotRateLimited(phone: string, purpose: OtpPurpose, settings: OtpSettings): Promise<void> {
   // Housekeeping: rows older than a day (used or expired) are no longer
   // needed for cooldowns, caps or stats.
   await pool.execute(
@@ -115,32 +158,45 @@ export async function requestOtp(rawPhone: string, purpose: 'login' | 'reset' = 
     [phone]
   );
   if (Number(today[0]?.n ?? 0) >= settings.dailyLimit) {
-    throw new AppError(429, 'otp_daily_limit', 'Daily SMS limit reached for this number. Try again tomorrow.');
+    throw new AppError(429, 'otp_daily_limit', 'Daily message limit reached for this number. Try again tomorrow.');
   }
+}
 
+async function storeAndSendCode(
+  phone: string,
+  email: string | null,
+  purpose: OtpPurpose,
+  settings: OtpSettings
+): Promise<{ sent: true; expires_in: number; channel: OtpChannel }> {
   const code = generateCode(settings.length);
-  await pool.execute<ResultSetHeader>(
-    'DELETE FROM otp_codes WHERE phone = ? AND purpose = ?',
-    [phone, purpose]
-  );
-  await pool.execute<ResultSetHeader>(
-    `INSERT INTO otp_codes (phone, purpose, code_hash, expires_at)
-     VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))`,
-    [phone, purpose, hashCode(phone, code), settings.ttlSeconds]
-  );
+  const minutes = Math.round(settings.ttlSeconds / 60);
 
+  let channel: OtpChannel;
   try {
-    const minutes = Math.round(settings.ttlSeconds / 60);
-    const text = purpose === 'reset'
-      ? `BloodBD password reset code: ${code}. Valid for ${minutes} minutes.`
-      : `BloodBD verification code: ${code}. Valid for ${minutes} minutes.`;
-    await sendSms(phone, text);
+    channel = await deliverCode(phone, email, code, purpose, minutes);
   } catch (err) {
     await pool.execute('DELETE FROM otp_codes WHERE phone = ? AND purpose = ?', [phone, purpose]);
     throw err;
   }
 
-  return { sent: true, expires_in: settings.ttlSeconds };
+  await pool.execute<ResultSetHeader>(
+    `INSERT INTO otp_codes (phone, purpose, channel, email, code_hash, expires_at)
+     VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? SECOND))`,
+    [phone, purpose, channel, email, hashCode(phone, code), settings.ttlSeconds]
+  );
+
+  return { sent: true, expires_in: settings.ttlSeconds, channel };
+}
+
+export async function requestOtp(rawPhone: string, purpose: OtpPurpose = 'login'): Promise<{ sent: true; expires_in: number }> {
+  await assertOtpEnabled();
+  const phone = normalizePhone(rawPhone);
+  const settings = await otpSettings();
+  await assertNotRateLimited(phone, purpose, settings);
+
+  // The account's own email is the fallback channel when no SMS gateway exists.
+  const user = await findUserByPhone(phone);
+  return storeAndSendCode(phone, user?.email ?? null, purpose, settings);
 }
 
 export async function verifyOtp(
@@ -153,11 +209,50 @@ export async function verifyOtp(
 > {
   await assertOtpEnabled();
   const phone = normalizePhone(rawPhone);
+  await verifyCodeRow(phone, code, 'login');
+
+  const user = await findUserByPhone(phone);
+  if (!user) {
+    return { isNewUser: true as const, registrationToken: signRegistrationToken(phone) };
+  }
+  assertLoginAllowed(user);
+  const session = await sessionForUser(user.id, deviceInfo);
+  return { isNewUser: false as const, ...session };
+}
+
+/*
+ * Second factor for moderator+ password logins from a new device. Deliberately
+ * ignores the otp_enabled switch: privileged accounts always verify a fresh
+ * device, whatever the public login mode is.
+ */
+export async function requestTwoFactorOtp(user: { id: number; phone: string; email: string | null }): Promise<{ sent: true; expires_in: number; channel: OtpChannel }> {
+  const phone = normalizePhone(user.phone);
+  const settings = await otpSettings();
+  await assertNotRateLimited(phone, 'login2fa', settings);
+  return storeAndSendCode(phone, user.email, 'login2fa', settings);
+}
+
+export async function verifyTwoFactorOtp(
+  userId: number,
+  phone: string,
+  code: string,
+  deviceInfo?: string
+): Promise<{ user: unknown; roles: unknown; accessToken: string; refreshToken: string }> {
+  const normalized = normalizePhone(phone);
+  await verifyCodeRow(normalized, code, 'login2fa');
+  return sessionForUser(userId, deviceInfo);
+}
+
+/*
+ * Shared verification: expiry, attempt cap, constant-time hash compare.
+ * Marks the row used on success so dashboard stats can compute a rate.
+ */
+async function verifyCodeRow(phone: string, code: string, purpose: OtpPurpose): Promise<void> {
   const settings = await otpSettings();
 
   const [rows] = await pool.execute<OtpRow[]>(
     'SELECT id, phone, code_hash, attempts, expires_at FROM otp_codes WHERE phone = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
-    [phone, 'login']
+    [phone, purpose]
   );
   const row = rows[0];
   if (!row || new Date(row.expires_at).getTime() < Date.now()) {
@@ -176,14 +271,6 @@ export async function verifyOtp(
   }
 
   await pool.execute('UPDATE otp_codes SET used_at = NOW() WHERE id = ?', [row.id]);
-
-  const user = await findUserByPhone(phone);
-  if (!user) {
-    return { isNewUser: true as const, registrationToken: signRegistrationToken(phone) };
-  }
-  assertLoginAllowed(user);
-  const session = await sessionForUser(user.id, deviceInfo);
-  return { isNewUser: false as const, ...session };
 }
 
 /*
@@ -211,29 +298,7 @@ export async function resetPassword(
 ): Promise<{ reset: true }> {
   await assertOtpEnabled();
   const phone = normalizePhone(rawPhone);
-  const settings = await otpSettings();
-
-  const [rows] = await pool.execute<OtpRow[]>(
-    'SELECT id, phone, code_hash, attempts, expires_at FROM otp_codes WHERE phone = ? AND purpose = ? ORDER BY id DESC LIMIT 1',
-    [phone, 'reset']
-  );
-  const row = rows[0];
-  if (!row || new Date(row.expires_at).getTime() < Date.now()) {
-    throw new AppError(401, 'otp_expired', 'Reset code expired. Request a new one.');
-  }
-  if (row.attempts >= settings.maxAttempts) {
-    await pool.execute('DELETE FROM otp_codes WHERE id = ?', [row.id]);
-    throw new AppError(401, 'otp_expired', 'Too many wrong attempts. Request a new code.');
-  }
-
-  const stored = Buffer.from(row.code_hash, 'hex');
-  const given = Buffer.from(hashCode(phone, code), 'hex');
-  if (stored.length !== given.length || !crypto.timingSafeEqual(stored, given)) {
-    await pool.execute('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?', [row.id]);
-    throw new AppError(401, 'otp_invalid', 'Wrong reset code.');
-  }
-
-  await pool.execute('UPDATE otp_codes SET used_at = NOW() WHERE id = ?', [row.id]);
+  await verifyCodeRow(phone, code, 'reset');
 
   const user = await findUserByPhone(phone);
   if (!user) {

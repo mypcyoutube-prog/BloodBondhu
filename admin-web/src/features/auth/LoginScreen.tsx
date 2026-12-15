@@ -5,7 +5,7 @@ import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } fro
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
-import { authApi, useAdminLoginMutation } from '@/api/authApi';
+import { authApi, useAdminLoginMutation, useVerifyTwoFactorMutation } from '@/api/authApi';
 import { setSession, type AdminRoleRow } from '@/lib/auth-store';
 import { highestRole } from '@/lib/permissions';
 import { extractErrorMessage, extractErrorCode } from '@/api/baseApi';
@@ -16,11 +16,12 @@ export function LoginScreen() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const [step, setStep] = React.useState<'phone' | 'otp'>('phone');
+  const [step, setStep] = React.useState<'phone' | 'otp' | '2fa'>('phone');
   const [mode, setMode] = React.useState<'otp' | 'password'>('password');
   const [password, setPassword] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [otp, setOtp] = React.useState('');
+  const [loginToken, setLoginToken] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [confirmation, setConfirmation] = React.useState<ConfirmationResult | null>(null);
@@ -30,6 +31,7 @@ export function LoginScreen() {
   const [otpVerify] = authApi.useOtpVerifyMutation();
   const [devLogin] = authApi.useDevLoginMutation();
   const [adminLogin] = useAdminLoginMutation();
+  const [verifyTwoFactor] = useVerifyTwoFactorMutation();
   const devMode = import.meta.env.VITE_DEV_LOGIN === '1';
 
   React.useEffect(() => {
@@ -92,6 +94,7 @@ export function LoginScreen() {
     if (code === 'otp_disabled') return t('auth.otpDisabled');
     if (code === 'sms_not_configured') return t('auth.smsNotConfigured');
     if (code === 'otp_invalid') return t('auth.otpWrong');
+    if (code === 'email_not_configured' || code === 'email_send_failed') return t('auth.smsNotConfigured');
     return extractErrorMessage(e) ?? t('common.error');
   };
 
@@ -130,6 +133,12 @@ export function LoginScreen() {
     setBusy(true);
     try {
       const result = await adminLogin({ phone: phone.trim(), password }).unwrap();
+      if (result.otp_required && result.login_token) {
+        setLoginToken(result.login_token);
+        setOtp('');
+        setStep('2fa');
+        return;
+      }
       if (!result.user || !result.accessToken || !result.refreshToken) {
         setError(t('auth.noAccess'));
         return;
@@ -137,6 +146,23 @@ export function LoginScreen() {
       await enterAdmin(result.accessToken, result.refreshToken, result.user, (result.roles as AdminRoleRow[]) ?? []);
     } catch (e) {
       setError(extractErrorMessage(e) ?? t('common.error'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify2faHandler = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await verifyTwoFactor({ login_token: loginToken, code: otp, deviceInfo: 'admin-web' }).unwrap();
+      if (!result.user || !result.accessToken || !result.refreshToken) {
+        setError(t('auth.noAccess'));
+        return;
+      }
+      await enterAdmin(result.accessToken, result.refreshToken, result.user, (result.roles as AdminRoleRow[]) ?? []);
+    } catch (e) {
+      setError(otpFriendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -267,6 +293,28 @@ export function LoginScreen() {
                 )}
               </>
             )}
+          </div>
+        ) : step === '2fa' ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">{t('auth.twofaHint')}</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="twofa">{t('auth.twofaTitle')}</Label>
+              <Input
+                id="twofa"
+                dir="ltr"
+                inputMode="numeric"
+                maxLength={8}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && verify2faHandler()}
+              />
+            </div>
+            <Button className="w-full" onClick={verify2faHandler} disabled={busy || otp.length < 4}>
+              {busy ? t('auth.verifying') : t('auth.twofaVerify')}
+            </Button>
+            <Button variant="link" className="w-full" onClick={() => setStep('phone')}>
+              {t('auth.back')}
+            </Button>
           </div>
         ) : (
           <div className="space-y-3">

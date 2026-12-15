@@ -14,15 +14,19 @@ import {
   revokeRefreshToken,
   rotateRefreshToken,
   signAccessToken,
+  signLogin2faToken,
   signRegistrationToken,
+  verifyLogin2faToken,
   verifyRegistrationToken,
   RoleSnapshot
 } from './token.service';
+import { ROLE_RANK, type RoleName } from '../roles/roles.constants';
 import { RegisterInput } from './auth.schema';
 
 export interface UserRow extends RowDataPacket {
   id: number;
   phone: string;
+  email?: string | null;
   name: string;
   blood_group: string;
   gender: string;
@@ -42,6 +46,7 @@ export interface UserRow extends RowDataPacket {
 export interface PublicUser {
   id: number;
   phone: string;
+  email: string | null;
   name: string;
   blood_group: string;
   gender: string;
@@ -70,6 +75,7 @@ function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
   return {
     id: user.id,
     phone: user.phone,
+    email: ('email' in user ? (user.email as string | null) : null) ?? null,
     name: user.name,
     blood_group: user.blood_group,
     gender: user.gender,
@@ -312,6 +318,20 @@ async function assertNotLocked(phone: string, ip: string | null): Promise<void> 
   }
 }
 
+/*
+ * Moderator+ accounts always prove a new device with an OTP second factor,
+ * even when the public OTP login is off (spec: "OTP-off cannot be used by
+ * moderators"). A device is known when it still has an active refresh token.
+ */
+async function isKnownDevice(userId: number, deviceInfo?: string): Promise<boolean> {
+  if (!deviceInfo) return false;
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    'SELECT COUNT(*) AS n FROM refresh_tokens WHERE user_id = ? AND device_info = ? AND revoked_at IS NULL AND expires_at > NOW()',
+    [userId, deviceInfo]
+  );
+  return Number(rows[0]?.n ?? 0) > 0;
+}
+
 export async function passwordLogin(
   rawPhone: string,
   password: string,
@@ -327,7 +347,38 @@ export async function passwordLogin(
   }
   await clearLoginFailures(phone);
   assertLoginAllowed(user);
+
+  const roles = await getActiveRoles(user.id);
+  const privileged = roles.some((r) => ROLE_RANK[r.role as RoleName] >= ROLE_RANK.union_mod);
+  if (privileged && !(await isKnownDevice(user.id, deviceInfo))) {
+    // Lazy import: otp.service depends on this module's helpers.
+    const { requestTwoFactorOtp } = await import('./otp.service');
+    const twoFactor = await requestTwoFactorOtp({
+      id: user.id,
+      phone: user.phone,
+      email: user.email ?? null
+    });
+    return {
+      otp_required: true as const,
+      login_token: signLogin2faToken(user.id),
+      ...twoFactor
+    };
+  }
+
   return issueSession(user, deviceInfo);
+}
+
+export async function verifyLoginTwoFactor(
+  loginToken: string,
+  code: string,
+  deviceInfo?: string
+) {
+  const userId = verifyLogin2faToken(loginToken);
+  const user = await findUserById(userId);
+  if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
+  assertLoginAllowed(user);
+  const { verifyTwoFactorOtp } = await import('./otp.service');
+  return verifyTwoFactorOtp(user.id, user.phone, code, deviceInfo);
 }
 
 export const adminLogin = passwordLogin;

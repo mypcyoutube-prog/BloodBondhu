@@ -21,6 +21,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _twofaController = TextEditingController();
 
   bool _touched = false;
   AppInfo? _config;
@@ -54,6 +55,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _phoneController.dispose();
     _passwordController.dispose();
+    _twofaController.dispose();
     super.dispose();
   }
 
@@ -84,6 +86,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final outcome = await ref
         .read(authControllerProvider.notifier)
         .loginWithPassword(_phoneController.text, _passwordController.text);
+    if (outcome != null && mounted) context.go('/home');
+  }
+
+  Future<void> _verifyTwofa() async {
+    FocusScope.of(context).unfocus();
+    final outcome = await ref
+        .read(authControllerProvider.notifier)
+        .verifyTwoFactor(_twofaController.text);
     if (outcome != null && mounted) context.go('/home');
   }
 
@@ -133,6 +143,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 loading: auth.phase == AuthPhase.sendingOtp,
                 onPressed: auth.busy ? null : _sendOtp,
               ),
+            ] else if (auth.phase == AuthPhase.awaitingTwofa) ...[
+              Text(l.twofaHint, style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: 16),
+              AppTextField(
+                controller: _twofaController,
+                label: l.twofaTitle,
+                errorText: backendError,
+                keyboardType: TextInputType.number,
+                maxLength: 8,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(
+                label: l.twofaVerify,
+                loading: auth.phase == AuthPhase.verifying,
+                onPressed: auth.busy || _twofaController.text.trim().length < 4
+                    ? null
+                    : _verifyTwofa,
+              ),
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    _twofaController.clear();
+                    ref.read(authControllerProvider.notifier).resetTwofa();
+                  }),
+                  child: Text(l.back),
+                ),
+              ),
             ] else ...[
               AppTextField(
                 controller: _passwordController,
@@ -181,6 +221,11 @@ String? _mapAuthError(AppLocalizations l, String? key) {
       return l.errorNetwork;
     case 'errorUnknown':
       return l.errorUnknown;
+    case 'wrongOtp':
+    case 'errorOtpInvalid':
+      return l.otpWrong;
+    case 'smsNotConfigured':
+      return l.smsNotConfigured;
     default:
       return null;
   }

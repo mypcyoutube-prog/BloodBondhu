@@ -36,7 +36,12 @@ export const SETTING_KEYS = [
   'daily_sms_limit_per_phone',
   'sms_gateway_url',
   'sms_api_key',
-  'sms_sender_id'
+  'sms_sender_id',
+  'smtp_host',
+  'smtp_port',
+  'smtp_user',
+  'smtp_pass',
+  'email_from'
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -62,7 +67,12 @@ const ENV_DEFAULTS: Record<SettingKey, string> = {
   daily_sms_limit_per_phone: '10',
   sms_gateway_url: '',
   sms_api_key: '',
-  sms_sender_id: ''
+  sms_sender_id: '',
+  smtp_host: '',
+  smtp_port: '587',
+  smtp_user: '',
+  smtp_pass: '',
+  email_from: ''
 };
 
 const VALUE_SCHEMA: Record<SettingKey, z.ZodTypeAny> = {
@@ -86,8 +96,15 @@ const VALUE_SCHEMA: Record<SettingKey, z.ZodTypeAny> = {
   daily_sms_limit_per_phone: z.coerce.number().int().min(1).max(50),
   sms_gateway_url: z.string().max(500),
   sms_api_key: z.string().max(255),
-  sms_sender_id: z.string().max(64)
+  sms_sender_id: z.string().max(64),
+  smtp_host: z.string().max(255),
+  smtp_port: z.coerce.number().int().min(1).max(65535),
+  smtp_user: z.string().max(255),
+  smtp_pass: z.string().max(255),
+  email_from: z.string().max(255)
 };
+
+const SECRET_KEYS = new Set<SettingKey>(['sms_api_key', 'smtp_pass']);
 
 type MetaRow = RowDataPacket & {
   setting_key: string;
@@ -106,7 +123,7 @@ export async function listSettings() {
     const raw = override ? override.setting_value : ENV_DEFAULTS[key];
     return {
       key,
-      value: key === 'sms_api_key' ? maskSecret(raw) : raw,
+      value: SECRET_KEYS.has(key) ? maskSecret(raw) : raw,
       overridden: Boolean(override),
       updated_by: override ? override.updated_by : null,
       updated_at: override ? override.updated_at : null
@@ -144,7 +161,7 @@ export async function updateSettings(
     if (!(SETTING_KEYS as readonly string[]).includes(key)) {
       throw new AppError(422, 'validation_error', `Unknown setting: ${key}`);
     }
-    if (key === 'sms_api_key' && (rawValue === '' || isMaskedSecret(String(rawValue)))) {
+    if (SECRET_KEYS.has(key as SettingKey) && (rawValue === '' || isMaskedSecret(String(rawValue)))) {
       continue;
     }
     const value = rawValue === true ? 'true' : rawValue === false ? 'false' : String(rawValue);

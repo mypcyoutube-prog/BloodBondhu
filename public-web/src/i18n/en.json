@@ -177,7 +177,7 @@
     "loginDisabled": "Login is currently disabled. You can still browse the site — it will appear here once login is enabled.",
     "phoneInvalid": "Please enter a valid mobile number (e.g. 01712345678).",
     "otpWrong": "The code is wrong or has expired. Please try again.",
-    "smsNotConfigured": "SMS service is not available yet. Please try again later.",
+    "smsNotConfigured": "SMS gateway or email (SMTP) is not configured",
     "changePhone": "Change number",
     "passwordLoginHint": "Log in with your password",
     "password": "Password",
@@ -202,7 +202,11 @@
     "resetDone": "Password changed. Sign in with your new password.",
     "resetDisabled": "SMS password reset is currently off. Contact the admin for help.",
     "resetNeedsOtp": "Password reset works when OTP is enabled in the admin panel.",
-    "passwordRule": "At least 8 characters with one letter and one digit."
+    "passwordRule": "At least 8 characters with one letter and one digit.",
+    "twofaTitle": "Security code",
+    "twofaHint": "We sent a code by SMS or email to confirm this new device",
+    "twofaVerify": "Verify",
+    "back": "Back"
   },
   "account": {
     "title": "My account",

@@ -78,7 +78,7 @@ function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
   if (sql.includes('DELETE FROM otp_codes')) return Promise.resolve(none());
   if (sql.includes('INSERT INTO otp_codes')) {
     const phone = String(params[0]);
-    const codeHash = String(params[2]);
+    const codeHash = String(params[4]);
     latestOtpRow = { id: 1, phone, code_hash: codeHash, attempts: 0, expires_at: new Date(Date.now() + 300_000), age: 0 };
     return Promise.resolve(none());
   }

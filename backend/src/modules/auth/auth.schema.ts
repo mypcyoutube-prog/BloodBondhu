@@ -127,6 +127,11 @@ export const loginSchema = z.object({
   deviceInfo: z.string().max(255).optional()
 });
 
+export const verifyTwoFactorSchema = z.object({
+  login_token: z.string().min(10).max(1024),
+  code: z.string().regex(/^\d{4,8}$/, 'code must be 4-8 digits')
+});
+
 export const otpRequestSchema = z.object({
   phone: phoneField
 });

@@ -242,6 +242,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Text('${l.bloodGroupLabel}: ${user.bloodGroup}'),
                           Text(
                               '${l.districtLabel} #${user.districtId} · ${l.upazilaLabel} #${user.upazilaId}'),
+                          if (user.email != null && user.email!.isNotEmpty)
+                            Text(user.email!, dir: TextDirection.ltr),
                         ],
                       ),
                     ),

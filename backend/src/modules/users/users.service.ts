@@ -89,6 +89,14 @@ export async function updateProfile(
     if (age < 18) throw new AppError(422, 'underage', 'Donors must be at least 18 years old');
   }
 
+  if (patch.email !== undefined && patch.email !== null) {
+    const [taken] = await pool.execute<RowDataPacket[]>(
+      'SELECT id FROM users WHERE email = ? AND id <> ? AND deleted_at IS NULL LIMIT 1',
+      [String(patch.email), userId]
+    );
+    if (taken[0]) throw new AppError(422, 'email_taken', 'This email is already in use');
+  }
+
   const columns = Object.keys(patch).filter((k) => patch[k] !== undefined);
   if (columns.length === 0) return findSelfUser(userId);
 

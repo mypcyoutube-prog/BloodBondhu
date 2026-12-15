@@ -103,8 +103,12 @@
     "noAccessHint": "This account has no active moderator role.",
     "otpSent": "OTP sent",
     "otpDisabled": "OTP login is currently disabled. Please log in with your password.",
-    "smsNotConfigured": "SMS gateway is not configured yet. Add it in Settings.",
-    "otpWrong": "The code is wrong or has expired. Please try again."
+    "smsNotConfigured": "SMS gateway or email (SMTP) is not configured",
+    "otpWrong": "The code is wrong or has expired. Please try again.",
+    "twofaTitle": "Security code",
+    "twofaHint": "We sent a code by SMS or email to confirm this new device",
+    "twofaVerify": "Verify",
+    "back": "Back"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -283,7 +287,18 @@
       "testSmsSend": "Send",
       "testSmsSending": "Sending...",
       "testSmsSent": "SMS sent — check the phone",
-      "testSmsFailed": "Could not send — check the gateway settings"
-    }
+      "testSmsFailed": "Could not send — check the gateway settings",
+      "smtp_host": "SMTP host (mail server)",
+      "smtp_port": "SMTP port",
+      "smtp_user": "SMTP user (email)",
+      "smtp_pass": "SMTP password (leave blank to keep current)",
+      "email_from": "From email"
+    },
+    "testEmail": "Send test email",
+    "testEmailEmail": "Email address",
+    "testEmailSend": "Send",
+    "testEmailSending": "Sending...",
+    "testEmailSent": "Email sent — check the inbox",
+    "testEmailFailed": "Could not send — check the SMTP settings"
   }
 }

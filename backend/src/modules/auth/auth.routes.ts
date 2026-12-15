@@ -17,7 +17,8 @@ import {
   refreshSchema,
   registerSchema,
   resetPasswordSchema,
-  verifyTokenSchema
+  verifyTokenSchema,
+  verifyTwoFactorSchema
 } from './auth.schema';
 
 const router = Router();
@@ -41,6 +42,10 @@ router.post('/admin-login', authLimiter, validate(adminLoginSchema), ctrl.adminL
 
 // User password login: available when OTP is disabled (registration without OTP sets a password).
 router.post('/login', authLimiter, validate(loginSchema), ctrl.login);
+
+// Second factor for moderator+ logins from a new device. Works even when the
+// public OTP login is off; the code goes out by SMS or, as a fallback, email.
+router.post('/login/verify-2fa', authLimiter, validate(verifyTwoFactorSchema), ctrl.verifyTwoFactor);
 
 // SMS gateway OTP login (enabled from admin settings). Returns 403 otp_disabled when off.
 router.post('/otp-request', authLimiter, validate(otpRequestSchema), ctrl.otpRequest);

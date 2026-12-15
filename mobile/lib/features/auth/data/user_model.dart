@@ -7,6 +7,7 @@ class UserModel {
     required this.gender,
     required this.birthDate,
     this.photoUrl,
+    this.email,
     required this.language,
     required this.districtId,
     required this.upazilaId,
@@ -23,6 +24,7 @@ class UserModel {
   final String gender;
   final DateTime birthDate;
   final String? photoUrl;
+  final String? email;
   final String language;
   final int districtId;
   final int upazilaId;
@@ -39,6 +41,7 @@ class UserModel {
         gender: json['gender'] as String,
         birthDate: DateTime.parse(json['birth_date'] as String),
         photoUrl: json['photo_url'] as String?,
+        email: json['email'] as String?,
         language: (json['language'] as String?) ?? 'bn',
         districtId: (json['district_id'] as num).toInt(),
         upazilaId: (json['upazila_id'] as num).toInt(),
@@ -58,6 +61,7 @@ class UserModel {
         'gender': gender,
         'birth_date': birthDate.toIso8601String(),
         'photo_url': photoUrl,
+        'email': email,
         'language': language,
         'district_id': districtId,
         'upazila_id': upazilaId,

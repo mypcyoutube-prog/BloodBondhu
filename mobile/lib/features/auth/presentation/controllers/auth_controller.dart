@@ -6,12 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/dio_client.dart';
-import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/utils/phone_utils.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../session/session_controller.dart';
 
-enum AuthPhase { idle, sendingOtp, awaitingOtp, verifying, submitting }
+enum AuthPhase { idle, sendingOtp, awaitingOtp, verifying, awaitingTwofa, submitting }
 
 class AuthState {
   const AuthState({
@@ -75,6 +74,13 @@ class AuthErrorMapper {
         return 'errorPhoneTaken';
       case 'OTP_REQUIRED':
         return 'errorOtpRequired';
+      case 'OTP_INVALID':
+      case 'OTP_EXPIRED':
+        return 'wrongOtp';
+      case 'SMS_NOT_CONFIGURED':
+      case 'EMAIL_NOT_CONFIGURED':
+      case 'EMAIL_SEND_FAILED':
+        return 'smsNotConfigured';
       case 'INVALID_AREA':
         return 'errorInvalidArea';
       case 'VALIDATION_ERROR':
@@ -115,6 +121,7 @@ class AuthController extends StateNotifier<AuthState> {
 
   Timer? _resendTimer;
   String? _verificationId;
+  String? _login2faToken;
   StreamSubscription<String>? _tokenRefreshSub;
 
   @override
@@ -226,6 +233,50 @@ class AuthController extends StateNotifier<AuthState> {
     state = state.copyWith(phase: AuthPhase.verifying, clearError: true);
     try {
       final user = await _repo.loginWithPassword(PhoneUtils.toE164(digits), password);
+      await _session.onLoginSuccess(user);
+      unawaited(_registerFcmToken());
+      state = state.copyWith(phase: AuthPhase.idle, clearError: true);
+      return AuthOutcome.home;
+    } on Login2faRequired catch (e) {
+      _login2faToken = e.loginToken;
+      state = state.copyWith(phase: AuthPhase.awaitingTwofa, clearError: true);
+      return null;
+    } on ApiException catch (e) {
+      state = state.copyWith(
+        phase: AuthPhase.idle,
+        errorKey: AuthErrorMapper.fromApiCode(e.code),
+      );
+      return null;
+    } catch (_) {
+      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorUnknown');
+      return null;
+    }
+  }
+
+  /// Cancels the two-factor challenge and goes back to the password form.
+  void resetTwofa() {
+    _login2faToken = null;
+    if (state.phase == AuthPhase.awaitingTwofa) {
+      state = state.copyWith(phase: AuthPhase.idle, clearError: true);
+    }
+  }
+
+  /// Second step of the moderator+ two-factor login on a new device.
+  Future<AuthOutcome?> verifyTwoFactor(String code) async {
+    final token = _login2faToken;
+    if (token == null || token.isEmpty) {
+      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorSessionExpired');
+      return null;
+    }
+    final value = code.trim();
+    if (value.length < 4 || int.tryParse(value) == null) {
+      state = state.copyWith(errorKey: 'errorOtpInvalid');
+      return null;
+    }
+    state = state.copyWith(phase: AuthPhase.verifying, clearError: true);
+    try {
+      final user = await _repo.verifyTwoFactor(token, value);
+      _login2faToken = null;
       await _session.onLoginSuccess(user);
       unawaited(_registerFcmToken());
       state = state.copyWith(phase: AuthPhase.idle, clearError: true);

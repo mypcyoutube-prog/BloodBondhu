@@ -11,6 +11,7 @@ export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [step, setStep] = React.useState<'phone' | 'otp'>('phone');
+  const [twofaToken, setTwofaToken] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [otp, setOtp] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -23,12 +24,14 @@ export function LoginPage() {
   const [otpRequest] = authApi.useOtpRequestMutation();
   const [otpVerify] = authApi.useOtpVerifyMutation();
   const [login] = authApi.useLoginMutation();
+  const [verifyTwoFactor] = authApi.useVerifyTwoFactorMutation();
 
   const otpError = (e: unknown): string => {
     const code = errCode(e);
     if (code === 'otp_disabled') return t('auth.loginDisabled');
     if (code === 'sms_not_configured') return t('auth.smsNotConfigured');
     if (code === 'otp_invalid') return t('auth.otpWrong');
+    if (code === 'email_not_configured' || code === 'email_send_failed') return t('auth.smsNotConfigured');
     return errMessage(e);
   };
 
@@ -92,6 +95,12 @@ export function LoginPage() {
     setBusy(true);
     try {
       const result = await login({ phone: phone.trim(), password }).unwrap();
+      if (result.otp_required && result.login_token) {
+        setTwofaToken(result.login_token);
+        setOtp('');
+        setError(null);
+        return;
+      }
       if (!result.user || !result.accessToken) {
         setError(t('common.error'));
         return;
@@ -106,6 +115,9 @@ export function LoginPage() {
       const code = errCode(e);
       if (code === 'invalid_credentials') setError(t('auth.invalidCredentials'));
       else if (code === 'account_suspended') setError(t('auth.accountSuspended'));
+      else if (code === 'otp_invalid' || code === 'otp_expired') setError(t('auth.otpWrong'));
+      else if (code === 'sms_not_configured' || code === 'email_not_configured' || code === 'email_send_failed')
+        setError(t('auth.smsNotConfigured'));
       else setError(errMessage(e));
     } finally {
       setBusy(false);
@@ -122,7 +134,67 @@ export function LoginPage() {
     );
   }
 
+  const verifyTwofa = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await verifyTwoFactor({ login_token: twofaToken, code: otp, deviceInfo: 'public-web' }).unwrap();
+      if (!result.user || !result.accessToken) {
+        setError(t('common.error'));
+        return;
+      }
+      setSession({
+        user: result.user,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken ?? ''
+      });
+      navigate('/');
+    } catch (e) {
+      setError(otpError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!otpEnabled) {
+    if (twofaToken) {
+      return (
+        <div className="mx-auto max-w-sm space-y-4">
+          <Card className="space-y-4 p-6">
+            <div className="text-center">
+              <h1 className="text-xl font-bold">{t('auth.title')}</h1>
+              <p className="mt-1 text-sm text-gray-500">{t('auth.twofaHint')}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="login-twofa">{t('auth.twofaTitle')}</Label>
+              <Input
+                id="login-twofa"
+                dir="ltr"
+                inputMode="numeric"
+                maxLength={8}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                onKeyDown={(e) => e.key === 'Enter' && verifyTwofa()}
+              />
+            </div>
+            <Button className="w-full" size="lg" onClick={verifyTwofa} disabled={busy || otp.length < 4}>
+              {busy ? t('common.loading') : t('auth.twofaVerify')}
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full"
+              onClick={() => {
+                setTwofaToken('');
+                setOtp('');
+              }}
+            >
+              {t('auth.back')}
+            </Button>
+            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          </Card>
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-sm space-y-4">
         <Card className="space-y-4 p-6">

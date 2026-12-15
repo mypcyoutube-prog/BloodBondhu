@@ -23,4 +23,8 @@ const testSmsSchema = z.object({ phone: z.string().min(6).max(20) }).strict();
 
 router.post('/settings/test-sms', requireSuperAdmin, validate(testSmsSchema), ctrl.testSms);
 
+const testEmailSchema = z.object({ email: z.string().email().max(255) }).strict();
+
+router.post('/settings/test-email', requireSuperAdmin, validate(testEmailSchema), ctrl.testEmail);
+
 export default router;

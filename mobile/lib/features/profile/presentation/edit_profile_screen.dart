@@ -22,6 +22,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
+  late final TextEditingController _emailController;
   DateTime? _birthDate;
   DateTime? _lastDonation;
   String? _gender;
@@ -34,6 +35,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _nameController = TextEditingController(text: user?.name ?? '');
     _phoneController = TextEditingController(
         text: user == null ? '' : '0${PhoneUtils.sanitize(user.phone)}');
+    _emailController = TextEditingController(text: user?.email ?? '');
     _birthDate = user?.birthDate;
     _lastDonation = user?.lastDonationDate;
     _gender = user?.gender;
@@ -43,6 +45,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
@@ -91,6 +94,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       final repo = ref.read(profileRepositoryProvider);
       await repo.updateProfile({
         'name': _nameController.text.trim(),
+        'email': _emailController.text.trim(),
         if (_birthDate != null) 'birth_date': _birthDate!.toIso8601String(),
         if (_gender != null) 'gender': _gender,
       });
@@ -131,6 +135,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             controller: _phoneController,
             label: l.phoneLabel,
             readOnly: true,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _emailController,
+            label: l.emailLabel,
+            hint: l.emailOptional,
+            keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 12),
           Card(

@@ -9,6 +9,8 @@ export interface VerifyTokenResult {
   accessToken?: string;
   refreshToken?: string;
   registrationToken?: string;
+  otp_required?: boolean;
+  login_token?: string;
 }
 
 export interface OtpRequestResult {
@@ -65,7 +67,14 @@ export const authApi = createApi({
         body,
       }),
     }),
-    refresh: builder.mutation<{ accessToken: string; refreshToken?: string }, { refreshToken: string }>(
+    verifyTwoFactor: builder.mutation<VerifyTokenResult, { login_token: string; code: string; deviceInfo?: string }>({
+      query: (body) => ({
+        url: '/auth/login/verify-2fa',
+        method: 'POST',
+        body,
+      }),
+    }),
+    refresh: builder.mutation<{ accessToken: string; refreshToken?: string }, { refreshToken: string }> (
       {
         query: (body) => ({
           url: '/auth/refresh',
@@ -83,6 +92,7 @@ export const authApi = createApi({
 
 export const {
   useVerifyTokenMutation,
+  useVerifyTwoFactorMutation,
   useOtpRequestMutation,
   useOtpVerifyMutation,
   useAdminLoginMutation,

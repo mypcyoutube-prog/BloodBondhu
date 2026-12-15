@@ -5,6 +5,10 @@ const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 export const updateProfileSchema = z
   .object({
     name: z.string().trim().min(2).max(120).optional(),
+    email: z
+      .union([z.literal(''), z.string().trim().email().max(255)])
+      .optional()
+      .transform((v) => (v === '' ? null : v)),
     gender: z.enum(['male', 'female', 'other']).optional(),
     birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     blood_group: z.enum(bloodGroups).optional(),

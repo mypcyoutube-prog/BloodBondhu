@@ -7,6 +7,7 @@ vi.mock('../src/config/db', () => ({
   testConnection: vi.fn()
 }));
 
+import crypto from 'crypto';
 import { pool } from '../src/config/db';
 import { buildApp } from '../src/app';
 import { hashPassword } from '../src/utils/password';
@@ -61,8 +62,27 @@ function makeUser(overrides: Partial<Record<string, unknown>> = {}) {
 
 let userByPhone: object[] = [];
 let insertedUser: Record<string, unknown> | null = null;
+let roleRows: object[] = [];
+let knownDeviceCount = 0;
+let otpRow: { code_hash: string } | null = null;
+let smsUrls: string[] = [];
 
 function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
+  if (sql.includes('FROM refresh_tokens WHERE user_id')) {
+    return Promise.resolve(rows([{ n: knownDeviceCount }]));
+  }
+  if (sql.includes('FROM role_assignments')) return Promise.resolve(rows(roleRows));
+  if (sql.includes('INSERT INTO otp_codes')) {
+    otpRow = { code_hash: String(params[4]) };
+    return Promise.resolve(none());
+  }
+  if (sql.includes('TIMESTAMPDIFF')) return Promise.resolve(rows([{ age: 9999 }]));
+  if (sql.includes('ORDER BY id DESC LIMIT 1')) {
+    return Promise.resolve(rows(otpRow ? [otpRow as unknown as RowDataPacket] : []));
+  }
+  if (sql.includes('UPDATE otp_codes SET used_at')) return Promise.resolve(none());
+  if (sql.includes('DELETE FROM otp_codes')) return Promise.resolve(none());
+  if (sql.includes('SELECT COUNT(*) AS n FROM otp_codes')) return Promise.resolve(rows([{ n: 0 }]));
   if (sql.includes('FROM app_settings WHERE setting_key')) {
     const key = String(params[0]);
     return Promise.resolve(
@@ -79,7 +99,6 @@ function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
   }
   if (sql.includes('FROM upazilas')) return Promise.resolve(rows([{ id: 322 }]));
   if (sql.includes('FROM unions')) return Promise.resolve(rows([{ id: 99 }]));
-  if (sql.includes('FROM role_assignments')) return Promise.resolve(rows([]));
   if (sql.includes('INSERT INTO refresh_tokens')) return Promise.resolve(none());
   return Promise.resolve(none());
 }
@@ -88,11 +107,18 @@ beforeEach(() => {
   executeRaw.mockReset();
   userByPhone = [];
   insertedUser = null;
+  roleRows = [];
+  knownDeviceCount = 0;
+  otpRow = null;
+  smsUrls = [];
   SETTINGS.otp_enabled = 'false';
+  delete SETTINGS.sms_gateway_url;
+  delete SETTINGS.sms_api_key;
   executeRaw.mockImplementation(((sql: string, params: unknown[]) => defaultSql(sql, params)) as ExecuteFn);
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -214,5 +240,66 @@ describe('POST /api/v1/auth/login (phone + password)', () => {
       .send({ phone: '01812345678', password: PASSWORD });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('account_suspended');
+  });
+});
+
+describe('2FA for moderator+ on a new device', () => {
+  const modUser = () => makeUser({ email: 'mod@test.local' });
+  const modRoles = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 1, status: 'active' }];
+
+  it('requires an OTP code on a new device even when otp_enabled=false', async () => {
+    SETTINGS.sms_gateway_url =
+      'http://gateway.test/api?api_key={api_key}&number={number}&sender={sender}&message={message}';
+    SETTINGS.sms_api_key = 'secretKey12345';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: Request | string | URL) => {
+        smsUrls.push(String(input));
+        return Promise.resolve(new Response('ok', { status: 200 }));
+      })
+    );
+    userByPhone = [modUser()];
+    insertedUser = modUser();
+    roleRows = modRoles;
+
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '01812345678', password: PASSWORD });
+    expect(res.status).toBe(200);
+    expect(res.body.data.otp_required).toBe(true);
+    expect(res.body.data.login_token).toBeTruthy();
+    expect(res.body.data.accessToken).toBeUndefined();
+
+    const url = new URL(smsUrls[smsUrls.length - 1]);
+    const code = (url.searchParams.get('message') ?? '').match(/\b(\d{6})\b/)![1];
+
+    const verify = await request(buildApp())
+      .post('/api/v1/auth/login/verify-2fa')
+      .send({ login_token: res.body.data.login_token, code });
+    expect(verify.status).toBe(200);
+    expect(verify.body.data.accessToken).toBeTruthy();
+    expect(JSON.stringify(verify.body.data.user)).not.toContain('password_hash');
+  });
+
+  it('signs in without OTP on a known device', async () => {
+    userByPhone = [modUser()];
+    roleRows = modRoles;
+    knownDeviceCount = 1;
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .set('user-agent', 'test-device')
+      .send({ phone: '01812345678', password: PASSWORD });
+    expect(res.status).toBe(200);
+    expect(res.body.data.accessToken).toBeTruthy();
+  });
+
+  it('answers 503 sms_not_configured when no SMS gateway and no email is set', async () => {
+    userByPhone = [makeUser()];
+    roleRows = modRoles;
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ phone: '01812345678', password: PASSWORD });
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('sms_not_configured');
   });
 });

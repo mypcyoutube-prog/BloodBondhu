@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGetQuery, useUpdateMutation, useTestSmsMutation, type SettingRow } from '@/api/settingsApi';
+import { useGetQuery, useUpdateMutation, useTestSmsMutation, useTestEmailMutation, type SettingRow } from '@/api/settingsApi';
 import { auditApi } from '@/api/auditApi';
 import { Card, CardContent, CardHeader, CardTitle, Table, Th, Td } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { formatDateTime } from '@/lib/utils';
 
 const BOOLEAN_KEYS = new Set(['broadcast_needs_approval', 'otp_enabled']);
-const SECRET_KEYS = new Set(['sms_api_key']);
+const SECRET_KEYS = new Set(['sms_api_key', 'smtp_pass']);
 const NUMBER_KEYS = new Set([
   'otp_length',
   'otp_expiry_minutes',
@@ -28,6 +28,9 @@ export function SettingsPage() {
   const [testPhone, setTestPhone] = React.useState('');
   const [testSms, { isLoading: testingSms }] = useTestSmsMutation();
   const [testResult, setTestResult] = React.useState<'sent' | 'failed' | null>(null);
+  const [testEmailAddr, setTestEmailAddr] = React.useState('');
+  const [testEmail, { isLoading: testingEmail }] = useTestEmailMutation();
+  const [testEmailResult, setTestEmailResult] = React.useState<'sent' | 'failed' | null>(null);
 
   const items = data?.items ?? [];
 
@@ -64,6 +67,17 @@ export function SettingsPage() {
       setTestResult('failed');
     }
     setTimeout(() => setTestResult(null), 5000);
+  };
+
+  const sendTestEmail = async () => {
+    setTestEmailResult(null);
+    try {
+      await testEmail({ email: testEmailAddr.trim() }).unwrap();
+      setTestEmailResult('sent');
+    } catch {
+      setTestEmailResult('failed');
+    }
+    setTimeout(() => setTestEmailResult(null), 5000);
   };
 
   return (
@@ -146,6 +160,36 @@ export function SettingsPage() {
           ) : null}
           {testResult === 'failed' ? (
             <span className="text-sm text-red-600">{t('settings.testSmsFailed')}</span>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('settings.testEmail')}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-end gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="test-email">{t('settings.testEmailEmail')}</Label>
+            <Input
+              id="test-email"
+              dir="ltr"
+              inputMode="email"
+              type="email"
+              placeholder="name@example.com"
+              className="w-64"
+              value={testEmailAddr}
+              onChange={(e) => setTestEmailAddr(e.target.value)}
+            />
+          </div>
+          <Button onClick={sendTestEmail} disabled={testingEmail || !testEmailAddr.includes('@')}>
+            {testingEmail ? t('settings.testEmailSending') : t('settings.testEmailSend')}
+          </Button>
+          {testEmailResult === 'sent' ? (
+            <span className="text-sm text-green-600">{t('settings.testEmailSent')}</span>
+          ) : null}
+          {testEmailResult === 'failed' ? (
+            <span className="text-sm text-red-600">{t('settings.testEmailFailed')}</span>
           ) : null}
         </CardContent>
       </Card>

@@ -57,6 +57,32 @@ export function verifyRegistrationToken(token: string): string {
   return payload.phone;
 }
 
+/*
+ * Short-lived marker proving the password step of a login succeeded and only
+ * the 2FA code step is missing (moderator+ on a new device).
+ */
+export function signLogin2faToken(userId: number): string {
+  return jwt.sign({ sub: userId, typ: 'login2fa' }, env.JWT_ACCESS_SECRET, {
+    expiresIn: '10m',
+    issuer: 'bloodbd'
+  });
+}
+
+export function verifyLogin2faToken(token: string): number {
+  let decoded: unknown;
+  try {
+    decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+  } catch {
+    throw new AppError(401, 'invalid_login_token', 'Login session expired. Please sign in again.');
+  }
+  const payload = decoded as { sub?: unknown; typ?: string };
+  const userId = Number(payload.sub);
+  if (payload.typ !== 'login2fa' || !Number.isInteger(userId) || userId <= 0) {
+    throw new AppError(401, 'invalid_login_token', 'Login session expired. Please sign in again.');
+  }
+  return userId;
+}
+
 export function hashToken(raw: string): string {
   return crypto.createHash('sha256').update(raw).digest('hex');
 }

@@ -4,6 +4,14 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage.dart';
 import 'user_model.dart';
 
+/// Thrown when the backend answers a password login with an OTP challenge
+/// (moderator+ on a new device). Carries the short-lived login_token.
+class Login2faRequired implements Exception {
+  Login2faRequired(this.loginToken);
+
+  final String loginToken;
+}
+
 class AuthRepository {
   AuthRepository(this._client, this._secure);
 
@@ -15,6 +23,9 @@ class AuthRepository {
   Future<UserModel> loginWithPassword(String phone, String password) async {
     final data = await _client.request<Map<String, dynamic>>('POST', '/auth/login',
         body: {'phone': phone, 'password': password});
+    if (data['otp_required'] == true && data['login_token'] is String) {
+      throw Login2faRequired(data['login_token'] as String);
+    }
     await _secure.saveTokens(
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,
@@ -26,6 +37,17 @@ class AuthRepository {
   /// backend answers 403 otp_disabled and the screen shows a support hint.
   Future<void> forgotPassword(String phone) async {
     await _client.request<void>('POST', '/auth/forgot-password', body: {'phone': phone});
+  }
+
+  /// Second step of the two-factor login for moderators+ on a new device.
+  Future<UserModel> verifyTwoFactor(String loginToken, String code) async {
+    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/login/verify-2fa',
+        body: {'login_token': loginToken, 'code': code});
+    await _secure.saveTokens(
+      accessToken: data['accessToken'] as String,
+      refreshToken: data['refreshToken'] as String,
+    );
+    return UserModel.fromJson(data['user'] as Map<String, dynamic>);
   }
 
   Future<void> resetPassword(String phone, String code, String newPassword) async {

@@ -449,6 +449,11 @@
   "resetNow": "Change password",
   "resetDone": "Password changed. Sign in with your new password.",
   "resetDisabled": "SMS password reset is currently off. Contact the admin for help.",
-  "smsNotConfigured": "SMS service is not available yet. Please try again later.",
-  "otpWrong": "The code is wrong or has expired. Please try again."
+  "smsNotConfigured": "SMS gateway or email (SMTP) is not configured",
+  "otpWrong": "The code is wrong or has expired. Please try again.",
+  "twofaTitle": "Security code",
+  "twofaHint": "We sent a code by SMS or email to confirm this new device",
+  "twofaVerify": "Verify",
+  "emailLabel": "Email",
+  "emailOptional": "Optional — for OTP by email"
 }

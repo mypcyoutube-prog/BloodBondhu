@@ -20,6 +20,7 @@ interface AdminUserRow extends RowDataPacket {
   id: number;
   name: string;
   phone: string;
+  email: string | null;
   blood_group: string;
   gender: string;
   status: 'active' | 'suspended' | 'removed';
@@ -57,7 +58,7 @@ async function requireMinRole(actorId: number, minRole: RoleName): Promise<Assig
 
 async function loadTargetUser(userId: number): Promise<AdminUserRow> {
   const [rows] = await pool.execute<AdminUserRow[]>(
-    `SELECT u.id, u.name, u.phone, u.blood_group, u.gender, u.status, u.is_verified, u.is_available,
+    `SELECT u.id, u.name, u.phone, u.email, u.blood_group, u.gender, u.status, u.is_verified, u.is_available,
             u.district_id, u.upazila_id, u.union_id,
             d.name_bn AS district_bn, d.name_en AS district_en,
             up.name_bn AS upazila_bn, up.name_en AS upazila_en,

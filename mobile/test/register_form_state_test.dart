@@ -63,10 +63,12 @@ void main() {
   group('step validation', () {
     final now = DateTime(2025, 6, 15);
 
-    test('step 1 requires name and 18+ birth date', () {
+    test('step 1 requires email, name and 18+ birth date', () {
       final form = RegisterFormState();
       expect(form.validateStep(1, now: now), isFalse);
       form.name = 'Rahim Uddin';
+      expect(form.validateStep(1, now: now), isFalse);
+      form.email = 'rahim@gmail.com';
       expect(form.validateStep(1, now: now), isFalse);
       form.birthDate = DateTime(2000, 1, 1);
       expect(form.validateStep(1, now: now), isTrue);
@@ -126,6 +128,7 @@ void main() {
     form.consentAge18 = true;
 
     final payload = form.toPayload();
+    expect(payload['email'], 'rahim@gmail.com');
     expect(payload['name'], 'Rahim Uddin');
     expect(payload['birth_date'], '2000-03-05');
     expect(payload['district_id'], 5);
@@ -142,6 +145,7 @@ void main() {
 
   test('toPayload omits optional fields', () {
     final form = RegisterFormState();
+    form.email = 'rahim@gmail.com';
     form.name = 'Rahim';
     form.birthDate = DateTime(2000, 3, 5);
     form.bloodGroup = 'A+';
@@ -160,6 +164,7 @@ void main() {
     expect(form.validateStep(0), isFalse);
 
     form.phone = '01700000000';
+    form.email = 'rahim@gmail.com';
     form.password = 'short';
     form.passwordConfirm = 'short';
     expect(form.validateStep(0), isFalse);
@@ -181,6 +186,7 @@ void main() {
 
     final payload = form.toPayload();
     expect(payload['phone'], '+8801700000000');
+    expect(payload['email'], 'rahim@gmail.com');
     expect(payload['password'], 'longenough1');
   });
 }

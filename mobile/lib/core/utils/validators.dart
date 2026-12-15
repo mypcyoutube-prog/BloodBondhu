@@ -9,6 +9,22 @@ class Validators {
     return null;
   }
 
+  static final RegExp _emailRe = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+  static String? email(String? value) {
+    if (value == null || value.trim().isEmpty) return 'email_required';
+    if (!_emailRe.hasMatch(value.trim())) return 'email_invalid';
+    return null;
+  }
+
+  /// Login identifier: an email when the text has an @, otherwise a
+  /// Bangladeshi mobile number.
+  static String? identifier(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.contains('@')) return email(v);
+    return phone(v);
+  }
+
   static String? otp(String? value) {
     if (value == null || value.trim().length != 6) return 'otp_invalid';
     return null;

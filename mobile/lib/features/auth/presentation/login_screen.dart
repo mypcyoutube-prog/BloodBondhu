@@ -66,6 +66,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         return l.errorPhoneRequired;
       case 'phone_invalid':
         return l.errorPhoneInvalid;
+      case 'email_required':
+        return l.errorEmailRequired;
+      case 'email_invalid':
+        return l.errorEmailInvalid;
       default:
         return null;
     }
@@ -81,7 +85,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _loginWithPassword() async {
     setState(() => _touched = true);
-    if (Validators.phone(_phoneController.text) != null) return;
+    if (Validators.identifier(_phoneController.text) != null) return;
     FocusScope.of(context).unfocus();
     final outcome = await ref
         .read(authControllerProvider.notifier)
@@ -102,8 +106,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l = AppLocalizations.of(context)!;
     final auth = ref.watch(authControllerProvider);
     final backendError = _mapAuthError(l, auth.errorKey);
-    final fieldError =
-        _touched ? _localize(Validators.phone(_phoneController.text)) : null;
+    final fieldError = _touched
+        ? _localize(_otpMode
+            ? Validators.phone(_phoneController.text)
+            : Validators.identifier(_phoneController.text))
+        : null;
 
     if (_loadingConfig) {
       return Scaffold(
@@ -122,16 +129,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 32),
             AppTextField(
               controller: _phoneController,
-              label: l.phoneLabel,
-              hint: l.phoneHint,
+              label: _otpMode ? l.phoneLabel : l.identifierLabel,
+              hint: _otpMode ? l.phoneHint : l.identifierHint,
               errorText: fieldError ?? backendError,
-              keyboardType: TextInputType.phone,
-              maxLength: 14,
-              prefix: const Padding(
-                padding: EdgeInsets.only(left: 12, right: 4),
-                child: Text('+880', style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType:
+                  _otpMode ? TextInputType.phone : TextInputType.emailAddress,
+              maxLength: _otpMode ? 14 : null,
+              prefix: _otpMode
+                  ? const Padding(
+                      padding: EdgeInsets.only(left: 12, right: 4),
+                      child: Text('+880',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                    )
+                  : null,
+              inputFormatters:
+                  _otpMode ? [FilteringTextInputFormatter.digitsOnly] : null,
               onChanged: (_) {
                 if (_touched) setState(() {});
               },
@@ -211,6 +223,10 @@ String? _mapAuthError(AppLocalizations l, String? key) {
   switch (key) {
     case 'errorPhoneInvalid':
       return l.errorPhoneInvalid;
+    case 'errorEmailInvalid':
+      return l.errorEmailInvalid;
+    case 'errorEmailTaken':
+      return l.errorEmailTaken;
     case 'errorWrongPassword':
       return l.errorWrongPassword;
     case 'errorOtpRequired':

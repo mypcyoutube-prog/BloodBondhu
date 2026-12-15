@@ -20,6 +20,13 @@ const COMMON_PASSWORDS = new Set([
   'rony12345', 'letmein1'
 ]);
 
+export const emailField = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email('Please enter a valid email address')
+  .max(255);
+
 export const passwordField = z
   .string()
   .min(8, 'Password must be at least 8 characters')
@@ -55,6 +62,7 @@ export const registerSchema = z
   .object({
     registrationToken: z.string().min(20).optional(),
     phone: phoneField.optional(),
+    email: emailField.optional(),
     password: passwordField.optional(),
     name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
     blood_group: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
@@ -121,11 +129,23 @@ export const adminLoginSchema = z.object({
   deviceInfo: z.string().max(255).optional()
 });
 
-export const loginSchema = z.object({
-  phone: phoneField,
-  password: z.string().min(1, 'Password is required').max(128),
-  deviceInfo: z.string().max(255).optional()
-});
+// Login accepts a phone number or an email address as the identifier.
+export const loginSchema = z
+  .object({
+    identifier: z.string().trim().min(3, 'Phone or email is required').max(255).optional(),
+    phone: phoneField.optional(),
+    password: z.string().min(1, 'Password is required').max(128),
+    deviceInfo: z.string().max(255).optional()
+  })
+  .superRefine((data, ctx) => {
+    if (!data.identifier && !data.phone) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['identifier'],
+        message: 'Phone number or email is required'
+      });
+    }
+  });
 
 export const otpRequestSchema = z.object({
   phone: phoneField
@@ -137,15 +157,38 @@ export const otpVerifySchema = z.object({
   deviceInfo: z.string().max(255).optional()
 });
 
-export const forgotPasswordSchema = z.object({
-  phone: phoneField
-});
+// Forgot password / reset accept an email address or a phone number.
+export const forgotPasswordSchema = z
+  .object({
+    identifier: z.string().trim().min(3).max(255).optional(),
+    phone: phoneField.optional()
+  })
+  .superRefine((data, ctx) => {
+    if (!data.identifier && !data.phone) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['identifier'],
+        message: 'Email address or phone number is required'
+      });
+    }
+  });
 
-export const resetPasswordSchema = z.object({
-  phone: phoneField,
-  code: z.string().regex(/^\d{4,8}$/, 'code must be 4-8 digits'),
-  new_password: passwordField
-});
+export const resetPasswordSchema = z
+  .object({
+    identifier: z.string().trim().min(3).max(255).optional(),
+    phone: phoneField.optional(),
+    code: z.string().regex(/^\d{4,8}$/, 'code must be 4-8 digits'),
+    new_password: passwordField
+  })
+  .superRefine((data, ctx) => {
+    if (!data.identifier && !data.phone) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['identifier'],
+        message: 'Email address or phone number is required'
+      });
+    }
+  });
 
 export const changePasswordSchema = z.object({
   current_password: z.string().min(1, 'Current password is required').max(128),

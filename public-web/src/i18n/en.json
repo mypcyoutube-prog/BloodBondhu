@@ -213,7 +213,7 @@
     "passwordConfirm": "Confirm password",
     "forgotLink": "Forgot password?",
     "forgotTitle": "Reset password",
-    "forgotHint": "Enter your mobile number — we will send a reset code by SMS.",
+    "forgotHint": "Enter your email — the reset code will be sent by email.",
     "sendCode": "Send code",
     "newPassword": "New password",
     "resetNow": "Change password",
@@ -224,7 +224,12 @@
     "twofaTitle": "Security code",
     "twofaHint": "We sent a code by SMS or email to confirm this new device",
     "twofaVerify": "Verify",
-    "back": "Back"
+    "back": "Back",
+    "identifier": "Phone number or email",
+    "email": "Email",
+    "emailInvalid": "Enter a valid email address (e.g. name@gmail.com)",
+    "emailTaken": "An account with this email already exists. Please log in.",
+    "passwordRequired": "Enter your password"
   },
   "account": {
     "title": "My account",

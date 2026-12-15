@@ -32,6 +32,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _nameController = TextEditingController();
   final _weightController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordConfirmController = TextEditingController();
   final _pageController = PageController();
@@ -52,6 +53,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _nameController.dispose();
     _weightController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
     _pageController.dispose();
@@ -286,6 +288,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
         const SizedBox(height: 16),
         AppTextField(
+          controller: _emailController,
+          label: l.emailLabel,
+          hint: l.emailHint,
+          keyboardType: TextInputType.emailAddress,
+          errorText: _form.emailError == 'email_invalid'
+              ? l.errorEmailInvalid
+              : _form.emailError == 'email_required'
+                  ? l.errorEmailRequired
+                  : null,
+          onChanged: (v) => _form.email = v,
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
           controller: _passwordController,
           label: l.passwordLabel,
           obscureText: true,
@@ -316,6 +331,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       children: [
         Text(l.stepName, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
+        if (!widget.passwordMode) ...[
+          AppTextField(
+            controller: _emailController,
+            label: l.emailLabel,
+            hint: l.emailHint,
+            keyboardType: TextInputType.emailAddress,
+            errorText: _form.emailError == 'email_invalid'
+                ? l.errorEmailInvalid
+                : _form.emailError == 'email_required'
+                    ? l.errorEmailRequired
+                    : null,
+            onChanged: (v) => _form.email = v,
+          ),
+          const SizedBox(height: 16),
+        ],
         AppTextField(
           controller: _nameController,
           label: l.nameLabel,

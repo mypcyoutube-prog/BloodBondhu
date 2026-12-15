@@ -13,6 +13,7 @@ export function LoginPage() {
   const [step, setStep] = React.useState<'phone' | 'otp'>('phone');
   const [twofaToken, setTwofaToken] = React.useState('');
   const [phone, setPhone] = React.useState('');
+  const [identifier, setIdentifier] = React.useState('');
   const [otp, setOtp] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
@@ -37,6 +38,10 @@ export function LoginPage() {
 
   const digits = phone.replace(/\D/g, '');
   const phoneValid = digits.length >= 10 && digits.length <= 14;
+
+  const isEmail = identifier.includes('@');
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier.trim());
+  const identifierValid = isEmail ? emailValid : phoneValid;
 
   const sendOtp = async () => {
     setError(null);
@@ -88,13 +93,17 @@ export function LoginPage() {
 
   const passwordLogin = async () => {
     setError(null);
-    if (!phoneValid || !password) {
-      setError(t('auth.phoneInvalid'));
+    if (!identifierValid) {
+      setError(isEmail ? t('auth.emailInvalid') : t('auth.phoneInvalid'));
+      return;
+    }
+    if (!password) {
+      setError(t('auth.passwordRequired'));
       return;
     }
     setBusy(true);
     try {
-      const result = await login({ phone: phone.trim(), password }).unwrap();
+      const result = await login({ identifier: identifier.trim(), password }).unwrap();
       if (result.otp_required && result.login_token) {
         setTwofaToken(result.login_token);
         setOtp('');
@@ -203,14 +212,13 @@ export function LoginPage() {
             <p className="mt-1 text-sm text-gray-500">{t('auth.passwordLoginHint')}</p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="login-phone">{t('auth.phone')}</Label>
+            <Label htmlFor="login-identifier">{t('auth.identifier')}</Label>
             <Input
-              id="login-phone"
+              id="login-identifier"
               dir="ltr"
-              inputMode="tel"
-              placeholder="01XXXXXXXXX"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              placeholder="01XXXXXXXXX / name@gmail.com"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && passwordLogin()}
             />
           </div>

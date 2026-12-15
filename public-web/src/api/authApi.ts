@@ -89,7 +89,7 @@ export const authApi = createApi({
         body,
       })
     }),
-    login: builder.mutation<LoginResult, { phone: string; password: string }>({
+    login: builder.mutation<LoginResult, { identifier: string; password: string }>({
       query: (body) => ({
         url: '/auth/login',
         method: 'POST',
@@ -103,14 +103,14 @@ export const authApi = createApi({
         body,
       })
     }),
-    forgotPassword: builder.mutation<{ sent: true; expires_in: number }, { phone: string }>({
+    forgotPassword: builder.mutation<{ sent: true; expires_in: number }, { identifier: string }>({
       query: (body) => ({
         url: '/auth/forgot-password',
         method: 'POST',
         body,
       })
     }),
-    resetPassword: builder.mutation<{ reset: true }, { phone: string; code: string; new_password: string }>({
+    resetPassword: builder.mutation<{ reset: true }, { identifier: string; code: string; new_password: string }>({
       query: (body) => ({
         url: '/auth/reset-password',
         method: 'POST',
@@ -122,6 +122,7 @@ export const authApi = createApi({
       {
         registrationToken?: string;
         phone?: string;
+        email?: string;
         password?: string;
         name: string;
         blood_group: string;

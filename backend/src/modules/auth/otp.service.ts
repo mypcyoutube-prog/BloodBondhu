@@ -8,6 +8,7 @@ import { sendMail } from '../../utils/mailer';
 import { getSetting } from '../settings/settings.service';
 import {
   findUserByPhone,
+  findUserByEmail,
   assertLoginAllowed,
   sessionForUser
 } from './auth.service';
@@ -257,24 +258,47 @@ async function verifyCodeRow(phone: string, code: string, purpose: OtpPurpose): 
  * controls OTP login/registration. A delivery channel (SMS gateway or the
  * user's email via SMTP) must still be configured.
  */
-export async function requestPasswordReset(rawPhone: string): Promise<{ sent: true; expires_in: number }> {
-  const phone = normalizePhone(rawPhone);
+export async function requestPasswordReset(rawIdentifier: string): Promise<{ sent: true; expires_in: number }> {
   const settings = await otpSettings();
-  const user = await findUserByPhone(phone);
-  if (!user) {
-    // Do not reveal account existence; pretend everything is fine.
-    return { sent: true, expires_in: settings.ttlSeconds };
+  let phone: string;
+  let email: string | null;
+  if (rawIdentifier.includes('@')) {
+    // Email-based reset: the code is stored under the account's phone but delivered to the email.
+    const user = await findUserByEmail(rawIdentifier);
+    if (!user) {
+      // Do not reveal account existence; pretend everything is fine.
+      return { sent: true, expires_in: settings.ttlSeconds };
+    }
+    phone = user.phone;
+    email = user.email ?? null;
+  } else {
+    phone = normalizePhone(rawIdentifier);
+    const user = await findUserByPhone(phone);
+    if (!user) {
+      // Do not reveal account existence; pretend everything is fine.
+      return { sent: true, expires_in: settings.ttlSeconds };
+    }
+    email = user.email ?? null;
   }
   await assertNotRateLimited(phone, 'reset', settings);
-  return storeAndSendCode(phone, user.email ?? null, 'reset', settings);
+  return storeAndSendCode(phone, email, 'reset', settings);
 }
 
 export async function resetPassword(
-  rawPhone: string,
+  rawIdentifier: string,
   code: string,
   newPassword: string
 ): Promise<{ reset: true }> {
-  const phone = normalizePhone(rawPhone);
+  let phone: string;
+  if (rawIdentifier.includes('@')) {
+    const byEmail = await findUserByEmail(rawIdentifier);
+    if (!byEmail) {
+      throw new AppError(404, 'user_not_found', 'No account exists for this email.');
+    }
+    phone = byEmail.phone;
+  } else {
+    phone = normalizePhone(rawIdentifier);
+  }
   await verifyCodeRow(phone, code, 'reset');
 
   const user = await findUserByPhone(phone);

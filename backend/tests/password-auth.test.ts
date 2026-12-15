@@ -61,6 +61,7 @@ function makeUser(overrides: Partial<Record<string, unknown>> = {}) {
 }
 
 let userByPhone: object[] = [];
+let userByEmail: object[] = [];
 let insertedUser: Record<string, unknown> | null = null;
 let roleRows: object[] = [];
 let knownDeviceCount = 0;
@@ -90,11 +91,16 @@ function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
     );
   }
   if (sql.includes('FROM users WHERE phone')) return Promise.resolve(rows(userByPhone));
+  if (sql.includes('FROM users WHERE email')) return Promise.resolve(rows(userByEmail));
   if (sql.includes('FROM users WHERE id')) {
     return Promise.resolve(rows(insertedUser ? [insertedUser as unknown as RowDataPacket] : []));
   }
   if (sql.includes('INSERT INTO users')) {
-    insertedUser = makeUser({ phone: String(params[0]), name: String(params[1]) });
+    insertedUser = makeUser({
+      phone: String(params[0]),
+      email: params[1] == null ? null : String(params[1]),
+      name: String(params[2])
+    });
     return Promise.resolve(insertResult(9));
   }
   if (sql.includes('FROM upazilas')) return Promise.resolve(rows([{ id: 322 }]));
@@ -106,6 +112,7 @@ function defaultSql(sql: string, params: unknown[]): Promise<unknown> {
 beforeEach(() => {
   executeRaw.mockReset();
   userByPhone = [];
+  userByEmail = [];
   insertedUser = null;
   roleRows = [];
   knownDeviceCount = 0;
@@ -175,6 +182,24 @@ describe('registration without OTP (otp_enabled=false)', () => {
     expect(res.body.error.code).toBe('phone_already_registered');
   });
 
+  it('stores the email provided at registration', async () => {
+    const res = await request(buildApp()).post('/api/v1/auth/register').send({ ...VALID_BODY, email: 'Test@Example.com ' });
+    expect(res.status).toBe(201);
+    expect(insertedUser?.email).toBe('test@example.com');
+  });
+
+  it('rejects a duplicate email with 409', async () => {
+    userByEmail = [makeUser({ email: 'taken@example.com' })];
+    const res = await request(buildApp()).post('/api/v1/auth/register').send({ ...VALID_BODY, email: 'taken@example.com' });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('email_already_registered');
+  });
+
+  it('rejects an invalid email with 422', async () => {
+    const res = await request(buildApp()).post('/api/v1/auth/register').send({ ...VALID_BODY, email: 'not-an-email' });
+    expect(res.status).toBe(422);
+  });
+
   it('rejects an invalid phone with 422', async () => {
     const res = await request(buildApp()).post('/api/v1/auth/register').send({ ...VALID_BODY, phone: '12345' });
     expect(res.status).toBe(422);
@@ -206,6 +231,24 @@ describe('POST /api/v1/auth/login (phone + password)', () => {
     expect(res.body.data.user.phone).toBe('+8801812345678');
     expect(res.body.data.accessToken).toBeTruthy();
     expect(res.body.data.refreshToken).toBeTruthy();
+  });
+
+  it('logs in with an email identifier', async () => {
+    userByEmail = [makeUser({ email: 'user@example.com' })];
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ identifier: 'user@example.com', password: PASSWORD });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.email).toBe('user@example.com');
+    expect(res.body.data.accessToken).toBeTruthy();
+  });
+
+  it('rejects an unknown email with 401 invalid_credentials', async () => {
+    const res = await request(buildApp())
+      .post('/api/v1/auth/login')
+      .send({ identifier: 'nobody@example.com', password: PASSWORD });
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('invalid_credentials');
   });
 
   it('accepts the +8801 phone format', async () => {
@@ -240,6 +283,21 @@ describe('POST /api/v1/auth/login (phone + password)', () => {
       .send({ phone: '01812345678', password: PASSWORD });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('account_suspended');
+  });
+});
+
+describe('POST /api/v1/auth/forgot-password (email or phone)', () => {
+  it('responds generically for an unknown email (no account enumeration)', async () => {
+    const res = await request(buildApp())
+      .post('/api/v1/auth/forgot-password')
+      .send({ identifier: 'nobody@example.com' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.sent).toBe(true);
+  });
+
+  it('rejects a request without any identifier', async () => {
+    const res = await request(buildApp()).post('/api/v1/auth/forgot-password').send({});
+    expect(res.status).toBe(422);
   });
 });
 

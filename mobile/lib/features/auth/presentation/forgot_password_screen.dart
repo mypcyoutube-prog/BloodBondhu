@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/utils/phone_utils.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -25,7 +24,7 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
-  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
   final _codeController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -36,15 +35,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   void dispose() {
-    _phoneController.dispose();
+    _emailController.dispose();
     _codeController.dispose();
     _newPasswordController.dispose();
     _confirmController.dispose();
     super.dispose();
   }
 
-  bool get _phoneValid =>
-      Validators.phone(_phoneController.text) == null;
+  bool get _emailValid =>
+      Validators.email(_emailController.text) == null;
 
   bool get _passwordValid {
     final p = _newPasswordController.text;
@@ -53,10 +52,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   String? _localize(String? key) {
     switch (key) {
-      case 'phone_required':
-        return AppLocalizations.of(context)!.errorPhoneRequired;
-      case 'phone_invalid':
-        return AppLocalizations.of(context)!.errorPhoneInvalid;
+      case 'email_required':
+        return AppLocalizations.of(context)!.errorEmailRequired;
+      case 'email_invalid':
+        return AppLocalizations.of(context)!.errorEmailInvalid;
       default:
         return null;
     }
@@ -85,14 +84,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Future<void> _sendCode() async {
     final l = AppLocalizations.of(context)!;
     setState(() {
-      _error = _localize(Validators.phone(_phoneController.text));
+      _error = _localize(Validators.email(_emailController.text));
     });
     if (_error != null) return;
     setState(() => _busy = true);
     try {
       await ref
           .read(authRepositoryProvider)
-          .forgotPassword(PhoneUtils.toE164(_phoneController.text));
+          .forgotPassword(_emailController.text.trim().toLowerCase());
       if (!mounted) return;
       setState(() {
         _step = 1;
@@ -125,7 +124,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _busy = true);
     try {
       await ref.read(authRepositoryProvider).resetPassword(
-            PhoneUtils.toE164(_phoneController.text),
+            _emailController.text.trim().toLowerCase(),
             _codeController.text.trim(),
             _newPasswordController.text,
           );
@@ -169,29 +168,22 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ],
             if (_step == 0) ...[
               AppTextField(
-                controller: _phoneController,
-                label: l.phoneLabel,
-                hint: l.phoneHint,
-                errorText:
-                    _localize(Validators.phone(_phoneController.text)),
-                keyboardType: TextInputType.phone,
-                maxLength: 14,
-                prefix: const Padding(
-                  padding: EdgeInsets.only(left: 12, right: 4),
-                  child: Text('+880', style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                controller: _emailController,
+                label: l.emailLabel,
+                hint: l.emailHint,
+                errorText: _localize(Validators.email(_emailController.text)),
+                keyboardType: TextInputType.emailAddress,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 24),
               PrimaryButton(
                 label: l.sendCode,
                 loading: _busy,
-                onPressed: _phoneValid ? _sendCode : null,
+                onPressed: _emailValid ? _sendCode : null,
               ),
             ] else if (_step == 1) ...[
               Text(
-                PhoneUtils.toE164(_phoneController.text),
+                _emailController.text.trim().toLowerCase(),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),

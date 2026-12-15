@@ -21,6 +21,7 @@ export function RegisterPage() {
 
   const [step, setStep] = React.useState<(typeof STEPS)[number]>(1);
   const [phone, setPhone] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [passwordConfirm, setPasswordConfirm] = React.useState('');
   const [name, setName] = React.useState('');
@@ -57,13 +58,14 @@ export function RegisterPage() {
 
   const phoneDigits = phone.replace(/\D/g, '');
   const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 14;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordOk = password.length >= 8 && password === passwordConfirm;
 
   const stepValid = (s: number): boolean => {
     if (s === 1) return name.trim().length >= 2 && !!birthDate && ageOk;
     if (s === 2) return !!blood && !!districtId && !!upazilaId;
-    if (directRegistration) return phoneOk && passwordOk && consentPrivacy;
-    return consentPrivacy;
+    if (directRegistration) return phoneOk && emailOk && passwordOk && consentPrivacy;
+    return emailOk && consentPrivacy;
   };
 
   const next = () => {
@@ -93,6 +95,7 @@ export function RegisterPage() {
     try {
       const result = await register({
         ...(registrationToken ? { registrationToken } : { phone: phone.trim(), password }),
+        email: email.trim(),
         name: name.trim(),
         blood_group: blood,
         gender,
@@ -124,6 +127,7 @@ export function RegisterPage() {
     } catch (e) {
       const code = errCode(e);
       if (code === 'phone_already_registered') setError(t('auth.phoneTaken'));
+      else if (code === 'email_already_registered') setError(t('auth.emailTaken'));
       else setError(errMessage(e));
     } finally {
       setBusy(false);
@@ -326,6 +330,18 @@ export function RegisterPage() {
             ) : (
               <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">✓ {t('reg.phoneVerified')}</p>
             )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="reg-email">{t('auth.email')}</Label>
+              <Input
+                id="reg-email"
+                dir="ltr"
+                inputMode="email"
+                placeholder="name@gmail.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
 
             <div className="space-y-2 rounded-lg bg-gray-50 p-3 text-sm">
               <p className="font-medium text-gray-700">{t('reg.review')}</p>

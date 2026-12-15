@@ -443,7 +443,7 @@
   "nextEligibleLabel": "Next eligible date",
   "forgotLink": "Forgot password?",
   "forgotTitle": "Reset password",
-  "forgotHint": "Enter your mobile number — we will send a reset code by SMS.",
+  "forgotHint": "Enter your email — the reset code will be sent by email.",
   "sendCode": "Send code",
   "newPassword": "New password",
   "resetNow": "Change password",
@@ -499,5 +499,11 @@
   "eventsEmpty": "No upcoming events",
   "eventsAddCalendar": "Add to calendar",
   "map": "Map",
-  "details": "Details"
+  "details": "Details",
+  "identifierLabel": "Phone number or email",
+  "identifierHint": "01XXXXXXXXX / name@gmail.com",
+  "emailHint": "name@gmail.com",
+  "errorEmailRequired": "Enter your email address",
+  "errorEmailInvalid": "Enter a valid email address (e.g. name@gmail.com)",
+  "errorEmailTaken": "An account with this email already exists. Please log in."
 }

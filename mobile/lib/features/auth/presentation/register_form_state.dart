@@ -12,10 +12,12 @@ class RegisterFormState {
 
   // Step 0 (password mode only)
   String phone = '';
+  String email = '';
   String password = '';
   String passwordConfirm = '';
 
   String? phoneError;
+  String? emailError;
   String? passwordError;
 
   // Step 1
@@ -71,17 +73,19 @@ class RegisterFormState {
       case 0:
         if (!passwordMode) return true;
         phoneError = Validators.phone(phone);
+        emailError = Validators.email(email);
         passwordError = null;
         if (password.length < 8) {
           passwordError = 'errorPasswordShort';
         } else if (password != passwordConfirm) {
           passwordError = 'errorPasswordMismatch';
         }
-        return phoneError == null && passwordError == null;
+        return phoneError == null && emailError == null && passwordError == null;
       case 1:
+        emailError = passwordMode ? null : Validators.email(email);
         nameError = Validators.name(name);
         birthDateError = Validators.birthDate(birthDate, now: now);
-        return nameError == null && birthDateError == null;
+        return emailError == null && nameError == null && birthDateError == null;
       case 2:
         return bloodGroup != null;
       case 3:
@@ -106,6 +110,7 @@ class RegisterFormState {
         'phone': digits.isNotEmpty ? '+88$digits' : '',
         'password': password,
       },
+      'email': email.trim().toLowerCase(),
       'name': name.trim(),
       'blood_group': bloodGroup,
       'gender': gender,

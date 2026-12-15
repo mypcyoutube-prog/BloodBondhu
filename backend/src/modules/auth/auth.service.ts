@@ -105,6 +105,14 @@ export async function findUserByPhone(phone: string): Promise<UserRow | undefine
   return rows[0];
 }
 
+export async function findUserByEmail(email: string): Promise<UserRow | undefined> {
+  const [rows] = await pool.execute<UserRow[]>(
+    'SELECT * FROM users WHERE email = ? AND deleted_at IS NULL LIMIT 1',
+    [email.trim().toLowerCase()]
+  );
+  return rows[0];
+}
+
 export async function findUserById(id: number): Promise<UserRow | undefined> {
   const [rows] = await pool.execute<UserRow[]>(
     'SELECT * FROM users WHERE id = ? AND deleted_at IS NULL LIMIT 1',
@@ -200,16 +208,24 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
     throw new AppError(409, 'phone_already_registered', 'An account with this phone number already exists. Please sign in.');
   }
 
+  if (input.email) {
+    const emailTaken = await findUserByEmail(input.email);
+    if (emailTaken) {
+      throw new AppError(409, 'email_already_registered', 'An account with this email already exists. Please sign in.');
+    }
+  }
+
   await assertLocationHierarchy(input.district_id, input.upazila_id, input.union_id ?? null);
 
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO users
-      (phone, name, blood_group, gender, birth_date, district_id, upazila_id, union_id,
+      (phone, email, name, blood_group, gender, birth_date, district_id, upazila_id, union_id,
        last_donation_date, weight_kg, address_line, is_available, status, password_hash,
        consent_privacy, consent_donor_listing, consent_notifications, consent_age18)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
     [
       phone,
+      input.email ?? null,
       input.name,
       input.blood_group,
       input.gender,
@@ -316,19 +332,22 @@ async function assertNotLocked(phone: string, ip: string | null): Promise<void> 
 }
 
 export async function passwordLogin(
-  rawPhone: string,
+  rawIdentifier: string,
   password: string,
   deviceInfo?: string,
   ip?: string | null
 ) {
-  const phone = normalizePhone(rawPhone);
-  await assertNotLocked(phone, ip ?? null);
-  const user = await findUserByPhone(phone);
+  const identifier = rawIdentifier.trim();
+  const isEmail = identifier.includes('@');
+  const lockKey = isEmail ? identifier.toLowerCase() : normalizePhone(identifier);
+
+  await assertNotLocked(lockKey, ip ?? null);
+  const user = isEmail ? await findUserByEmail(identifier) : await findUserByPhone(lockKey);
   if (!user || !verifyPassword(password, user.password_hash)) {
-    await recordLoginFailure(phone, ip ?? null);
-    throw new AppError(401, 'invalid_credentials', 'Phone or password is incorrect.');
+    await recordLoginFailure(lockKey, ip ?? null);
+    throw new AppError(401, 'invalid_credentials', 'Phone/email or password is incorrect.');
   }
-  await clearLoginFailures(phone);
+  await clearLoginFailures(lockKey);
   assertLoginAllowed(user);
 
   return issueSession(user, deviceInfo);

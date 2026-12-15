@@ -37,7 +37,8 @@
     "created": "তৈরির সময়",
     "bulkHide": "নির্বাচিত লুকান",
     "selected": "টি নির্বাচিত",
-    "delete": "Delete"
+    "delete": "Delete",
+    "email": "জিমেইল"
   },
   "nav": {
     "dashboard": "ড্যাশবোর্ড",

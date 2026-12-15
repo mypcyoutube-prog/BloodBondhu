@@ -18,6 +18,7 @@ export interface AdminUserRow {
 
 export interface AdminUserDetail extends AdminUserRow {
   phone: string | null;
+  email: string | null;
   donation_count: number;
   open_reports: number;
   active_roles: { id: number; role: string; scope_type: string; scope_id: number | null }[];

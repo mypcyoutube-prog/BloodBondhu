@@ -114,6 +114,7 @@ void main() {
 
   test('toPayload builds the exact /auth/register body', () {
     final form = RegisterFormState();
+    form.email = ' Rahim@Gmail.com ';
     form.name = ' Rahim Uddin ';
     form.gender = 'male';
     form.birthDate = DateTime(2000, 3, 5);

@@ -275,6 +275,7 @@ function NoticeComposer({
   const [startsAt, setStartsAt] = React.useState('');
   const [expiresAt, setExpiresAt] = React.useState('');
   const [isPinned, setIsPinned] = React.useState(false);
+  const [displayMode, setDisplayMode] = React.useState<NoticeRow['display_mode']>('none');
   const [sendPush, setSendPush] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -291,6 +292,7 @@ function NoticeComposer({
       setStartsAt(notice ? notice.starts_at.slice(0, 16) : '');
       setExpiresAt(notice?.expires_at ? notice.expires_at.slice(0, 16) : '');
       setIsPinned(!!notice?.is_pinned);
+      setDisplayMode(notice?.display_mode ?? 'none');
       setSendPush(true);
       setError(null);
     }
@@ -317,6 +319,7 @@ function NoticeComposer({
       union_id: scopeLevel === 'union' ? unionId : null,
       image_url: imageUrl,
       is_pinned: isPinned,
+      display_mode: displayMode,
       send_push: sendPush,
       status: (draft ? 'draft' : 'published') as 'draft' | 'published',
       starts_at: startsAt ? new Date(startsAt).toISOString() : undefined,
@@ -431,11 +434,23 @@ function NoticeComposer({
           {imageUrl ? <p className="text-xs text-muted-foreground">{imageUrl}</p> : null}
         </div>
 
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={isPinned} onChange={(e) => setIsPinned(e.target.checked)} />
             {t('notices.pin')}
           </label>
+          <div className="flex items-center gap-2 text-sm">
+            <Label>{t('notices.displayMode')}</Label>
+            <Select
+              value={displayMode}
+              onChange={(e) => setDisplayMode(e.target.value as NoticeRow['display_mode'])}
+              className="w-44"
+            >
+              <option value="none">{t('notices.displayNone')}</option>
+              <option value="banner">{t('notices.displayBanner')}</option>
+              <option value="ticker">{t('notices.displayTicker')}</option>
+            </Select>
+          </div>
           <label className={`flex items-center gap-2 text-sm ${type !== 'urgent' ? 'opacity-50' : ''}`}>
             <input
               type="checkbox"

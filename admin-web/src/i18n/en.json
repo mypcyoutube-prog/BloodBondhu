@@ -348,6 +348,10 @@
     "approvalInbox": "Approval inbox",
     "deleteTitle": "Delete notice",
     "startsAt": "Starts at",
-    "expiresAt": "Expires at"
+    "expiresAt": "Expires at",
+    "displayMode": "Show as",
+    "displayNone": "Normal notice",
+    "displayBanner": "Top banner (rotating)",
+    "displayTicker": "Scrolling ticker line"
   }
 }

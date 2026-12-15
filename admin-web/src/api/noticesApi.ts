@@ -12,6 +12,7 @@ export interface NoticeRow {
   union_id: number | null;
   image_url: string | null;
   is_pinned: number;
+  display_mode: 'none' | 'banner' | 'ticker';
   status: 'draft' | 'pending_approval' | 'published' | 'rejected' | 'expired' | 'hidden';
   starts_at: string;
   expires_at: string | null;
@@ -34,6 +35,7 @@ export interface CreateNoticeInput {
   union_id?: number | null;
   image_url?: string | null;
   is_pinned?: boolean;
+  display_mode?: 'none' | 'banner' | 'ticker';
   send_push?: boolean;
   status: 'draft' | 'published';
   starts_at?: string;

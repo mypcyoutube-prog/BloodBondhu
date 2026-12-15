@@ -40,6 +40,7 @@ function notice(overrides: Partial<NoticeRow> = {}): NoticeRow {
     union_id: null,
     image_url: null,
     is_pinned: 0,
+    display_mode: 'none',
     status: 'pending_approval',
     starts_at: '2025-01-10T00:00:00.000Z',
     expires_at: null,

@@ -348,6 +348,10 @@
     "approvalInbox": "অনুমোদনের অপেক্ষায়",
     "deleteTitle": "নোটিশ মুছুন",
     "startsAt": "শুরু",
-    "expiresAt": "মেয়াদ শেষ"
+    "expiresAt": "মেয়াদ শেষ",
+    "displayMode": "যেভাবে দেখাবে",
+    "displayNone": "সাধারণ নোটিশ",
+    "displayBanner": "উপরের ব্যানার (ঘুরে ঘুরে)",
+    "displayTicker": "নিচের চলমান নোটিশ লাইন"
   }
 }

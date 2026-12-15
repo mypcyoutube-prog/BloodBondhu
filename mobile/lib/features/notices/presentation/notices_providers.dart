@@ -40,8 +40,9 @@ final homeNoticesProvider =
   final repo = ref.watch(noticeRepositoryProvider);
   try {
     final result = await repo.feed(limit: _homeNoticeLimit);
-    await _saveCache('notices', 'home', result.items.map((n) => n.toJson()).toList());
-    return (items: result.items, fromCache: false);
+    final normal = result.items.where((n) => n.displayMode == 'none').toList();
+    await _saveCache('notices', 'home', normal.map((n) => n.toJson()).toList());
+    return (items: normal, fromCache: false);
   } catch (_) {
     final cached = await _cached<List<Notice>>(
         'notices', 'home', (json) => Notice.fromJson(json as Map<String, dynamic>));

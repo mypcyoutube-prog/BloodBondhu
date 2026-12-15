@@ -117,11 +117,14 @@ export function HomePage() {
         <div className="grid gap-3 sm:grid-cols-3">
           {notices.isLoading
             ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 w-full" />)
-            : (notices.data?.items ?? []).map((n) => (
-                <NoticeCard key={n.id} notice={n} lang={lang} linkTo={`/notices/${n.id}`} compact />
-              ))}
+            : (notices.data?.items ?? [])
+                .filter((n) => !n.display_mode || n.display_mode === 'none')
+                .map((n) => (
+                  <NoticeCard key={n.id} notice={n} lang={lang} linkTo={`/notices/${n.id}`} compact />
+                ))}
         </div>
-        {!notices.isLoading && (notices.data?.items ?? []).length === 0 ? (
+        {!notices.isLoading &&
+        (notices.data?.items ?? []).filter((n) => !n.display_mode || n.display_mode === 'none').length === 0 ? (
           <EmptyState title={t('notices.empty')} />
         ) : null}
       </section>

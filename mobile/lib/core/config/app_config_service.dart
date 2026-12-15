@@ -148,3 +148,50 @@ class MaintenanceScreen extends StatelessWidget {
 /// provider even though the gate renders above the ProviderScope consumers
 /// of MaterialApp.
 VoidCallback? appGateRetry;
+
+/// Blocking screen for suspended accounts. Rendered above MaterialApp like
+/// the maintenance gate, so it uses the default (Bangla) strings directly.
+class SuspendedScreen extends StatelessWidget {
+  const SuspendedScreen({super.key, this.reason});
+
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = lookupAppLocalizations(const Locale('bn'));
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.block,
+                  size: 64,
+                  color: Color(0xFFC62828),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l.suspendedTitle,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  (reason != null && reason!.isNotEmpty)
+                      ? reason!
+                      : l.suspendedBody,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

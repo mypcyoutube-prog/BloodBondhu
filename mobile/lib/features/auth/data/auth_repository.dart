@@ -147,6 +147,12 @@ class AuthRepository {
     await _client.request<void>('POST', '/auth/logout-all');
   }
 
+  /// Called when the user turns push off in Settings: the backend clears
+  /// users.fcm_token so no more pushes are sent to this device.
+  Future<void> removeFcmToken() async {
+    await _client.request<void>('DELETE', '/auth/fcm-token');
+  }
+
   /// Keeps the current session alive by passing the stored refresh token.
   Future<void> changePassword({
     required String currentPassword,

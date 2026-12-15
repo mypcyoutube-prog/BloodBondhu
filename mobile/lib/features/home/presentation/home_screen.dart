@@ -281,8 +281,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       gapDays: gap,
     );
     final eligible = days == 0;
-    final progress = eligible ? 1.0 : 1.0 - (days / gap);
-    final tone = eligible ? AppColors.success : AppColors.primary;
+    // No config and no cache: never guess the gap — show a neutral note.
+    final unknownGap = info == null && user?.lastDonationDate != null;
+    final progress = unknownGap ? 0.0 : (eligible ? 1.0 : 1.0 - (days / gap));
+    final tone = unknownGap
+        ? AppColors.textSecondary
+        : eligible
+            ? AppColors.success
+            : AppColors.primary;
     return Transform.translate(
       offset: const Offset(0, -24),
       child: Padding(
@@ -305,7 +311,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   stroke: 5,
                   progressColor: tone,
                   child: Text(
-                    eligible ? '✓' : '$days',
+                    unknownGap ? '–' : (eligible ? '✓' : '$days'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -316,9 +322,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    eligible
-                        ? l.eligibleNow
-                        : l.nextDonationIn(days),
+                    unknownGap
+                        ? l.eligibilityUnknown
+                        : eligible
+                            ? l.eligibleNow
+                            : l.nextDonationIn(days),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),

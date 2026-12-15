@@ -15,6 +15,7 @@ class UserModel {
     this.lastDonationDate,
     required this.isAvailable,
     required this.isVerified,
+    this.status = 'active',
   });
 
   final int id;
@@ -32,6 +33,9 @@ class UserModel {
   final DateTime? lastDonationDate;
   final bool isAvailable;
   final bool isVerified;
+
+  /// 'active' | 'suspended' — suspended users are blocked app-wide.
+  final String status;
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
         id: (json['id'] as num).toInt(),
@@ -51,6 +55,7 @@ class UserModel {
             : DateTime.parse(json['last_donation_date'] as String),
         isAvailable: _asBool(json['is_available'], fallback: true),
         isVerified: _asBool(json['is_verified']),
+        status: (json['status'] as String?) ?? 'active',
       );
 
   /// The API sends booleans for these flags; accept numbers/strings too so a

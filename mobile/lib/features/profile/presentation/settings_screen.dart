@@ -190,9 +190,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: Text(l.pushNotifications),
               subtitle: Text(l.pushNotificationsSubtitle),
               value: pushEnabled,
-              onChanged: (v) {
+              onChanged: (v) async {
                 ref.read(pushEnabledProvider.notifier).state = v;
-                ref.read(prefsProvider).setPushEnabled(v);
+                await ref.read(prefsProvider).setPushEnabled(v);
+                if (!v) {
+                  try {
+                    await ref.read(authRepositoryProvider).removeFcmToken();
+                  } catch (_) {
+                    // Best-effort: offline is fine, next logout retries.
+                  }
+                }
               },
             ),
           ),

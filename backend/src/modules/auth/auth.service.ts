@@ -266,6 +266,12 @@ export async function logoutAll(userId: number): Promise<void> {
 }
 
 export async function saveFcmToken(userId: number, fcmToken: string): Promise<void> {
+  // One user per token: steal the device from any previous owner first
+  // (the unique index on users.fcm_token is the hard guard).
+  await pool.execute(
+    'UPDATE users SET fcm_token = NULL WHERE fcm_token = ? AND id <> ?',
+    [fcmToken, userId]
+  );
   await pool.execute('UPDATE users SET fcm_token = ? WHERE id = ?', [fcmToken, userId]);
 }
 

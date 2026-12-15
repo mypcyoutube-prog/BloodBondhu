@@ -175,15 +175,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final isBangla = ref.watch(localeIsBanglaProvider);
     final darkMode = ref.watch(darkModeProvider);
     final bangla = Localizations.localeOf(context).languageCode == 'bn';
-    final daysLeft = _daysUntilEligible(
-      user.lastDonationDate,
-      gapDaysFor(
-        donationGapDays: ref.watch(appInfoProvider).valueOrNull?.donationGapDays,
-        femaleGapDays:
-            ref.watch(appInfoProvider).valueOrNull?.femaleGapDays,
-        gender: user.gender,
-      ),
+    final configInfo = ref.watch(appInfoProvider).valueOrNull;
+    final gap = gapDaysFor(
+      donationGapDays: configInfo?.donationGapDays,
+      femaleGapDays: configInfo?.femaleGapDays,
+      gender: user.gender,
     );
+    final daysLeft = _daysUntilEligible(user.lastDonationDate, gap);
+    // No config and no cache: never guess the gap — show a neutral note.
+    final unknownGap = configInfo == null && user.lastDonationDate != null;
+    final eligibilityText = unknownGap
+        ? l.eligibilityUnknown
+        : daysLeft == 0
+            ? l.eligibleNow
+            : l.nextDonationIn(daysLeft);
     final badgeCount = _badges?.donationCount ?? 0;
     final nextBadge = _badges?.nextBadge;
 
@@ -265,11 +270,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Card(
               child: SwitchListTile(
                 title: Text(l.availableNow),
-                subtitle: Text(
-                  daysLeft == 0
-                      ? l.eligibleNow
-                      : l.nextDonationIn(daysLeft),
-                ),
+                subtitle: Text(eligibilityText),
                 value: user.isAvailable,
                 onChanged: (v) => _toggleAvailability(v),
               ),

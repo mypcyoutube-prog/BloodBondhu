@@ -26,6 +26,24 @@ const DEMO_REQUESTS = [
 
 const DISTRICT_ID = 15;
 
+const DEMO_HOSPITALS = [
+  { name_bn: 'রাজশাহী মেডিকেল কলেজ হাসপাতাল', name_en: 'Rajshahi Medical College Hospital', type: 'hospital', upazila: 'বোয়ালিয়া', address: 'Laxmipur, Rajshahi', phone: '0721772150' },
+  { name_bn: 'শাহ মখদুম মেডিকেল কলেজ হাসপাতাল', name_en: 'Shah Makhdum Medical College Hospital', type: 'hospital', upazila: 'বোয়ালিয়া', address: 'Greater Road, Rajshahi', phone: '0721750044' },
+  { name_bn: 'রাজশাহী সরকারি হাসপাতাল', name_en: 'Rajshahi General Hospital', type: 'hospital', upazila: 'বোয়ালিয়া', address: 'Uposhohor, Rajshahi', phone: null },
+  { name_bn: 'রাজশাহী রক্তব্যাংক', name_en: 'Rajshahi Blood Bank', type: 'blood_bank', upazila: 'বোয়ালিয়া', address: 'Shaheb Bazar, Rajshahi', phone: '0721811000' },
+  { name_bn: 'উপজেলা স্বাস্থ্য কমপ্লেক্স, পাবা', name_en: 'Paba Upazila Health Complex', type: 'hospital', upazila: 'পাবা', address: 'Paba, Rajshahi', phone: null },
+  { name_bn: 'পুঠিয়া উপজেলা স্বাস্থ্য কমপ্লেক্স', name_en: 'Puthia Upazila Health Complex', type: 'hospital', upazila: 'পুঠিয়া', address: 'Puthia, Rajshahi', phone: null },
+  { name_bn: 'বাঘা উপজেলা স্বাস্থ্য কমপ্লেক্স', name_en: 'Bagha Upazila Health Complex', type: 'hospital', upazila: 'বাঘা', address: 'Bagha, Rajshahi', phone: null },
+  { name_bn: 'আল-মার্কাজ ক্লিনিক', name_en: 'Al-Markaz Clinic', type: 'clinic', upazila: 'বোয়ালিয়া', address: 'Kazla, Rajshahi', phone: null }
+];
+
+const DEMO_EVENTS = [
+  { title_bn: 'স্বেচ্ছায় রক্তদান কর্মসূচি', title_en: 'Voluntary Blood Donation Camp', event_type: 'blood_camp', upazila: 'বোয়ালিয়া', venue: 'রাজশাহী কলেজ মাঠ', days_ahead: 3, duration_hours: 6 },
+  { title_bn: 'রক্তদান সচেতনতা সপ্তাহ', title_en: 'Blood Donation Awareness Week', event_type: 'awareness', upazila: 'বোয়ালিয়া', venue: 'শহীদ এইচ. এম. কামরুজ্জামান মিলনায়তন', days_ahead: 8, duration_hours: 4 },
+  { title_bn: 'থ্যালাসেমিয়া রোগীদের জন্য রক্ত শিবির', title_en: 'Blood Camp for Thalassemia Patients', event_type: 'blood_camp', upazila: 'পাবা', venue: 'পাবা উপজেলা পরিষদ', days_ahead: 14, duration_hours: 8 }
+];
+
+
 async function pickUpazila(conn, nameBn) {
   const [rows] = await conn.execute('SELECT id FROM upazilas WHERE district_id = ? AND name_bn = ? LIMIT 1', [DISTRICT_ID, nameBn]);
   if (rows[0]) return rows[0].id;
@@ -108,8 +126,52 @@ async function main() {
   }
   console.log(`[2/2] Demo requests: ${requestsAdded} new (each requester keeps one)`);
 
+  const [admin] = await conn.execute(
+    "SELECT id FROM users WHERE phone = ? ORDER BY id LIMIT 1", ['+8801700000000']
+  );
+  const [anyAdmin] = await conn.execute(
+    'SELECT user_id AS id FROM role_assignments WHERE role = ? AND status = ? LIMIT 1', ['super_admin', 'active']
+  );
+  const creatorId = admin[0]?.id ?? anyAdmin[0]?.id ?? null;
+
+  let hospitalsAdded = 0;
+  for (const h of DEMO_HOSPITALS) {
+    const [existing] = await conn.execute(
+      'SELECT id FROM hospitals WHERE name_en = ? LIMIT 1', [h.name_en]
+    );
+    if (existing[0]) continue;
+    const upazilaId = await pickUpazila(conn, h.upazila);
+    if (!upazilaId) continue;
+    await conn.execute(
+      `INSERT INTO hospitals (name_bn, name_en, type, district_id, upazila_id, address, phone, created_by, is_active, is_hidden)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 0)`,
+      [h.name_bn, h.name_en, h.type, DISTRICT_ID, upazilaId, h.address, h.phone, creatorId]
+    );
+    hospitalsAdded += 1;
+  }
+  console.log(`[3/3] Demo hospitals: ${hospitalsAdded} new (${DEMO_HOSPITALS.length - hospitalsAdded} already existed)`);
+
+  let eventsAdded = 0;
+  for (const e of DEMO_EVENTS) {
+    const [existing] = await conn.execute(
+      'SELECT id FROM events WHERE title_en = ? LIMIT 1', [e.title_en]
+    );
+    if (existing[0]) continue;
+    const upazilaId = await pickUpazila(conn, e.upazila);
+    if (!upazilaId || !creatorId) continue;
+    const startsAt = new Date(Date.now() + e.days_ahead * 24 * 3600 * 1000);
+    const endsAt = new Date(startsAt.getTime() + e.duration_hours * 3600 * 1000);
+    await conn.execute(
+      `INSERT INTO events (title_bn, title_en, description, event_type, venue, district_id, upazila_id, starts_at, ends_at, status, created_by, approved_by)
+       VALUES (?, ?, 'ডেমো ইভেন্ট: সবার অংশগ্রহণ প্রত্যাশিত।', ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`,
+      [e.title_bn, e.title_en, e.event_type, e.venue, DISTRICT_ID, upazilaId, startsAt, endsAt, creatorId, creatorId]
+    );
+    eventsAdded += 1;
+  }
+  console.log(`[4/4] Demo events: ${eventsAdded} new (${DEMO_EVENTS.length - eventsAdded} already existed)`);
+
   await conn.end();
-  console.log('\nDemo data ready. Log in on the site and check Find Donor / Blood requests.');
+  console.log('\nDemo data ready. Log in on the site and check Find Donor / Blood requests / Hospitals / Events.');
 }
 
 main().catch((err) => {

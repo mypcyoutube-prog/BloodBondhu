@@ -153,7 +153,12 @@
     "privacyNote": "Phone number viewed — this access is logged.",
     "exportCsv": "Export CSV",
     "exportPrivacy": "A CSV with personal data will be downloaded. Use responsibly.",
-    "phoneHidden": "Hidden"
+    "phoneHidden": "Hidden",
+    "temporaryPassword": "Temporary password",
+    "temporaryPasswordConfirm": "Create a temporary password for {{name}}? All their devices will be signed out.",
+    "temporaryPasswordReady": "Temporary password created",
+    "temporaryPasswordFor": "Temporary password for {{name}}:",
+    "temporaryPasswordOnce": "This password will not be shown again — copy it now and give it to the user. They should change it after signing in."
   },
   "appointments": {
     "title": "Team / Appointments",

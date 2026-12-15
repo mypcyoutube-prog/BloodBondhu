@@ -19,6 +19,7 @@ import { TermsPage } from '@/pages/TermsPage';
 import { DeleteAccountPage } from '@/pages/DeleteAccountPage';
 import { DownloadPage } from '@/pages/DownloadPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { AccountPage } from '@/pages/AccountPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -69,6 +70,7 @@ export const router = createBrowserRouter([
       { path: '/delete-account', element: <DeleteAccountPage /> },
       { path: '/download', element: <DownloadPage /> },
       { path: '/login', element: <LoginPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/account', element: <AccountPage /> },
       { path: '*', element: <NotFoundPage /> }

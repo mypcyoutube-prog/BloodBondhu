@@ -70,6 +70,10 @@ export const usersApi = createApi({
       }),
       invalidatesTags: ['AdminUsers', 'AdminUser'],
     }),
+    temporaryPassword: builder.mutation<{ id: number; name: string; temporary_password: string }, number>({
+      query: (id) => ({ url: `/admin/users/${id}/temporary-password`, method: 'POST' }),
+      invalidatesTags: ['AdminUsers', 'AdminUser'],
+    }),
   }),
 });
 
@@ -80,4 +84,5 @@ export const {
   useSuspendUserMutation,
   useUnsuspendUserMutation,
   useRequestUserDeleteMutation,
+  useTemporaryPasswordMutation,
 } = usersApi;

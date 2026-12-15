@@ -440,5 +440,15 @@
   "errorOtpRequired": "OTP is enabled — log in with OTP",
   "notAvailableNow": "Not available now",
   "lastDonationLabel": "Last donation",
-  "nextEligibleLabel": "Next eligible date"
+  "nextEligibleLabel": "Next eligible date",
+  "forgotLink": "Forgot password?",
+  "forgotTitle": "Reset password",
+  "forgotHint": "Enter your mobile number — we will send a reset code by SMS.",
+  "sendCode": "Send code",
+  "newPassword": "New password",
+  "resetNow": "Change password",
+  "resetDone": "Password changed. Sign in with your new password.",
+  "resetDisabled": "SMS password reset is currently off. Contact the admin for help.",
+  "smsNotConfigured": "SMS service is not available yet. Please try again later.",
+  "otpWrong": "The code is wrong or has expired. Please try again."
 }

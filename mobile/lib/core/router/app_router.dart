@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
@@ -124,7 +125,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         return introSeen ? '/login' : '/language';
       }
       if (path.startsWith('/moderator')) return '/login';
-      final isAuthFlow = path == '/login' || path == '/otp' || path == '/register';
+      final isAuthFlow = path == '/login' || path == '/otp' ||
+          path == '/register' || path == '/forgot-password';
       if (!introSeen && !_publicPaths.contains(path)) return '/language';
       if (isAuthFlow && !introSeen) return '/language';
       return null;
@@ -137,6 +139,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/intro', builder: (_, __) => const IntroScreen()),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (_, __) => const ForgotPasswordScreen(),
+      ),
       GoRoute(path: '/otp', builder: (_, __) => const OtpScreen()),
       GoRoute(
         path: '/register',

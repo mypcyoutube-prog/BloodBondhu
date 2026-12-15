@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ColumnDef } from '@tanstack/react-table';
-import { BadgeCheck, Ban, Undo2, Trash2, Download, Eye } from 'lucide-react';
+import { BadgeCheck, Ban, Undo2, Trash2, Download, Eye, KeyRound } from 'lucide-react';
 
 import {
   useListUsersQuery,
@@ -10,6 +10,7 @@ import {
   useSuspendUserMutation,
   useUnsuspendUserMutation,
   useRequestUserDeleteMutation,
+  useTemporaryPasswordMutation,
   type AdminUserRow,
 } from '@/api/usersApi';
 import { DataTable } from '@/components/DataTable';
@@ -34,6 +35,8 @@ export function UsersPage() {
   const [suspendTarget, setSuspendTarget] = React.useState<AdminUserRow | null>(null);
   const [unsuspendTarget, setUnsuspendTarget] = React.useState<AdminUserRow | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<AdminUserRow | null>(null);
+  const [tempPwTarget, setTempPwTarget] = React.useState<AdminUserRow | null>(null);
+  const [tempPwResult, setTempPwResult] = React.useState<{ name: string; password: string } | null>(null);
   const [csvConfirm, setCsvConfirm] = React.useState(false);
 
   const { data, isLoading } = useListUsersQuery({
@@ -48,6 +51,7 @@ export function UsersPage() {
   const [suspend] = useSuspendUserMutation();
   const [unsuspend] = useUnsuspendUserMutation();
   const [requestDelete] = useRequestUserDeleteMutation();
+  const [tempPassword] = useTemporaryPasswordMutation();
 
   const columns: ColumnDef<AdminUserRow, unknown>[] = [
     { id: 'name', header: t('common.name'), cell: ({ row }) => row.original.name },
@@ -107,6 +111,11 @@ export function UsersPage() {
             <PermissionGate can="requestDelete">
               <Button variant="ghost" size="icon" aria-label={t('users.requestRemoval')} onClick={() => setDeleteTarget(u)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </PermissionGate>
+            <PermissionGate can="resetUserPassword">
+              <Button variant="ghost" size="icon" aria-label={t('users.temporaryPassword')} onClick={() => setTempPwTarget(u)}>
+                <KeyRound className="h-4 w-4 text-blue-600" />
               </Button>
             </PermissionGate>
           </div>
@@ -222,6 +231,35 @@ export function UsersPage() {
         message={t('users.exportPrivacy')}
         confirmLabel={t('users.exportCsv')}
       />
+
+      <ConfirmDialog
+        open={!!tempPwTarget}
+        onClose={() => setTempPwTarget(null)}
+        onConfirm={async () => {
+          if (tempPwTarget) {
+            const res = await tempPassword(tempPwTarget.id).unwrap();
+            setTempPwTarget(null);
+            setTempPwResult({ name: res.name, password: res.temporary_password });
+          }
+        }}
+        title={t('users.temporaryPassword')}
+        message={t('users.temporaryPasswordConfirm', { name: tempPwTarget?.name ?? '' })}
+        confirmLabel={t('users.temporaryPassword')}
+      />
+
+      <Dialog
+        open={!!tempPwResult}
+        onClose={() => setTempPwResult(null)}
+        title={t('users.temporaryPasswordReady')}
+      >
+        {tempPwResult ? (
+          <div className="space-y-3 text-sm">
+            <p>{t('users.temporaryPasswordFor', { name: tempPwResult.name })}</p>
+            <p className="rounded bg-muted px-3 py-2 font-mono text-base" dir="ltr">{tempPwResult.password}</p>
+            <p className="text-xs text-destructive">{t('users.temporaryPasswordOnce')}</p>
+          </div>
+        ) : null}
+      </Dialog>
 
       <UserDetailDrawer id={detailId} onClose={() => setDetailId(null)} />
     </div>

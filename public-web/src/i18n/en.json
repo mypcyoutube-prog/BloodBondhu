@@ -192,7 +192,17 @@
     "passwordMismatch": "Password must be at least 8 characters and both fields must match.",
     "phoneTaken": "An account with this number already exists. Please log in.",
     "directRegisterHint": "Enter your phone number and a password to create an account. The number can be verified with OTP later once enabled.",
-    "passwordConfirm": "Confirm password"
+    "passwordConfirm": "Confirm password",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Reset password",
+    "forgotHint": "Enter your mobile number — we will send a reset code by SMS.",
+    "sendCode": "Send code",
+    "newPassword": "New password",
+    "resetNow": "Change password",
+    "resetDone": "Password changed. Sign in with your new password.",
+    "resetDisabled": "SMS password reset is currently off. Contact the admin for help.",
+    "resetNeedsOtp": "Password reset works when OTP is enabled in the admin panel.",
+    "passwordRule": "At least 8 characters with one letter and one digit."
   },
   "account": {
     "title": "My account",

@@ -146,7 +146,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 loading: auth.phase == AuthPhase.verifying,
                 onPressed: auth.busy ? null : _loginWithPassword,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton(
+                  onPressed: () => context.push('/forgot-password'),
+                  child: Text(l.forgotLink),
+                ),
+              ),
               Center(
                 child: TextButton(
                   onPressed: () => context.push('/register?mode=password'),

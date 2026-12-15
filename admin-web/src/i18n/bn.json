@@ -153,7 +153,12 @@
     "privacyNote": "ফোন নম্বর দেখা হয়েছে — এটি লগে সংরক্ষিত হবে।",
     "exportCsv": "CSV এক্সপোর্ট",
     "exportPrivacy": "ব্যক্তিগত তথ্যসহ CSV ডাউনলোড হবে। দায়িত্বের সাথে ব্যবহার করুন।",
-    "phoneHidden": "নম্বর লুকানো"
+    "phoneHidden": "নম্বর লুকানো",
+    "temporaryPassword": "সাময়িক পাসওয়ার্ড",
+    "temporaryPasswordConfirm": "{{name}}-এর জন্য সাময়িক পাসওয়ার্ড তৈরি করবেন? তার সব ডিভাইস লগআউট হয়ে যাবে।",
+    "temporaryPasswordReady": "সাময়িক পাসওয়ার্ড তৈরি হয়েছে",
+    "temporaryPasswordFor": "{{name}}-এর সাময়িক পাসওয়ার্ড:",
+    "temporaryPasswordOnce": "এই পাসওয়ার্ড আর দেখানো হবে না — এখনই কপি করে ইউজারকে দিন। ইউজার লগইন করে নিজের পাসওয়ার্ড বদলাবে।"
   },
   "appointments": {
     "title": "টিম / নিয়োগ",

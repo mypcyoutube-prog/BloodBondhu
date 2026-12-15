@@ -46,7 +46,8 @@ export type Action =
   | 'viewAuditLogs'
   | 'exportCsv'
   | 'viewSettings'
-  | 'editSettings';
+  | 'editSettings'
+  | 'resetUserPassword';
 
 const FULL_ACTIONS: Action[] = [
   'viewRequests',
@@ -57,6 +58,7 @@ const FULL_ACTIONS: Action[] = [
   'viewUsers',
   'verifyUser',
   'suspendUser',
+  'resetUserPassword',
   'exportUsersCsv',
   'viewAppointments',
   'proposeAssignment',

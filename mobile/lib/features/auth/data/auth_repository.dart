@@ -22,6 +22,20 @@ class AuthRepository {
     return UserModel.fromJson(data['user'] as Map<String, dynamic>);
   }
 
+  /// Sends an SMS reset code. Requires otp_enabled=true; otherwise the
+  /// backend answers 403 otp_disabled and the screen shows a support hint.
+  Future<void> forgotPassword(String phone) async {
+    await _client.request<void>('POST', '/auth/forgot-password', body: {'phone': phone});
+  }
+
+  Future<void> resetPassword(String phone, String code, String newPassword) async {
+    await _client.request<void>('POST', '/auth/reset-password', body: {
+      'phone': phone,
+      'code': code,
+      'new_password': newPassword,
+    });
+  }
+
   Future<VerifyResult> verifyIdToken(String idToken, {String? deviceInfo}) async {
     final data = await _client.request<Map<String, dynamic>>('POST', '/auth/verify-token',
         body: {'idToken': idToken, 'deviceInfo': deviceInfo});

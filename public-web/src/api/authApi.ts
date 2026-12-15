@@ -94,6 +94,20 @@ export const authApi = createApi({
         body,
       })
     }),
+    forgotPassword: builder.mutation<{ sent: true; expires_in: number }, { phone: string }>({
+      query: (body) => ({
+        url: '/auth/forgot-password',
+        method: 'POST',
+        body,
+      })
+    }),
+    resetPassword: builder.mutation<{ reset: true }, { phone: string; code: string; new_password: string }>({
+      query: (body) => ({
+        url: '/auth/reset-password',
+        method: 'POST',
+        body,
+      })
+    }),
     register: builder.mutation<
       VerifyResult,
       {

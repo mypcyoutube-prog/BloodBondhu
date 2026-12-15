@@ -156,6 +156,11 @@ export function LoginPage() {
           <Button className="w-full" size="lg" onClick={passwordLogin} disabled={busy}>
             {t('auth.login')}
           </Button>
+          <p className="text-center text-sm">
+            <Link to="/forgot-password" className="text-primary hover:underline">
+              {t('auth.forgotLink')}
+            </Link>
+          </p>
           <p className="text-center text-sm text-gray-600">
             {t('auth.noAccount')}{' '}
             <Link to="/register" className="font-semibold text-primary hover:underline">

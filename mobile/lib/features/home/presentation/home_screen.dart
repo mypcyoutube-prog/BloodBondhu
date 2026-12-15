@@ -122,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 8),
             const NoticeTickerLine(),
             const SizedBox(height: 16),
-            _sectionHeader(context, l.homeUrgentNear, null),
+            _sectionHeader(context, l.homeUrgentNear, () => context.push('/requests')),
             if (feed.loading && feed.items.isEmpty)
               const _SkeletonCard(height: 150)
             else if (urgent.isEmpty)
@@ -453,14 +453,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _sectionHeader(BuildContext context, String title, VoidCallback? onSeeAll) {
+    final l = AppLocalizations.of(context)!;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(title,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ),
+          if (onSeeAll != null)
+            TextButton(
+              onPressed: onSeeAll,
+              child: Text(l.viewAll),
+            ),
         ],
       ),
     );
@@ -760,7 +766,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           leading: const Icon(Icons.volunteer_activism, color: AppColors.primary),
           title: Text(l.homeVolunteerTitle),
           subtitle: Text(l.homeVolunteerBody, maxLines: 2),
-          onTap: () => context.push('/profile'),
+          onTap: () => context.push('/volunteer'),
         ),
       ),
     );

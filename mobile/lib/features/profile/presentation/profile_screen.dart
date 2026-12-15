@@ -343,6 +343,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             Card(
               child: ListTile(
+                leading: const Icon(Icons.school_outlined),
+                title: Text(l.learnTitle),
+                onTap: () => context.push('/learn'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.volunteer_activism),
+                title: Text(l.volunteerTitle),
+                onTap: () => context.push('/volunteer'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: Text(l.aboutTitle),
+                onTap: () => context.push('/about'),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(l.termsTitle),
+                onTap: () => context.push('/terms'),
+              ),
+            ),
+            Card(
+              child: ListTile(
                 leading: const Icon(Icons.event),
                 title: Text(l.eventsTitle),
                 onTap: () => context.push('/events'),

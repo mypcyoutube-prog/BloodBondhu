@@ -22,8 +22,13 @@ import '../../features/notices/presentation/hospitals_events_screens.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
+import '../../features/public/presentation/about_screen.dart';
+import '../../features/public/presentation/learn_screen.dart';
+import '../../features/public/presentation/terms_screen.dart';
+import '../../features/public/presentation/volunteer_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/requests/presentation/all_requests_screen.dart';
 import '../../features/requests/presentation/create_request_screen.dart';
 import '../../features/requests/presentation/my_requests_screen.dart';
 import '../../features/requests/presentation/request_detail_screen.dart';
@@ -153,6 +158,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/privacy', builder: (_, __) => const PrivacyScreen()),
+      GoRoute(
+        path: '/learn',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const LearnScreen(),
+      ),
+      GoRoute(
+        path: '/volunteer',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const VolunteerScreen(),
+      ),
+      GoRoute(
+        path: '/about',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/terms',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const TermsScreen(),
+      ),
+      GoRoute(
+        path: '/requests',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const AllRequestsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, navigationShell) =>
             MainShell(navigationShell: navigationShell),

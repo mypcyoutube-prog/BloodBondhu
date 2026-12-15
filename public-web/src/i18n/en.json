@@ -88,7 +88,8 @@
     "nextEligible": "Next eligible date",
     "badges": "Badges",
     "privacyNote": "Phone numbers stay hidden — tapping \"Call\" reveals the number with the donor's consent, and the view is logged.",
-    "selectBloodGroup": "Blood group is not selected"
+    "selectBloodGroup": "Blood group is not selected",
+    "upazilaSadarHint": "Select an upazila first"
   },
   "requests": {
     "title": "Blood requests",

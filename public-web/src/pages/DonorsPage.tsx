@@ -63,7 +63,7 @@ export function DonorsPage() {
       sadar: sadar || undefined,
       available: onlyAvailable ? 1 : 0,
       eligible_only: 1,
-      widen: 1,
+      widen: 0,
       page,
       limit: 20
     },
@@ -145,7 +145,10 @@ export function DonorsPage() {
             />
             {t('donors.districtSadar')}
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label
+            className="flex items-center gap-2 text-sm"
+            title={!upazilaId ? t('donors.upazilaSadarHint') : undefined}
+          >
             <input
               type="checkbox"
               checked={sadar === 'upazila'}
@@ -153,6 +156,9 @@ export function DonorsPage() {
               onChange={(e) => { setSadar(e.target.checked ? 'upazila' : ''); }}
             />
             {t('donors.upazilaSadar')}
+            {!upazilaId ? (
+              <span className="text-xs text-gray-400">{t('donors.upazilaSadarHint')}</span>
+            ) : null}
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input

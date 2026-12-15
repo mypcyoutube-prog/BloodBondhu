@@ -51,7 +51,7 @@ class _LocationPickerSheetState<T> extends State<LocationPickerSheet<T>> {
       _failed = false;
     });
     try {
-      final items = await widget.loader();
+      final items = List.of(await widget.loader());
       // Show locations sorted by the displayed language's alphabet.
       items.sort((a, b) => widget.nameOf(a).compareTo(widget.nameOf(b)));
       if (!mounted) return;

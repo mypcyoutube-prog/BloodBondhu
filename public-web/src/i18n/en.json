@@ -70,7 +70,7 @@
     "widenedUpazila": "Not enough donors in this upazila — showing the whole district",
     "verified": "Verified",
     "call": "Call",
-    "empty": "No donors found",
+    "empty": "No donors found in this area",
     "emptyHint": "Create a blood request instead — we will notify nearby donors.",
     "createRequest": "Create a blood request",
     "loginToCall": "Log in to see the number",

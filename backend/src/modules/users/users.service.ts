@@ -4,6 +4,13 @@ import { AppError } from '../../utils/AppError';
 import { verifyPassword } from '../../utils/password';
 import { normalizePhone } from '../../utils/phone';
 import { requestDeletionOtp, verifyDeletionOtp } from '../auth/otp.service';
+import { notifyTemplate } from '../notifications/notify';
+
+/* Localized date for the deletion notice: the push/notification copy tells
+   the user until when they can cancel. */
+function removesOnDate(days: number): string {
+  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+}
 
 export interface SelfUserRow extends RowDataPacket {
   id: number;
@@ -173,6 +180,11 @@ export async function requestAccountDeletion(
     );
   }
 
+  // Push + in-app notice: the 30-day clock is running and how to cancel.
+  await notifyTemplate(userId, 'ACCOUNT_DELETE_REQUESTED', {
+    date: removesOnDate(30)
+  });
+
   return { deletion_requested_at: new Date(), grace_days: 30 };
 }
 
@@ -267,6 +279,11 @@ export async function publicConfirmDeletion(
      VALUES (?, 'user.deletion_requested', 'user', ?, ?)`,
     [user.id, user.id, JSON.stringify({ channel: 'web_otp' })]
   );
+
+  // Push + in-app notice with the cancel instructions.
+  await notifyTemplate(user.id, 'ACCOUNT_DELETE_REQUESTED', {
+    date: removesOnDate(30)
+  });
   return { requested: true, grace_days: 30 };
 }
 

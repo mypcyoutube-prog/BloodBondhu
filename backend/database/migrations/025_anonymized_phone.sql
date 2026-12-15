@@ -11,7 +11,7 @@ SET @chk := (
      AND CONSTRAINT_NAME = 'chk_users_phone'
 );
 SET @ddl := IF(@chk > 0,
-  'ALTER TABLE users DROP CHECK chk_users_phone',
+  'ALTER TABLE users DROP CONSTRAINT chk_users_phone',
   'SELECT 1');
 PREPARE stmt FROM @ddl;
 EXECUTE stmt;
@@ -23,7 +23,7 @@ SET @chk := (
      AND CONSTRAINT_NAME = 'chk_users_phone_format'
 );
 SET @ddl := IF(@chk = 0,
-  'ALTER TABLE users ADD CONSTRAINT chk_users_phone_format CHECK (phone REGEXP ''^(\\+8801[3-9][0-9]{8}|removed-[0-9]{1,8})$'' OR phone IS NULL)',
+  'ALTER TABLE users ADD CONSTRAINT chk_users_phone_format CHECK (phone REGEXP ''^([+]8801[3-9][0-9]{8}|removed-[0-9]{1,8})$'' OR phone IS NULL)',
   'SELECT 1');
 PREPARE stmt FROM @ddl;
 EXECUTE stmt;

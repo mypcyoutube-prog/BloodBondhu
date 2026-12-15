@@ -69,10 +69,49 @@ export async function finalizeExpiredDeletions(): Promise<number> {
         AND br.contact_phone NOT LIKE 'removed-%'`
   );
 
-  // Donor response messages can contain phone numbers or personal notes.
+  // Open requests of the removed account are closed so nobody responds to
+  // them anymore; hidden/deleted/fulfilled/closed ones keep their status.
+  await pool.execute(
+    `UPDATE blood_requests br
+        JOIN users u ON u.id = br.requester_id
+        SET br.status = 'closed', br.closed_reason = 'requester_account_removed'
+      WHERE u.status = 'removed' AND u.deleted_at IS NOT NULL
+        AND br.status IN ('active', 'delete_requested')`
+  );
+
+  // Pending responses are cancelled in both directions: responses BY the
+  // removed donor, and pending responses TO the removed requester's requests.
   await pool.execute(
     `UPDATE request_responses rr
         JOIN users u ON u.id = rr.donor_id
+        SET rr.status = 'cancelled'
+      WHERE u.status = 'removed' AND u.deleted_at IS NOT NULL
+        AND rr.status = 'pending'`
+  );
+
+  await pool.execute(
+    `UPDATE request_responses rr
+        JOIN blood_requests br ON br.id = rr.request_id
+        JOIN users u ON u.id = br.requester_id
+        SET rr.status = 'cancelled'
+      WHERE u.status = 'removed' AND u.deleted_at IS NOT NULL
+        AND rr.status = 'pending'`
+  );
+
+  // Donor response messages can contain phone numbers or personal notes —
+  // scrub them when the responder OR the requester is the removed account.
+  await pool.execute(
+    `UPDATE request_responses rr
+        JOIN users u ON u.id = rr.donor_id
+        SET rr.message = NULL
+      WHERE u.status = 'removed' AND u.deleted_at IS NOT NULL
+        AND rr.message IS NOT NULL`
+  );
+
+  await pool.execute(
+    `UPDATE request_responses rr
+        JOIN blood_requests br ON br.id = rr.request_id
+        JOIN users u ON u.id = br.requester_id
         SET rr.message = NULL
       WHERE u.status = 'removed' AND u.deleted_at IS NOT NULL
         AND rr.message IS NOT NULL`
@@ -153,6 +192,7 @@ export async function finalizeExpiredDeletions(): Promise<number> {
         SET phone = CONCAT('removed-', LPAD(id, 8, '0')),
             name = 'Removed user',
             email = NULL,
+            password_hash = NULL,
             photo_url = NULL,
             firebase_uid = NULL,
             fcm_token = NULL,

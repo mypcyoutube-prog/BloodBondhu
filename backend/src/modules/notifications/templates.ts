@@ -16,7 +16,8 @@ export type NotificationType =
   | 'EVENT'
   | 'BADGE_EARNED'
   | 'VERIFIED'
-  | 'SUSPENDED';
+  | 'SUSPENDED'
+  | 'ACCOUNT_DELETE_REQUESTED';
 
 export interface NotificationTemplate {
   title_bn: string;
@@ -26,6 +27,12 @@ export interface NotificationTemplate {
 }
 
 export const TEMPLATES: Record<NotificationType, NotificationTemplate> = {
+  ACCOUNT_DELETE_REQUESTED: {
+    title_bn: 'অ্যাকাউন্ট ডিলিটের অনুরোধ',
+    title_en: 'Account deletion requested',
+    body_bn: 'আপনার অ্যাকাউন্ট ডিলিটের অনুরোধ হয়েছে। {date} এর মধ্যে অ্যাপে লগইন করে Profile → Delete my account থেকে বাতিল করতে পারবেন।',
+    body_en: 'Your account deletion was requested. Log in to the app and cancel from Profile → Delete my account before {date}.'
+  },
   BLOOD_REQUEST_MATCH: {
     title_bn: 'রক্তের প্রয়োজনে',
     title_en: 'Blood needed near you',

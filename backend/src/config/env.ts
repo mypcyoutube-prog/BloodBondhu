@@ -17,6 +17,11 @@ const envSchema = z.object({
 
   FIREBASE_SERVICE_ACCOUNT_PATH: z.string().optional(),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  // Set when behind Nginx/Cloudflare so req.ip and rate limits see the real
+  // client IP. Empty = direct exposure (no proxy). Values: '1' for one trusted
+  // hop (Nginx on the same host), a number of hops, a comma-separated
+  // IP/subnet list, or 'loopback'. NEVER 'true' on a public network.
+  TRUST_PROXY: z.string().default(''),
 
   DEV_AUTH_BYPASS: z.enum(['true', 'false']).default('false'),
 

@@ -39,6 +39,12 @@ import publicRoutes from './modules/public/public.routes';
 export function buildApp(): express.Express {
   const app = express();
 
+  // Behind Nginx / Cloudflare, TRUST_PROXY makes req.ip the real client IP
+  // (rate limiters and audit logs depend on it). See docs/env-matrix.md.
+  if (env.TRUST_PROXY) {
+    app.set('trust proxy', env.TRUST_PROXY);
+  }
+
   app.use(helmet());
   const allowedOrigins = env.CORS_ORIGINS.split(',')
     .map((s) => s.trim())

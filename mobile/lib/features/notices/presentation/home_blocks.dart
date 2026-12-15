@@ -13,6 +13,27 @@ import 'notice_card.dart';
 import 'notices_providers.dart';
 import 'notices_screen.dart' show dateLabel;
 
+Future<void> _safeLaunch(BuildContext context, Uri url) async {
+  final l = AppLocalizations.of(context)!;
+  try {
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.launchFailed)),
+        );
+      }
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.launchFailed)),
+      );
+    }
+  }
+}
+
 Widget _blockHeader(BuildContext context, String title, VoidCallback? onSeeAll,
     [String? seeAllLabel]) {
   final l = AppLocalizations.of(context)!;
@@ -275,16 +296,16 @@ class _HospitalCard extends StatelessWidget {
                 icon: const Icon(Icons.call, size: 16),
                 label: Text(l.call),
                 onPressed: hospital.phone?.isNotEmpty == true
-                    ? () => launchUrl(Uri.parse('tel:${hospital.phone}'))
+                    ? () => _safeLaunch(context, Uri.parse('tel:${hospital.phone}'))
                     : null,
               ),
               if (hospital.mapLink?.isNotEmpty == true)
                 TextButton.icon(
                   icon: const Icon(Icons.map_outlined, size: 16),
                   label: Text(l.map),
-                  onPressed: () => launchUrl(
+                  onPressed: () => _safeLaunch(
+                    context,
                     Uri.parse(hospital.mapLink!),
-                    mode: LaunchMode.externalApplication,
                   ),
                 ),
             ],

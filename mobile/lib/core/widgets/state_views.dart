@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/colors.dart';
+
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.message, this.icon});
 
@@ -25,10 +27,20 @@ class EmptyState extends StatelessWidget {
 }
 
 class ErrorState extends StatelessWidget {
-  const ErrorState({super.key, required this.message, required this.onRetry});
+  const ErrorState({
+    super.key,
+    required this.message,
+    required this.onRetry,
+    this.actionLabel,
+    this.onAction,
+    this.extraMessage,
+  });
 
   final String message;
   final VoidCallback onRetry;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final String? extraMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +53,25 @@ class ErrorState extends StatelessWidget {
             const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
+            if (extraMessage != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                extraMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ],
             const SizedBox(height: 16),
-            OutlinedButton(onPressed: onRetry, child: Text(MaterialLocalizations.of(context).refreshIndicatorSemanticLabel)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton(onPressed: onRetry, child: Text(MaterialLocalizations.of(context).refreshIndicatorSemanticLabel)),
+                if (actionLabel != null && onAction != null) ...[
+                  const SizedBox(width: 8),
+                  FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                ],
+              ],
+            ),
           ],
         ),
       ),

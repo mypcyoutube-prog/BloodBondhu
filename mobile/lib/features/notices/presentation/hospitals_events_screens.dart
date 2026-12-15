@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/utils/error_keys.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/session/session_controller.dart';
 import '../data/notice_models.dart';
 import 'notices_providers.dart';
 import 'notices_screen.dart' show dateLabel;
@@ -37,6 +42,7 @@ class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
       appBar: AppBar(title: Text(l.hospitalsTitle)),
       body: Column(
         children: [
+          if (state.fromCache) const OfflineBanner(),
           SizedBox(
             height: 44,
             child: ListView(
@@ -163,12 +169,37 @@ class _HospitalTile extends StatelessWidget {
             icon: const Icon(Icons.call, size: 16),
             label: Text(l.call),
             onPressed: hospital.phone?.isNotEmpty == true
-                ? () => launchUrl(Uri.parse('tel:${hospital.phone}'))
+                ? () => _callPhone(context, l, hospital.phone!)
                 : null,
           ),
         ],
       ),
     );
+  }
+
+  /// url_launcher with a safe fallback: no handler / failure on the
+  /// device shows a friendly message instead of doing nothing.
+  Future<void> _callPhone(
+    BuildContext context,
+    AppLocalizations l,
+    String phone,
+  ) async {
+    final uri = Uri(scheme: 'tel', path: phone);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.launchFailed)),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.launchFailed)),
+        );
+      }
+    }
   }
 }
 
@@ -184,7 +215,11 @@ class EventsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l.eventsTitle)),
-      body: RefreshIndicator(
+      body: Column(
+        children: [
+          if (state.fromCache) const OfflineBanner(),
+          Expanded(
+            child: RefreshIndicator(
         onRefresh: () => notifier.refresh(),
         child: state.loading && state.items.isEmpty
             ? ListView(children: const [ShimmerLoader(height: 96, count: 4)])
@@ -228,37 +263,94 @@ class EventsListScreen extends ConsumerWidget {
                           },
                         ),
                       ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _EventTile extends StatelessWidget {
+class _EventTile extends ConsumerStatefulWidget {
   const _EventTile({required this.event});
 
   final EventSummary event;
 
-  Future<void> _addToCalendar() async {
-    final start = event.startsAt;
+  @override
+  ConsumerState<_EventTile> createState() => _EventTileState();
+}
+
+class _EventTileState extends ConsumerState<_EventTile> {
+  bool _interested = false;
+  bool _sendingInterest = false;
+
+  Future<void> _addToCalendar(AppLocalizations l) async {
+    final start = widget.event.startsAt;
     if (start == null) return;
-    final end = event.endsAt ?? start.add(const Duration(hours: 2));
+    final end = widget.event.endsAt ?? start.add(const Duration(hours: 2));
     String two(int n) => n.toString().padLeft(2, '0');
     final fmt = (DateTime d) =>
         '${d.year}${two(d.month)}${two(d.day)}T${two(d.hour)}${two(d.minute)}00';
     final url = Uri.parse(
       'https://calendar.google.com/calendar/render?action=TEMPLATE'
-      '&text=${Uri.encodeComponent(event.titleBn)}'
+      '&text=${Uri.encodeComponent(widget.event.titleBn)}'
       '&dates=${fmt(start.toLocal())}/${fmt(end.toLocal())}'
-      '${(event.venue?.isNotEmpty ?? false) ? '&location=${Uri.encodeComponent(event.venue!)}' : ''}',
+      '${(widget.event.venue?.isNotEmpty ?? false) ? '&location=${Uri.encodeComponent(widget.event.venue!)}' : ''}',
     );
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.launchFailed)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.launchFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _markInterested(AppLocalizations l) async {
+    if (_interested || _sendingInterest) return;
+    if (!ref.read(sessionProvider).isAuthenticated) {
+      await context.push('/login');
+      if (!mounted || !ref.read(sessionProvider).isAuthenticated) return;
+    }
+    setState(() => _sendingInterest = true);
+    try {
+      await ref.read(noticeRepositoryProvider).eventInterest(widget.event.id);
+      if (!mounted) return;
+      setState(() {
+        _interested = true;
+        _sendingInterest = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _sendingInterest = false);
+      if (e.statusCode == 409 || e.statusCode == 200) {
+        setState(() => _interested = true);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _sendingInterest = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.errorGeneric)),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final event = widget.event;
     final start = event.startsAt;
     final dateText = start == null ? '' : dateLabel(start, bangla: l.localeName == 'bn');
     final area = [
@@ -317,15 +409,25 @@ class _EventTile extends StatelessWidget {
                 ),
                 if (event.interestCount > 0)
                   Text(
-                    l.eventsInterested(event.interestCount),
+                    l.eventsInterestedCount(event.interestCount),
                     style: const TextStyle(fontSize: 12, color: AppColors.primary),
                   ),
               ],
             ),
           ),
-          TextButton(
-            onPressed: _addToCalendar,
-            child: Text(l.eventsAddCalendar),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: _sendingInterest ? null : () => _markInterested(l),
+                child: Text(_interested ? l.interestDone : l.interestButton),
+              ),
+              TextButton(
+                onPressed: () => _addToCalendar(l),
+                child: Text(l.eventsAddCalendar),
+              ),
+            ],
           ),
         ],
       ),

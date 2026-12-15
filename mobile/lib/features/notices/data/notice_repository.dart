@@ -36,6 +36,13 @@ class NoticeRepository {
     await _client.request<Map<String, dynamic>>('POST', '/notices/$id/read');
   }
 
+  /// Marks the current user interested in an event. Server-side this is
+  /// idempotent (unique user+event); the UI disables the button after the
+  /// first successful call.
+  Future<void> eventInterest(int id) async {
+    await _client.request<Map<String, dynamic>>('POST', '/events/$id/interest');
+  }
+
   Future<int> unreadCount() async {
     final data = await _client.request<Map<String, dynamic>>('GET', '/notices/unread-count');
     return (data['unread'] as num? ?? 0).toInt();

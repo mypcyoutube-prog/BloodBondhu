@@ -5,7 +5,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../features/session/session_controller.dart';
 import '../data/notice_models.dart';
 import '../data/notice_repository.dart';
 import 'notice_card.dart';
@@ -39,6 +41,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
       appBar: AppBar(title: Text(l.noticesTitle)),
       body: Column(
         children: [
+          if (state.fromCache) const OfflineBanner(),
           SizedBox(
             height: 44,
             child: ListView(
@@ -175,7 +178,14 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
             return const ShimmerLoader(height: 160, count: 3);
           }
           if (snap.hasError || !snap.hasData) {
-            return ErrorState(message: l.errorNetwork, onRetry: _reload);
+            final guest = !ref.read(sessionProvider).isAuthenticated;
+            return ErrorState(
+              message: l.errorNetwork,
+              onRetry: _reload,
+              actionLabel: l.openFromList,
+              onAction: () => context.pushReplacement('/notices'),
+              extraMessage: guest ? l.noticeDetailLoginHint : null,
+            );
           }
           final notice = snap.data!;
           if (!_readMarked) {

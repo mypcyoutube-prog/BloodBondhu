@@ -31,6 +31,12 @@ class AppColors {
   static const Color mutedDark = Color(0xFF9CA3AF);
   static const Color primarySoftDark = Color(0xFF3E1A1A);
 
+  /// Light red for links / small red text on dark surfaces (#EF5350
+  /// on #121212 is >= 4.5:1; #D32F2F on dark fails contrast).
+  static const Color primaryText = Color(0xFFEF5350);
+
+  static Color link(bool isDark) => isDark ? primaryText : primary;
+
   static const double s4 = 4;
   static const double s8 = 8;
   static const double s12 = 12;

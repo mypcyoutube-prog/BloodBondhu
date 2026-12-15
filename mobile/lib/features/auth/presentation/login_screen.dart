@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/blood_drop_logo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../features/moderation/data/moderation_models.dart';
 import '../../../features/moderation/data/moderation_providers.dart';
@@ -125,6 +126,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            const SizedBox(height: 8),
+            const Center(
+              child: BloodDropLogo(size: 72),
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: Text(
+                'BloodBD',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(l.loginSubtitle, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 32),
             AppTextField(

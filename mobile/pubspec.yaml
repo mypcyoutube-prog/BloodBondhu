@@ -34,7 +34,6 @@ dependencies:
   share_plus: ^7.2.2
   connectivity_plus: ^6.0.3
   flutter_svg: ^2.0.10+1
-  google_fonts: ^6.2.1
   flutter_animate: ^4.5.0
   lottie: ^3.1.0
 
@@ -46,3 +45,17 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+
+  assets:
+    - assets/lottie/
+
+  fonts:
+    - family: Hind Siliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+        - asset: assets/fonts/HindSiliguri-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
 
 class AppTheme {
@@ -23,9 +22,8 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor:
           isLight ? AppColors.backgroundLight : AppColors.backgroundDark,
-      textTheme: GoogleFonts.notoSansBengaliTextTheme(
-        ThemeData(brightness: brightness).textTheme,
-      ),
+      fontFamily: 'Hind Siliguri',
+      textTheme: ThemeData(brightness: brightness).textTheme,
     );
 
     return base.copyWith(

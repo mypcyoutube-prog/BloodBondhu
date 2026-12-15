@@ -23,6 +23,11 @@ class BloodGroupBadge extends StatelessWidget {
   final double size;
   final Object? heroTag;
 
+  /// Hero tags must be unique per entity: use
+  /// `BloodGroupBadge.tag('request', request.id)` /
+  /// `BloodGroupBadge.tag('donor', donor.id)` on list cards.
+  static Object tag(String kind, Object id) => '$kind-blood-badge-$id';
+
   @override
   Widget build(BuildContext context) {
     final badge = Container(

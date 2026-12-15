@@ -67,13 +67,18 @@ class RegisterFormState {
     unionArea = value;
   }
 
+  /// Email is optional at registration: validate the format only when
+  /// the user typed one.
+  String? _optionalEmail() =>
+      email.trim().isEmpty ? null : Validators.email(email);
+
   /// Returns true when the step can be left; fills *Error fields.
   bool validateStep(int step, {DateTime? now}) {
     switch (step) {
       case 0:
         if (!passwordMode) return true;
         phoneError = Validators.phone(phone);
-        emailError = Validators.email(email);
+        emailError = _optionalEmail();
         passwordError = null;
         if (password.length < 8) {
           passwordError = 'errorPasswordShort';
@@ -82,7 +87,7 @@ class RegisterFormState {
         }
         return phoneError == null && emailError == null && passwordError == null;
       case 1:
-        emailError = passwordMode ? null : Validators.email(email);
+        emailError = passwordMode ? null : _optionalEmail();
         nameError = Validators.name(name);
         birthDateError = Validators.birthDate(birthDate, now: now);
         return emailError == null && nameError == null && birthDateError == null;

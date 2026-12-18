@@ -6,7 +6,6 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
-import '../../../features/auth/data/auth_repository.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
 import '../data/profile_repository.dart';
 

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/theme/colors.dart';
-import '../../../core/utils/paged_notifier.dart';
 import '../../../core/widgets/skeleton_card.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/notifications/presentation/unread_bell.dart';

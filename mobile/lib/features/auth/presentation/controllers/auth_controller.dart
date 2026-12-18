@@ -127,12 +127,11 @@ class AuthErrorMapper {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repo, this._session, this._dio, this._prefs)
+  AuthController(this._repo, this._session, this._prefs)
       : super(const AuthState());
 
   final AuthRepository _repo;
   final SessionController _session;
-  final DioClient _dio;
   final Prefs _prefs;
 
   Timer? _resendTimer;
@@ -386,7 +385,6 @@ final authControllerProvider =
   return AuthController(
     ref.watch(authRepositoryProvider),
     ref.watch(sessionProvider.notifier),
-    ref.watch(dioClientProvider),
     ref.watch(prefsProvider),
   );
 });

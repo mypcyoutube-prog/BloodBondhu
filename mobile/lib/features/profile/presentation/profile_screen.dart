@@ -17,7 +17,6 @@ import '../../session/session_controller.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import 'certificate_screen.dart';
-import 'edit_profile_screen.dart';
 import '../../moderation/data/moderation_providers.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {

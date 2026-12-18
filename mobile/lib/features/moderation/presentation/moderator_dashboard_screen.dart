@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../session/session_controller.dart';
 import '../data/moderation_models.dart';
 import '../data/moderation_providers.dart';
 

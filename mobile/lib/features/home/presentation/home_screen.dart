@@ -260,12 +260,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           InkWell(
             onTap: () => context.push('/profile'),
             borderRadius: BorderRadius.circular(24),
-            child: Row(
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 CircleAvatar(
                   radius: 18,
                   backgroundColor: AppColors.primarySoft,
-                  child: const Icon(Icons.person,
+                  child: Icon(Icons.person,
                       color: AppColors.primary, size: 20),
                 ),
                 const Icon(Icons.keyboard_arrow_down,

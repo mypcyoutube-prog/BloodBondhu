@@ -187,13 +187,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               color: AppColors.primary, size: 40)
                           : null,
                     ),
-                    Positioned(
+                    const Positioned(
                       right: 0,
                       bottom: 0,
                       child: CircleAvatar(
                         radius: 14,
                         backgroundColor: AppColors.primary,
-                        child: const Icon(Icons.camera_alt,
+                        child: Icon(Icons.camera_alt,
                             size: 14, color: Colors.white),
                       ),
                     ),

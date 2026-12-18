@@ -386,7 +386,7 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
               Text(l.donorTotalLabel,
                   style: const TextStyle(
                       color: AppColors.textSecondary, fontSize: 11)),
-              Text('$total',
+              Text(total,
                   style: const TextStyle(
                       color: AppColors.primaryDark,
                       fontWeight: FontWeight.bold,

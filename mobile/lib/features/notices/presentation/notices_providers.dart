@@ -49,8 +49,9 @@ final homeNoticesProvider =
   } catch (_) {
     final cached = await _cached<Notice>('notices', 'home',
         (json) => Notice.fromJson(json as Map<String, dynamic>));
-    if (cached != null)
+    if (cached != null) {
       return (items: cached.take(_homeNoticeLimit).toList(), fromCache: true);
+    }
     rethrow;
   }
 });
@@ -111,8 +112,12 @@ final homeHospitalsProvider =
   } catch (_) {
     final cached = await _cached<HospitalSummary>('hospitals', 'home',
         (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
-    if (cached != null)
-      return (items: cached.take(_homeHospitalLimit).toList(), fromCache: true);
+    if (cached != null) {
+      return (
+        items: cached.take(_homeHospitalLimit).toList(),
+        fromCache: true
+      );
+    }
     rethrow;
   }
 });
@@ -135,8 +140,9 @@ final homeEventsProvider =
   } catch (_) {
     final cached = await _cached<EventSummary>('events', 'home',
         (json) => EventSummary.fromJson(json as Map<String, dynamic>));
-    if (cached != null)
+    if (cached != null) {
       return (items: cached.take(_homeEventLimit).toList(), fromCache: true);
+    }
     rethrow;
   }
 });
@@ -208,7 +214,7 @@ class NoticesNotifier extends StateNotifier<NoticesState> {
   static const _pageSize = 20;
 
   Future<void> refresh() async {
-    state = NoticesState(loading: true);
+    state = const NoticesState(loading: true);
     try {
       final result = await _repo.feed(type: _filter.type, limit: _pageSize);
       state = NoticesState(
@@ -444,7 +450,7 @@ class EventsNotifier extends StateNotifier<EventsState> {
   final int? upazilaId;
 
   Future<void> refresh() async {
-    state = EventsState(loading: true);
+    state = const EventsState(loading: true);
     try {
       final result = await _repo.events(
         districtId: districtId,

@@ -473,7 +473,7 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      '${_bags} ${l.bagsLabel}',
+                      '$_bags ${l.bagsLabel}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -582,7 +582,7 @@ class AppDateUtilsShim {
   const AppDateUtilsShim._();
 
   static String format(DateTime date, {required bool banglaLocale}) {
-    final two = (int v) => v.toString().padLeft(2, '0');
+    String two(int v) => v.toString().padLeft(2, '0');
     final base =
         '${date.year}-${two(date.month)}-${two(date.day)} ${two(date.hour)}:${two(date.minute)}';
     if (!banglaLocale) return base;

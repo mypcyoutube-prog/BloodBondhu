@@ -74,7 +74,7 @@ class AuthRepository {
     if (isNew) {
       final regToken = data['registrationToken'] as String;
       await _secure.saveRegistrationToken(regToken);
-      return VerifyResult(isNewUser: true);
+      return const VerifyResult(isNewUser: true);
     }
     await _secure.saveTokens(
       accessToken: data['accessToken'] as String,

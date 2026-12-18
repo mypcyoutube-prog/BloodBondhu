@@ -115,8 +115,9 @@ class PagedNotifier<T> extends StateNotifier<PagedState<T>> {
   }
 
   Future<List<T>?> _loadCache() async {
-    if (cacheBoxName == null || cacheKey == null || fromJsonOf == null)
+    if (cacheBoxName == null || cacheKey == null || fromJsonOf == null) {
       return null;
+    }
     try {
       final box = await Hive.openBox(cacheBoxName!);
       final raw = box.get(cacheKey);

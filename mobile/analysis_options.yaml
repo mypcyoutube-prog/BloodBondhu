@@ -1,5 +1,12 @@
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  errors:
+    # Newer Flutter SDKs flag `package:flutter/material.dart` itself as
+    # deprecated (post 3.47 pre-releases); migrating to the suggested
+    # replacement is out of scope, so silence the deprecation infos.
+    deprecated_member_use: ignore
+
 linter:
   rules:
     prefer_const_constructors: true

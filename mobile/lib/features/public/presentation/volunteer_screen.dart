@@ -203,7 +203,7 @@ class _DistrictDropdownState extends ConsumerState<_DistrictDropdown> {
         final items = List.of(snap.data ?? const <District>[]);
         items.sort((a, b) => a.nameBn.compareTo(b.nameBn));
         return DropdownButtonFormField<int>(
-          value: widget.value,
+          initialValue: widget.value,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: widget.label,
@@ -260,7 +260,7 @@ class _UpazilaDropdownState extends ConsumerState<_UpazilaDropdown> {
         final items = List.of(snap.data ?? const <Upazila>[]);
         items.sort((a, b) => a.nameBn.compareTo(b.nameBn));
         return DropdownButtonFormField<int>(
-          value: widget.value,
+          initialValue: widget.value,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: l.upazilaLabel,

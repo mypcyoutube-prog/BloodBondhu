@@ -319,7 +319,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                         fontWeight: FontWeight.bold))
                                 : null,
                           ),
-                          Positioned(
+                          const Positioned(
                             right: -2,
                             bottom: -2,
                             child: CircleAvatar(
@@ -402,7 +402,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             if (user.deletionRequestedAt != null)
               Card(
-                color: AppColors.danger.withOpacity(0.08),
+                color: AppColors.danger.withValues(alpha: 0.08),
                 child: ListTile(
                   leading: const Icon(Icons.timer_off, color: AppColors.danger),
                   title: Text(l.deleteAccountRemovesOn(
@@ -460,7 +460,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             if (ref.watch(pendingRoleProvider) != null)
               Card(
-                color: Colors.orange.withOpacity(0.08),
+                color: Colors.orange.withValues(alpha: 0.08),
                 child: ListTile(
                   leading:
                       const Icon(Icons.hourglass_top, color: Colors.orange),
@@ -516,8 +516,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 title: Text(l.editProfile),
                 onTap: () async {
                   await context.push('/profile/edit');
-                  if (mounted)
+                  if (mounted) {
                     await ref.read(sessionProvider.notifier).refreshUser();
+                  }
                 },
               ),
             ),

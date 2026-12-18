@@ -146,10 +146,10 @@ class NotificationsScreen extends ConsumerWidget {
           child: ListTile(
             leading: notification.isRead
                 ? const Icon(Icons.notifications_none)
-                : Badge(
+                : const Badge(
                     isLabelVisible: true,
                     smallSize: 10,
-                    child: const Icon(Icons.notifications)),
+                    child: Icon(Icons.notifications)),
             title: Text(
               notification.title,
               maxLines: 1,

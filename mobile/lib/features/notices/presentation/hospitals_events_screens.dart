@@ -92,8 +92,9 @@ class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
                             ])
                           : NotificationListener<ScrollEndNotification>(
                               onNotification: (n) {
-                                if (n.metrics.extentAfter < 200)
+                                if (n.metrics.extentAfter < 200) {
                                   notifier.loadMore();
+                                }
                                 return false;
                               },
                               child: ListView.separated(
@@ -257,8 +258,9 @@ class EventsListScreen extends ConsumerWidget {
                             ])
                           : NotificationListener<ScrollEndNotification>(
                               onNotification: (n) {
-                                if (n.metrics.extentAfter < 200)
+                                if (n.metrics.extentAfter < 200) {
                                   notifier.loadMore();
+                                }
                                 return false;
                               },
                               child: ListView.separated(
@@ -308,7 +310,7 @@ class _EventTileState extends ConsumerState<_EventTile> {
     if (start == null) return;
     final end = widget.event.endsAt ?? start.add(const Duration(hours: 2));
     String two(int n) => n.toString().padLeft(2, '0');
-    final fmt = (DateTime d) =>
+    String fmt(DateTime d) =>
         '${d.year}${two(d.month)}${two(d.day)}T${two(d.hour)}${two(d.minute)}00';
     final url = Uri.parse(
       'https://calendar.google.com/calendar/render?action=TEMPLATE'

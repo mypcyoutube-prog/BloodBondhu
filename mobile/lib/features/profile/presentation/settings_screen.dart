@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
@@ -7,6 +8,7 @@ import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
+import '../../../features/session/session_controller.dart';
 import '../data/profile_repository.dart';
 
 /// Settings hub: language, theme, reduced motion, push preference,
@@ -194,6 +196,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _groupTitle(l.settingsGroupApp),
           Card(
             child: SwitchListTile(
               secondary: const Icon(Icons.language),
@@ -210,6 +213,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: SwitchListTile(
               secondary: const Icon(Icons.dark_mode),
               title: Text(l.darkMode),
+              subtitle: Text(l.settingsThemeSubtitle),
               value: darkMode,
               onChanged: (v) {
                 ref.read(darkModeProvider.notifier).state = v;
@@ -233,7 +237,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: SwitchListTile(
               secondary: const Icon(Icons.notifications_active_outlined),
               title: Text(l.pushNotifications),
-              subtitle: Text(l.pushNotificationsSubtitle),
+              subtitle: Text(l.settingsPushSubtitle),
               value: pushEnabled,
               onChanged: (v) async {
                 ref.read(pushEnabledProvider.notifier).state = v;
@@ -286,20 +290,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: (v) => _setPushCategory('BADGE_EARNED', v),
             ),
           ],
+          _availabilityTile(l),
           const SizedBox(height: 8),
+          _groupTitle(l.settingsGroupSecurity),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: Text(l.resetNow),
-              onTap: _busy ? null : _changePassword,
+              leading: const Icon(Icons.shield_outlined),
+              title: Text(l.settingsPrivacy),
+              subtitle: Text(l.settingsPrivacySubtitle),
+              onTap: () => context.push('/privacy'),
             ),
           ),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.account_circle_outlined),
-              title: Text(l.accountManage),
-              subtitle: Text(l.deactivateTitle),
-              onTap: _busy ? null : _deactivate,
+              leading: const Icon(Icons.lock_outline),
+              title: Text(l.settingsPassword),
+              subtitle: Text(l.settingsPasswordSubtitle),
+              onTap: _busy ? null : _changePassword,
             ),
           ),
           Card(
@@ -310,6 +317,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onTap: _busy ? null : _logoutAll,
             ),
           ),
+          const SizedBox(height: 8),
+          _groupTitle(l.settingsGroupAccount),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: Text(l.accountManage),
+              subtitle: Text(l.deactivateTitle),
+              onTap: _busy ? null : _deactivate,
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l.settingsPolicy),
+              onTap: () => context.push('/learn'),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.support_agent),
+              title: Text(l.settingsHelp),
+              onTap: () => context.push('/contact'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.logout, color: AppColors.danger),
+              title: Text(l.logout,
+                  style: const TextStyle(
+                      color: AppColors.danger, fontWeight: FontWeight.bold)),
+              subtitle: Text(l.settingsLogoutSubtitle),
+              onTap: () =>
+                  ref.read(authControllerProvider.notifier).logout(),
+            ),
+          ),
           if (_busy)
             const Padding(
               padding: EdgeInsets.all(16),
@@ -317,7 +360,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: CircularProgressIndicator(color: AppColors.primary),
               ),
             ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text(
+              l.settingsVersion,
+              style: const TextStyle(
+                  color: AppColors.textSecondary, fontSize: 11),
+            ),
+          ),
+          const SizedBox(height: 8),
         ],
+      ),
+    );
+  }
+
+  /// Screen 16 group heading ("অ্যাপ্লিকেশন সেটিংস" ইত্যাদি).
+  Widget _groupTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(title,
+            style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary)),
+      ),
+    );
+  }
+
+  /// Screen 16 availability toggle ("রক্তদানের প্রাপ্যতা").
+  Widget _availabilityTile(AppLocalizations l) {
+    final user = ref.watch(sessionProvider).user;
+    final available = user?.isAvailable ?? false;
+    return Card(
+      child: SwitchListTile(
+        secondary: const Icon(Icons.volunteer_activism),
+        title: Text(l.settingsAvailability),
+        subtitle: Text(l.settingsAvailabilitySubtitle),
+        value: available,
+        onChanged: user == null
+            ? null
+            : (v) async {
+                try {
+                  await ref
+                      .read(profileRepositoryProvider)
+                      .setAvailability(v);
+                  await ref.read(sessionProvider.notifier).refreshUser();
+                } catch (_) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l.errorGeneric)));
+                  }
+                }
+              },
       ),
     );
   }

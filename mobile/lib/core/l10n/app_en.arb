@@ -14,7 +14,7 @@
   "reducedMotion": "Reduced motion",
   "reducedMotionSubtitle": "Turns off animations and transitions",
   "pushNotifications": "Push notifications",
-  "pushNotificationsSubtitle": "Urgent requests and notices on this device",
+  "pushNotificationsSubtitle": "Get all urgent updates and notices",
   "sessionsTitle": "Sessions",
   "logoutAllDevices": "Log out from all devices",
   "logoutAllDone": "Logged out from all other devices",
@@ -81,7 +81,7 @@
   "lastDonationQuestion": "Have you donated blood before?",
   "neverDonated": "Never donated",
   "lastDonationDate": "Last donation date",
-  "availableNow": "Available now",
+  "availableNow": "I am ready to donate now",
   "weightLabel": "Weight (kg, optional)",
   "consentPrivacy": "I read and accept the Privacy Policy",
   "consentDonorListing": "I agree to appear in donor listings",
@@ -197,7 +197,7 @@
   "overdue": "Overdue",
   "iWillCome": "I will come",
   "iWillComeCancel": "Cancel response",
-  "call": "Call",
+  "call": "Contact",
   "share": "Share",
   "report": "Report",
   "responders": "Responders",
@@ -691,5 +691,36 @@
         "type": "String"
       }
     }
-  }
+  },
+  "findDonorSubtitle": "Find nearby donors as per your need",
+  "donorTotalLabel": "Total donors",
+  "donorFoundForYou": "{count} donors found for your need",
+  "@donorFoundForYou": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "donorSearchFooter": "Confirm with donors before contacting them and follow all donation rules.",
+  "verifiedDonor": "Verified donor",
+  "profileStatsTitle": "Statistics",
+  "profileMenuTitle": "Menu",
+  "profileReadyTitle": "Ready to donate?",
+  "homeNextDonation": "Next donation",
+  "settingsGroupApp": "Application settings",
+  "settingsGroupSecurity": "Security & privacy",
+  "settingsGroupAccount": "Account & other",
+  "settingsThemeSubtitle": "Dark mode theme (light / dark)",
+  "settingsPushSubtitle": "Get all urgent updates and notices",
+  "settingsAvailability": "Donation availability",
+  "settingsAvailabilitySubtitle": "Searchable as a donor",
+  "settingsPrivacy": "Privacy settings",
+  "settingsPrivacySubtitle": "Control the privacy of your information",
+  "settingsPassword": "Password & security",
+  "settingsPasswordSubtitle": "Change password and two-factor",
+  "settingsPolicy": "Donation policy",
+  "settingsHelp": "Help & support",
+  "settingsVersion": "RoktoBondhu app • Version 1.2.0",
+  "settingsLogoutSubtitle": "Log out from your account"
 }

@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/utils/bangla_numerals.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/blood_group_badge.dart';
 import '../../../core/widgets/blood_group_selector.dart';
@@ -205,6 +206,8 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _headerBlock(l),
+          const SizedBox(height: 12),
           Text(l.bloodGroupLabel,
               style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 8),
@@ -249,6 +252,8 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
             tone: PrimaryButtonTone.primary,
           ),
           const SizedBox(height: 12),
+          if (_meta != null) _summaryBar(l, bangla),
+          const SizedBox(height: 4),
           if (_error)
             ErrorState(message: l.errorNetwork, onRetry: _search)
           else if (_searching && _results.isEmpty)
@@ -327,6 +332,100 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
               onPressed: _loadingMore ? null : _loadMore,
               child: Text(_loadingMore ? l.loading : l.next),
             ),
+          const SizedBox(height: 8),
+          _footerStrip(l),
+        ],
+      ),
+    );
+  }
+
+  /// Screen 12 green header block: title + subtitle on the mint card.
+  Widget _headerBlock(AppLocalizations l) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(AppColors.r16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.findDonorTitle,
+            style: const TextStyle(
+              color: AppColors.primaryDark,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l.findDonorSubtitle,
+            style: const TextStyle(
+                color: AppColors.textSecondary, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Screen 12 mint summary bar: total donors + the matched count.
+  Widget _summaryBar(AppLocalizations l, bool bangla) {
+    final total = BanglaNumerals.count(_meta!.total, bangla);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.mintSoft,
+        borderRadius: BorderRadius.circular(AppColors.r12),
+      ),
+      child: Row(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.donorTotalLabel,
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 11)),
+              Text('$total',
+                  style: const TextStyle(
+                      color: AppColors.primaryDark,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16)),
+            ],
+          ),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              l.donorFoundForYou(total),
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                  color: AppColors.primary, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Screen 12 mint footer strip with the contact-reminder text.
+  Widget _footerStrip(AppLocalizations l) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.mintSoft,
+        borderRadius: BorderRadius.circular(AppColors.r12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info, color: AppColors.primary, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l.donorSearchFooter,
+              style:
+                  const TextStyle(color: AppColors.primaryDark, fontSize: 11),
+            ),
+          ),
         ],
       ),
     );

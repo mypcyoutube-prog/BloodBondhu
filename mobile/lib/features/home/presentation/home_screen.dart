@@ -13,6 +13,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/blood_drop_logo.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/stat_card.dart';
 import '../../../core/widgets/stats_tile.dart';
 import '../../auth/data/user_model.dart';
 import '../../location/data/location_models.dart';
@@ -776,7 +777,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         data: (s) {
           final lives = s.fulfilledRequests * 3;
           final cards = [
-            _HomeStatCard(
+            StatCard(
               icon: Icons.water_drop,
               iconBg: AppColors.brandTint,
               iconColor: AppColors.brand,
@@ -787,7 +788,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       BanglaNumerals.count(s.newDonorsThisMonth, bangla))
                   : null,
             ),
-            _HomeStatCard(
+            StatCard(
               icon: Icons.volunteer_activism,
               iconBg: AppColors.primarySoft,
               iconColor: AppColors.primary,
@@ -798,14 +799,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       s.fulfilledRequestsThisMonth, bangla))
                   : null,
             ),
-            _HomeStatCard(
+            StatCard(
               icon: Icons.emergency,
               iconBg: AppColors.blueSoft,
               iconColor: AppColors.info,
               value: BanglaNumerals.count(s.urgentRequests, bangla),
               label: l.statUrgent,
             ),
-            _HomeStatCard(
+            StatCard(
               icon: Icons.favorite,
               iconBg: AppColors.purpleSoft,
               iconColor: AppColors.purple,
@@ -1383,82 +1384,6 @@ class _BannerSliderState extends State<_BannerSlider> {
             ],
           ),
       ],
-    );
-  }
-}
-
-/// Screen 11 platform-stat card: white card with a colored icon circle,
-/// Bangla-numeral value, label and the green monthly trend line.
-class _HomeStatCard extends StatelessWidget {
-  const _HomeStatCard({
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.value,
-    required this.label,
-    this.trend,
-  });
-
-  final IconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final String value;
-  final String label;
-  final String? trend;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppColors.r12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-            child: Icon(icon, color: iconColor, size: 18),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: AppColors.textSecondary, fontSize: 9),
-          ),
-          if (trend != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              trend!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w600),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

@@ -62,7 +62,7 @@ class _SplashScreenState extends State<SplashScreen>
                 return Column(
                   children: [
                     SizedBox(height: compact ? 24 : 56),
-                    const SplashHeartHandsLogo(size: compact ? 88 : 118),
+                    SplashHeartHandsLogo(size: compact ? 88 : 118),
                     const SizedBox(height: 14),
                     Text.rich(
                       TextSpan(

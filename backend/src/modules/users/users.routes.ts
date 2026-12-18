@@ -27,6 +27,8 @@ router.post('/me/photo', upload.single('photo'), ctrl.uploadPhoto);
 router.post('/me/deletion-otp', deletionOtpLimiter, validate(deletionOtpSchema), ctrl.deletionOtp);
 router.delete('/me', validate(deleteAccountSchema), ctrl.deleteMe);
 router.post('/me/delete-cancel', ctrl.deleteCancel);
+router.post('/me/deactivate', ctrl.deactivateMe);
+router.post('/me/reactivate', ctrl.reactivateMe);
 router.get('/me/donations', ctrl.myDonations);
 router.get('/me/badges', ctrl.myBadgesHandler);
 router.get('/:id/public', validate(idParamSchema, 'params'), ctrl.getPublicUserHandler);

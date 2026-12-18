@@ -172,6 +172,11 @@ export function assertLoginAllowed(user: UserRow): void {
 }
 
 async function issueSession(user: UserRow, deviceInfo?: string) {
+  // A self-deactivated account comes back to active on any login path.
+  if (user.status === 'inactive') {
+    await pool.execute("UPDATE users SET status = 'active' WHERE id = ?", [user.id]);
+    user.status = 'active';
+  }
   const roles = await getActiveRoles(user.id);
   const accessToken = signAccessToken(user.id, roles);
   const { raw, hash } = generateRefreshToken();

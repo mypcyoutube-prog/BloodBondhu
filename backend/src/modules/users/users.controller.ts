@@ -5,7 +5,9 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import { writeAudit } from '../audit/audit';
 import {
   cancelAccountDeletion,
+  deactivateSelf,
   findSelfUser,
+  reactivateSelf,
   getPublicUser,
   listMyDonations,
   myBadges,
@@ -86,6 +88,27 @@ export const deleteCancel = asyncHandler(async (req: Request, res: Response) => 
     ip: req.ip ?? null
   });
   ok(res, { cancelled: true });
+});
+
+// Screen 16: temporary self-deactivation. Sessions are revoked; login
+// reactivates the account automatically.
+export const deactivateMe = asyncHandler(async (req: Request, res: Response) => {
+  await deactivateSelf(req.user!.id);
+  await writeAudit({
+    actorId: req.user!.id,
+    action: 'user.deactivated',
+    targetType: 'user',
+    targetId: req.user!.id,
+    details: {},
+    ip: req.ip ?? null
+  });
+  ok(res, { status: 'inactive' });
+});
+
+export const reactivateMe = asyncHandler(async (req: Request, res: Response) => {
+  const reactivated = await reactivateSelf(req.user!.id);
+  await poolUpdate(req.user!.id, { is_available: 1 });
+  ok(res, { status: 'active', reactivated });
 });
 
 export const myDonations = asyncHandler(async (req: Request, res: Response) => {

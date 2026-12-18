@@ -4,6 +4,7 @@ import { validate } from '../../middleware/validate';
 import { requireRole } from '../roles/scope.middleware';
 import * as ctrl from './admin.users.controller';
 import {
+  availabilitySchema,
   deleteRequestSchema,
   idParamSchema,
   listUsersQuerySchema,
@@ -19,6 +20,8 @@ router.get('/users', requireRole('owner', 'district_moderator', 'volunteer', 'up
 router.get('/users/:id', requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'), validate(idParamSchema, 'params'), ctrl.detail);
 
 router.post('/users/:id/verify', requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'), validate(idParamSchema, 'params'), ctrl.verify);
+
+router.post('/users/:id/availability', requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'), validate(idParamSchema, 'params'), validate(availabilitySchema), ctrl.setAvailability);
 
 router.post('/users/:id/suspend', requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'), validate(idParamSchema, 'params'), validate(suspendSchema), ctrl.suspend);
 

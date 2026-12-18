@@ -4,6 +4,7 @@ import { AppError } from '../../utils/AppError';
 import { verifyPassword } from '../../utils/password';
 import { normalizePhone } from '../../utils/phone';
 import { requestDeletionOtp, verifyDeletionOtp } from '../auth/otp.service';
+import { revokeAllForUser } from '../auth/token.service';
 import { notifyTemplate } from '../notifications/notify';
 
 /* Localized date for the deletion notice: the push/notification copy tells
@@ -28,6 +29,9 @@ export interface SelfUserRow extends RowDataPacket {
   is_diabetic: number | null;
   is_hypertensive: number | null;
   language: 'bn' | 'en';
+  theme: 'system' | 'light' | 'dark';
+  push_enabled: number;
+  push_prefs: Record<string, boolean> | null;
   district_id: number;
   upazila_id: number;
   union_id: number | null;
@@ -35,7 +39,7 @@ export interface SelfUserRow extends RowDataPacket {
   last_donation_volume_ml: number | null;
   is_available: number;
   is_verified: number;
-  status: 'active' | 'suspended' | 'removed';
+  status: 'active' | 'suspended' | 'removed' | 'inactive';
   consent_donor_listing: number;
   consent_contact: number;
   consent_notifications: number;
@@ -46,7 +50,8 @@ export interface SelfUserRow extends RowDataPacket {
 
 const SELF_COLUMNS = `id, phone, name, blood_group, gender, birth_date, photo_url, address_line,
   village_ward, health_notes, exercises_regularly,
-  weight_kg, is_diabetic, is_hypertensive, language, district_id, upazila_id, union_id,
+  weight_kg, is_diabetic, is_hypertensive, language, theme, push_enabled, push_prefs,
+  district_id, upazila_id, union_id,
   last_donation_date, last_donation_volume_ml, is_available, is_verified, status,
   consent_donor_listing, consent_contact,
   consent_notifications, deletion_requested_at, created_at,
@@ -58,7 +63,16 @@ export async function findSelfUser(userId: number): Promise<SelfUserRow> {
     [userId]
   );
   if (!rows[0]) throw new AppError(404, 'not_found', 'User does not exist');
-  return rows[0];
+  const user = rows[0];
+  // MariaDB stores JSON as LONGTEXT: normalize to an object when present.
+  if (typeof user.push_prefs === 'string') {
+    try {
+      user.push_prefs = JSON.parse(user.push_prefs);
+    } catch {
+      user.push_prefs = null;
+    }
+  }
+  return user;
 }
 
 export async function validateLocationHierarchy(
@@ -107,12 +121,40 @@ export async function updateProfile(
     if (age < 18) throw new AppError(422, 'underage', 'Donors must be at least 18 years old');
   }
 
+  // Verified donors cannot change their blood group or birth date directly —
+  // the verified values are the ones other users rely on (Screen 15 lock).
+  const lockedKeys = ['blood_group', 'birth_date'] as const;
+  if (lockedKeys.some((k) => patch[k] !== undefined)) {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      'SELECT is_verified, blood_group, birth_date FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+    const user = rows[0];
+    if (user?.is_verified === 1) {
+      const changed = lockedKeys.filter(
+        (k) => patch[k] !== undefined && String(patch[k]) !== String(user[k])
+      );
+      if (changed.length > 0) {
+        throw new AppError(
+          403,
+          'verified_field_locked',
+          'Verified blood group and birth date can only be changed by a moderator'
+        );
+      }
+      for (const k of lockedKeys) delete patch[k];
+    }
+  }
+
   if (patch.email !== undefined && patch.email !== null) {
     const [taken] = await pool.execute<RowDataPacket[]>(
       'SELECT id FROM users WHERE email = ? AND id <> ? AND deleted_at IS NULL LIMIT 1',
       [String(patch.email), userId]
     );
     if (taken[0]) throw new AppError(422, 'email_taken', 'This email is already in use');
+  }
+
+  if (patch.push_prefs !== undefined) {
+    patch.push_prefs = patch.push_prefs === null ? null : JSON.stringify(patch.push_prefs);
   }
 
   const columns = Object.keys(patch).filter((k) => patch[k] !== undefined);
@@ -446,4 +488,23 @@ export function toPublicCard(row: PublicUserRow): Record<string, unknown> {
     },
     badges: Number(row.badges)
   };
+}
+
+/* Screen 16: self-deactivation. The account keeps its data but disappears
+   from donor search and stops receiving pushes until the user logs in
+   again (login reactivates automatically). */
+export async function deactivateSelf(userId: number): Promise<void> {
+  await pool.execute(
+    "UPDATE users SET status = 'inactive', is_available = 0 WHERE id = ? AND status = 'active'",
+    [userId]
+  );
+  await revokeAllForUser(userId);
+}
+
+export async function reactivateSelf(userId: number): Promise<boolean> {
+  const [result] = await pool.execute<ResultSetHeader>(
+    "UPDATE users SET status = 'active' WHERE id = ? AND status = 'inactive'",
+    [userId]
+  );
+  return result.affectedRows > 0;
 }

@@ -83,6 +83,8 @@ class RegisterFormState {
         passwordError = null;
         if (password.length < 8) {
           passwordError = 'errorPasswordShort';
+        } else if (!RegExp(r'^(?=.*[A-Za-z])(?=.*\d)').hasMatch(password)) {
+          passwordError = 'errorPasswordWeak';
         } else if (password != passwordConfirm) {
           passwordError = 'errorPasswordMismatch';
         }

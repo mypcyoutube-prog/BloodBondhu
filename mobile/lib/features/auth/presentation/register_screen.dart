@@ -306,7 +306,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           obscureText: true,
           errorText: _form.passwordError == 'errorPasswordShort'
               ? l.errorPasswordShort
-              : null,
+              : _form.passwordError == 'errorPasswordWeak'
+                  ? l.errorPasswordWeak
+                  : null,
           onChanged: (v) => _form.password = v,
         ),
         const SizedBox(height: 16),

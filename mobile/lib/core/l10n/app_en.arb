@@ -473,6 +473,7 @@
   "noAccountRegister": "No account? Register now",
   "stepAccount": "Phone and password",
   "errorPasswordShort": "Password must be at least 8 characters",
+  "errorPasswordWeak": "Password must contain at least one letter and one digit",
   "errorPasswordMismatch": "Passwords do not match",
   "errorPasswordRequired": "Enter your password",
   "errorWrongPassword": "Wrong phone number or password",

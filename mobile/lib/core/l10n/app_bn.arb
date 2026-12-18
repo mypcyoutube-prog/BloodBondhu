@@ -466,6 +466,7 @@
   "noAccountRegister": "অ্যাকাউন্ট নেই? নতুন রেজিস্ট্রেশন করুন",
   "stepAccount": "ফোন ও পাসওয়ার্ড",
   "errorPasswordShort": "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে",
+  "errorPasswordWeak": "পাসওয়ার্ডে অন্তত একটি অক্ষর ও একটি সংখ্যা থাকতে হবে",
   "errorPasswordMismatch": "দুটি পাসওয়ার্ড মিলছে না",
   "errorPasswordRequired": "পাসওয়ার্ড লিখুন",
   "errorWrongPassword": "ফোন নম্বর বা পাসওয়ার্ড ভুল",

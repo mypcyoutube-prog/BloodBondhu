@@ -4,12 +4,11 @@ import '../theme/colors.dart';
 
 /// Reference-exact splash artwork (Screen 01, ref 1000807760.png).
 ///
-/// All graphics are painted with CustomPainter using pixel-sampled tokens.
-/// Asset fallback hook: pass an `asset` name (e.g. a PNG exported from the
-/// mockup) and it renders instead of the painter when bundled:
-/// - assets/splash/logo_heart_hands.png      (top brand mark)
-/// - assets/splash/donation_illustration.png (center illustration)
-/// - assets/splash/corner_wave.png           (corner ribbon, if ever needed)
+/// Transparent PNG assets live in `assets/splash/`:
+/// - logo_mark.png       (top brand mark: drop + heart + supporting hand)
+/// - hero_hands_drop.png (center illustration: hands, drop, ECG, heart)
+/// Each widget falls back to its CustomPainter when the asset is missing,
+/// so a missing/unloaded asset never crashes the splash.
 class SplashArtwork extends StatelessWidget {
   const SplashArtwork({
     super.key,
@@ -170,7 +169,7 @@ class SplashHeartHandsLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SplashArtwork(
-      asset: 'assets/splash/logo_heart_hands.png',
+      asset: 'assets/splash/logo_mark.png',
       width: size,
       height: size * 1.15,
       fallback: CustomPaint(
@@ -278,15 +277,15 @@ class _EcgDividerPainter extends CustomPainter {
 
 /// Center illustration: two cupped hands holding a big red drop with a white
 /// ECG wave inside, soft pink heart and small drop shadows behind.
-class SplashDonationIllustration extends StatelessWidget {
-  const SplashDonationIllustration({super.key, this.size = 240});
+class SplashHeroIllustration extends StatelessWidget {
+  const SplashHeroIllustration({super.key, this.size = 240});
 
   final double size;
 
   @override
   Widget build(BuildContext context) {
     return SplashArtwork(
-      asset: 'assets/splash/donation_illustration.png',
+      asset: 'assets/splash/hero_hands_drop.png',
       width: size,
       height: size,
       fallback: CustomPaint(

@@ -41,7 +41,7 @@ export function BrandSplash() {
       </div>
       <div
         className="mt-1 text-sm font-medium"
-        style={{ color: '#3C4349' }}
+        style={{ color: '#152830' }}
       >
         জীবন বাঁচাতে, পাশে থাকুন
       </div>

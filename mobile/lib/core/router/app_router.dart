@@ -123,6 +123,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final session = ref.read(sessionProvider);
       final path = state.matchedLocation;
 
+      // Screen 01 splash must show for its minimum duration before any
+      // navigation away from '/' (see SplashScreen._exit).
+      if (path == '/' && !ref.read(splashGateProvider)) return null;
+
       if (session.state == SessionState.unknown) {
         return path == '/' ? null : '/';
       }

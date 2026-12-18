@@ -7,10 +7,46 @@ ALTER TABLE users
   MODIFY COLUMN status ENUM('active','suspended','removed','inactive') NOT NULL DEFAULT 'active';
 
 -- 2) User preferences (Screen 16): theme + push toggles.
-ALTER TABLE users
-  ADD COLUMN IF NOT EXISTS theme ENUM('system','light','dark') NOT NULL DEFAULT 'system' AFTER language,
-  ADD COLUMN IF NOT EXISTS push_enabled TINYINT(1) NOT NULL DEFAULT 1 AFTER theme,
-  ADD COLUMN IF NOT EXISTS push_prefs JSON NULL AFTER push_enabled;
+--    MySQL has no ADD COLUMN IF NOT EXISTS, so each column is checked via
+--    information_schema first (same pattern as 024/025) to stay idempotent.
+SET @col_exists = (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'theme'
+);
+SET @ddl = IF(
+  @col_exists = 0,
+  "ALTER TABLE users ADD COLUMN theme ENUM('system','light','dark') NOT NULL DEFAULT 'system' AFTER language",
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_exists = (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'push_enabled'
+);
+SET @ddl = IF(
+  @col_exists = 0,
+  'ALTER TABLE users ADD COLUMN push_enabled TINYINT(1) NOT NULL DEFAULT 1 AFTER theme',
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_exists = (
+  SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'push_prefs'
+);
+SET @ddl = IF(
+  @col_exists = 0,
+  'ALTER TABLE users ADD COLUMN push_prefs JSON NULL AFTER push_enabled',
+  'SELECT 1'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 -- 3) Admin-managed home banner carousel (Screen 11).
 CREATE TABLE IF NOT EXISTS banners (

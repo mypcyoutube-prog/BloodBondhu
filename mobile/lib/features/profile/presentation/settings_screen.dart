@@ -166,7 +166,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ref.read(profileRepositoryProvider).deactivateAccount();
       if (!mounted) return;
-      await ref.read(authControllerProvider).logout();
+      await ref.read(authControllerProvider.notifier).logout();
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);

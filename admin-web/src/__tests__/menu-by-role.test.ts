@@ -21,27 +21,27 @@ function itemsFor(role: Role) {
 }
 
 describe('sidebar menu by role', () => {
-  it('super_admin sees 12 items', () => {
-    expect(itemsFor('super_admin').length).toBe(12);
+  it('owner sees 12 items', () => {
+    expect(itemsFor('owner').length).toBe(12);
   });
 
-  it('district_leader sees 10 items (no delete requests / settings)', () => {
-    const items = itemsFor('district_leader');
+  it('district_moderator sees 10 items (no delete requests / settings)', () => {
+    const items = itemsFor('district_moderator');
     expect(items.length).toBe(10);
     expect(items).not.toContain('deleteRequests');
     expect(items).not.toContain('settings');
     expect(items).toContain('hospitals');
   });
 
-  it('district_assistant sees 9 items (no appointments)', () => {
-    const items = itemsFor('district_assistant');
+  it('volunteer sees 9 items (no appointments)', () => {
+    const items = itemsFor('volunteer');
     expect(items.length).toBe(9);
     expect(items).not.toContain('appointments');
     expect(items).toContain('hospitals');
   });
 
-  it('upazila_mod sees 9 items (no hospitals)', () => {
-    const items = itemsFor('upazila_mod');
+  it('upazila_moderator sees 9 items (no hospitals)', () => {
+    const items = itemsFor('upazila_moderator');
     expect(items).not.toContain('hospitals');
     expect(items).toContain('appointments');
     expect(items.length).toBe(9);
@@ -54,10 +54,10 @@ describe('sidebar menu by role', () => {
 });
 
 describe('delete-queue guard', () => {
-  it('delete-requests route is reachable only for super_admin', () => {
-    const roles: Role[] = ['super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'];
+  it('delete-requests route is reachable only for owner', () => {
+    const roles: Role[] = ['owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'];
     roles.forEach((r) => {
-      expect(canPage(r, 'deleteRequests')).toBe(r === 'super_admin');
+      expect(canPage(r, 'deleteRequests')).toBe(r === 'owner');
     });
   });
 });

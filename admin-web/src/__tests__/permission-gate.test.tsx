@@ -59,7 +59,7 @@ describe('PermissionGate', () => {
       user: { id: 1, name: 'Test', blood_group: 'O+', is_verified: 1 },
       accessToken: 'a',
       refreshToken: 'r',
-      roles: [role('super_admin')],
+      roles: [role('owner')],
     });
     renderGate('approveAssignments');
     expect(screen.getByTestId('allowed')).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe('PermissionGate', () => {
       user: { id: 1, name: 'Test', blood_group: 'O+', is_verified: 0 },
       accessToken: 'a',
       refreshToken: 'r',
-      roles: [role('super_admin', 'pending')],
+      roles: [role('owner', 'pending')],
     });
     renderGate('approveAssignments');
     expect(screen.queryByTestId('allowed')).not.toBeInTheDocument();

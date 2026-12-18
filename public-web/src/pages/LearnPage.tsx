@@ -55,7 +55,7 @@ export function LearnPage() {
           <tbody>
             {Object.entries(COMPATIBILITY).map(([group, canReceive]) => (
               <tr key={group} className="border-b last:border-0">
-                <td className="py-2 pr-4 font-bold text-primary">{group}</td>
+                <td className="py-2 pr-4 font-bold text-brand">{group}</td>
                 <td className="py-2 text-gray-600">{canReceive.join(', ')}</td>
               </tr>
             ))}

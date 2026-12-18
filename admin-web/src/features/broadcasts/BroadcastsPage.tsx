@@ -37,7 +37,7 @@ export function BroadcastsPage() {
   const [body, setBody] = React.useState('');
   const [bloodGroup, setBloodGroup] = React.useState('');
 
-  const needsApproval = role !== 'super_admin';
+  const needsApproval = role !== 'owner';
 
   const send = async () => {
     if (!title.trim() || !body.trim()) return;

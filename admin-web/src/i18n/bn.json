@@ -54,10 +54,10 @@
     "settings": "সেটিংস"
   },
   "role": {
-    "super_admin": "সুপার অ্যাডমিন",
-    "district_leader": "জেলা প্রতিনিধি",
-    "district_assistant": "জেলা সহকারী",
-    "upazila_mod": "উপজেলা মডারেটর",
+    "owner": "ওনার",
+    "district_moderator": "জেলা মডারেটর",
+    "volunteer": "ভলান্টিয়ার (পুরোনো)",
+    "upazila_moderator": "উপজেলা মডারেটর",
     "union_mod": "ইউনিয়ন মডারেটর"
   },
   "area": {
@@ -173,7 +173,9 @@
     "temporaryPasswordConfirm": "{{name}}-এর জন্য সাময়িক পাসওয়ার্ড তৈরি করবেন? তার সব ডিভাইস লগআউট হয়ে যাবে।",
     "temporaryPasswordReady": "সাময়িক পাসওয়ার্ড তৈরি হয়েছে",
     "temporaryPasswordFor": "{{name}}-এর সাময়িক পাসওয়ার্ড:",
-    "temporaryPasswordOnce": "এই পাসওয়ার্ড আর দেখানো হবে না — এখনই কপি করে ইউজারকে দিন। ইউজার লগইন করে নিজের পাসওয়ার্ড বদলাবে।"
+    "temporaryPasswordOnce": "এই পাসওয়ার্ড আর দেখানো হবে না — এখনই কপি করে ইউজারকে দিন। ইউজার লগইন করে নিজের পাসওয়ার্ড বদলাবে।",
+    "makeAvailable": "রক্তদাতাকে প্রস্তুত করুন",
+    "makeUnavailable": "রক্তদাতাকে অপ্রস্তুত করুন"
   },
   "appointments": {
     "title": "টিম / নিয়োগ",
@@ -354,5 +356,54 @@
     "displayNone": "সাধারণ নোটিশ",
     "displayBanner": "উপরের ব্যানার (ঘুরে ঘুরে)",
     "displayTicker": "নিচের চলমান নোটিশ লাইন"
+  },
+  "homeContent": {
+    "title": "হোম কনটেন্ট",
+    "bannersTab": "ব্যানার",
+    "featuredTab": "নির্বাচিত রক্তদাতা",
+    "addBanner": "ব্যানার যোগ করুন",
+    "editBanner": "ব্যানার সম্পাদনা",
+    "deleteBanner": "ব্যানার মুছুন",
+    "bannerTitle": "শিরোনাম",
+    "titleBn": "শিরোনাম (বাংলা)",
+    "titleEn": "শিরোনাম (ইংরেজি)",
+    "subtitleBn": "সাবটাইটেল (বাংলা)",
+    "subtitleEn": "সাবটাইটেল (ইংরেজি)",
+    "ctaBn": "বাটন লেবেল (বাংলা)",
+    "ctaEn": "বাটন লেবেল (ইংরেজি)",
+    "imageUrl": "ছবির URL",
+    "link": "লিংক URL",
+    "sortOrder": "সাজানোর ক্রম",
+    "active": "সক্রিয়",
+    "inactive": "নিষ্ক্রিয়",
+    "titleRequired": "বাংলা ও ইংরেজি শিরোনাম দুটোই দরকার",
+    "pinDonor": "নির্বাচিত রক্তদাতা পিন করুন",
+    "unpin": "আনপিন",
+    "pin": "পিন",
+    "pinNote": "শুধু যাচাইকৃত রক্তদাতা পিন করা যাবে। পিন করলে তিনি মোবাইল অ্যাপ ও ওয়েবসাইটের হোম পেজে দেখা যাবেন।",
+    "searchVerifiedDonor": "যাচাইকৃত রক্তদাতা খুঁজুন",
+    "userId": "ইউজার আইডি",
+    "userIdRequired": "ইউজার আইডি দরকার",
+    "uploadImage": "ছবি আপলোড করুন"
+  },
+  "notificationsAdmin": {
+    "title": "নোটিফিকেশন ডেলিভারি",
+    "user": "ইউজার",
+    "type": "ধরন",
+    "typeFilter": "ধরন দিয়ে ফিল্টার",
+    "sentAt": "পাঠানো হয়েছে",
+    "readStatus": "পড়ার অবস্থা",
+    "read": "পড়া হয়েছে",
+    "unread": "অপঠিত",
+    "retry": "পুশ আবার পাঠান",
+    "retryResult": "{{count}} ডিভাইসে পুশ আবার পাঠানো হয়েছে",
+    "sentTotal": "পাঠানো",
+    "unreadTotal": "অপঠিত",
+    "pushCapable": "পুশ-সক্ষম ইউজার",
+    "pushDisabled": "পুশ বন্ধ ইউজার",
+    "lastDay": "গত ২৪ ঘণ্টা",
+    "last7Days": "গত ৭ দিন",
+    "last30Days": "গত ৩০ দিন",
+    "last90Days": "গত ৯০ দিন"
   }
 }

@@ -62,7 +62,7 @@ US regions; for this app latency wins.
 ## Deletion & privacy model
 
 - Everything user-generated uses soft deletes (`status` / `deleted_at`).
-- Only super_admin can approve deletions and purge (permanently remove) after a
+- Only owner can approve deletions and purge (permanently remove) after a
   30-day waiting window.
 - Phone numbers are sensitive: never in public HTML/JSON; "Call" button +
   logged reveal endpoint (max 20/day/user).

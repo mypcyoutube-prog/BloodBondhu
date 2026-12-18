@@ -22,6 +22,7 @@ import {
   Languages,
   AlertTriangle,
   BellRing,
+  Home,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IDLE_TIMEOUT_MS, IDLE_WARNING_MS } from '@/lib/constants';
@@ -41,6 +42,8 @@ const NAV: { page: Page; to: string; icon: React.ElementType }[] = [
   { page: 'events', to: '/events', icon: CalendarDays },
   { page: 'notices', to: '/notices', icon: BellRing },
   { page: 'hospitals', to: '/hospitals', icon: Building2 },
+  { page: 'homeContent', to: '/home-content', icon: Home },
+  { page: 'notificationLogs', to: '/notification-logs', icon: BellRing },
   { page: 'auditLogs', to: '/audit-logs', icon: ScrollText },
   { page: 'settings', to: '/settings', icon: Settings },
 ];

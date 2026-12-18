@@ -55,8 +55,8 @@
 6. Upload `photo.php` renamed to `.jpg`, and an oversized 3 MB file → rejected.
 7. `for i in $(seq 1 30); do curl -X POST .../auth/verify-token; done` → 429 after the limit.
 
-## Moderator / super_admin account protections
+## Moderator / owner account protections
 
 - Moderator phone views are logged server-side (`audit_logs`) and surfaced in the admin UI.
 - Sensitive actions are two-step: purge requires typed `DELETE`; removals and delete-approvals need explicit confirmation.
-- Recommended next steps (v1.1): session list + "new device logged in" notification, re-confirm OTP before `purge` and before changing owner settings, optional TOTP 2FA for super_admin on the admin panel.
+- Recommended next steps (v1.1): session list + "new device logged in" notification, re-confirm OTP before `purge` and before changing owner settings, optional TOTP 2FA for owner on the admin panel.

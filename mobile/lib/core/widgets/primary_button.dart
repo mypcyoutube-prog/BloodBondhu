@@ -4,10 +4,15 @@ import '../theme/colors.dart';
 import 'pressable.dart';
 
 /*
- * Primary CTA: vertical #D32F2F -> #B71C1C gradient (the only place
- * gradients are allowed besides headers/hero cards), press feedback
- * with light haptic, min height 52, radius 12.
+ * Primary CTA button with two tones, matching the reference mockups:
+ *  - tone.brand (default): vertical #D20E1F -> #B00D18 red gradient, used on
+ *    auth/onboarding screens and blood/urgent actions.
+ *  - tone.primary: solid emerald #01895B -> #02714A, used for in-app
+ *    general primary actions (search, save).
+ * The only place gradients are allowed besides headers/hero cards.
  */
+enum PrimaryButtonTone { brand, primary }
+
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -15,27 +20,41 @@ class PrimaryButton extends StatelessWidget {
     this.onPressed,
     this.loading = false,
     this.enabled = true,
+    this.tone = PrimaryButtonTone.brand,
+    this.icon,
+    this.borderRadius,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
   final bool enabled;
+  final PrimaryButtonTone tone;
+
+  /// Optional trailing icon (e.g. arrow) shown after the label.
+  final IconData? icon;
+
+  /// Override the corner radius (e.g. pill buttons use height / 2).
+  final double? borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final active = enabled && !loading;
+    final colors = tone == PrimaryButtonTone.primary
+        ? const [AppColors.primary, AppColors.primaryDark]
+        : const [AppColors.brand, AppColors.brandDark];
+    final radius = BorderRadius.circular(borderRadius ?? AppColors.r12);
     return Pressable(
       onTap: active ? onPressed : null,
       child: Opacity(
         opacity: enabled ? 1 : 0.6,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppColors.r12),
-            gradient: const LinearGradient(
+            borderRadius: radius,
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [AppColors.primary, AppColors.primaryDark],
+              colors: colors,
             ),
           ),
           child: ElevatedButton(
@@ -44,9 +63,7 @@ class PrimaryButton extends StatelessWidget {
               shadowColor: Colors.transparent,
               foregroundColor: AppColors.onPrimary,
               minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppColors.r12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: radius),
               textStyle:
                   const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
@@ -58,7 +75,16 @@ class PrimaryButton extends StatelessWidget {
                     child: CircularProgressIndicator(
                         strokeWidth: 2.4, color: Colors.white),
                   )
-                : Text(label),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(label),
+                      if (icon != null) ...[
+                        const SizedBox(width: 8),
+                        Icon(icon, size: 20),
+                      ],
+                    ],
+                  ),
           ),
         ),
       ),

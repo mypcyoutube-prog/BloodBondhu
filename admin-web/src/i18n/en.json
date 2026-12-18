@@ -54,10 +54,10 @@
     "settings": "Settings"
   },
   "role": {
-    "super_admin": "Super admin",
-    "district_leader": "District leader",
-    "district_assistant": "District assistant",
-    "upazila_mod": "Upazila moderator",
+    "owner": "Owner",
+    "district_moderator": "District moderator",
+    "volunteer": "Volunteer (legacy)",
+    "upazila_moderator": "Upazila moderator",
     "union_mod": "Union moderator"
   },
   "area": {
@@ -173,7 +173,9 @@
     "temporaryPasswordConfirm": "Create a temporary password for {{name}}? All their devices will be signed out.",
     "temporaryPasswordReady": "Temporary password created",
     "temporaryPasswordFor": "Temporary password for {{name}}:",
-    "temporaryPasswordOnce": "This password will not be shown again — copy it now and give it to the user. They should change it after signing in."
+    "temporaryPasswordOnce": "This password will not be shown again — copy it now and give it to the user. They should change it after signing in.",
+    "makeAvailable": "Set donor available",
+    "makeUnavailable": "Set donor unavailable"
   },
   "appointments": {
     "title": "Team / Appointments",
@@ -354,5 +356,54 @@
     "displayNone": "Normal notice",
     "displayBanner": "Top banner (rotating)",
     "displayTicker": "Scrolling ticker line"
+  },
+  "homeContent": {
+    "title": "Home Content",
+    "bannersTab": "Banners",
+    "featuredTab": "Featured Donors",
+    "addBanner": "Add banner",
+    "editBanner": "Edit banner",
+    "deleteBanner": "Delete banner",
+    "bannerTitle": "Title",
+    "titleBn": "Title (Bangla)",
+    "titleEn": "Title (English)",
+    "subtitleBn": "Subtitle (Bangla)",
+    "subtitleEn": "Subtitle (English)",
+    "ctaBn": "Button label (Bangla)",
+    "ctaEn": "Button label (English)",
+    "imageUrl": "Image URL",
+    "link": "Link URL",
+    "sortOrder": "Sort order",
+    "active": "Active",
+    "inactive": "Inactive",
+    "titleRequired": "Bangla and English titles are required",
+    "pinDonor": "Pin featured donor",
+    "unpin": "Unpin",
+    "pin": "Pin",
+    "pinNote": "Only verified donors can be featured. The donor will appear on the mobile app and website home pages.",
+    "searchVerifiedDonor": "Search verified donors",
+    "userId": "User ID",
+    "userIdRequired": "User ID is required",
+    "uploadImage": "Upload image"
+  },
+  "notificationsAdmin": {
+    "title": "Notification Delivery",
+    "user": "User",
+    "type": "Type",
+    "typeFilter": "Filter by type",
+    "sentAt": "Sent at",
+    "readStatus": "Read status",
+    "read": "Read",
+    "unread": "Unread",
+    "retry": "Retry push",
+    "retryResult": "Push re-sent to {{count}} device(s)",
+    "sentTotal": "Sent",
+    "unreadTotal": "Unread",
+    "pushCapable": "Push-capable users",
+    "pushDisabled": "Push disabled users",
+    "lastDay": "Last 24 hours",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "last90Days": "Last 90 days"
   }
 }

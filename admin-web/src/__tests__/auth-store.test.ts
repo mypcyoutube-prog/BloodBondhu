@@ -11,7 +11,7 @@ const makeSession = (refreshToken = 'rt-1'): AdminSession => ({
   user: { id: 1, name: 'Owner', blood_group: 'O+' },
   accessToken: 'at-1',
   refreshToken,
-  roles: [{ id: 1, role: 'super_admin', scope_type: 'country', scope_id: null, status: 'active' }],
+  roles: [{ id: 1, role: 'owner', scope_type: 'country', scope_id: null, status: 'active' }],
 });
 
 describe('auth-store persistence', () => {

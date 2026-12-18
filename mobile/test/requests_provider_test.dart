@@ -19,7 +19,10 @@ void main() {
     });
 
     test('loadMore appends the next page and stops at total', () async {
-      final pages = {1: [1, 2], 2: [3, 4]};
+      final pages = {
+        1: [1, 2],
+        2: [3, 4]
+      };
       final notifier = PagedNotifier<int>(fetchPage: (page, limit) async {
         return (items: pages[page] ?? <int>[], total: 4);
       });
@@ -63,7 +66,8 @@ void main() {
       });
       await notifier.refresh();
       expect(notifier.state.items.first, 'a');
-      final state = container.read(Provider<PagedState<String>>((ref) => notifier.state));
+      final state =
+          container.read(Provider<PagedState<String>>((ref) => notifier.state));
       expect(state.items, ['a']);
     });
   });

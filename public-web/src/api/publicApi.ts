@@ -1,10 +1,38 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQuery, toQuery } from './baseApi';
+import { baseQuery, toQuery, transformListEnvelope } from './baseApi';
 
 export interface PublicStats {
   donors: number;
   fulfilled_requests: number;
   districts_covered: number;
+  active_donors?: number;
+  urgent_requests?: number;
+  new_donors_this_month?: number;
+  fulfilled_requests_this_month?: number;
+}
+
+export interface HomeBanner {
+  id: number;
+  title_bn: string;
+  title_en: string;
+  subtitle_bn?: string | null;
+  subtitle_en?: string | null;
+  cta_label_bn?: string | null;
+  cta_label_en?: string | null;
+  image_url?: string | null;
+  link_url?: string | null;
+}
+
+export interface FeaturedDonor {
+  id: number;
+  name: string;
+  blood_group: string;
+  is_verified: number | boolean;
+  photo_url?: string | null;
+  district_name_bn?: string | null;
+  district_name_en?: string | null;
+  upazila_name_bn?: string | null;
+  upazila_name_en?: string | null;
 }
 
 export interface PublicRequest {
@@ -104,6 +132,14 @@ export const publicApi = createApi({
     stats: builder.query<PublicStats, void>({
       query: () => ({ url: '/public/stats' })
     }),
+    banners: builder.query<{ items: HomeBanner[] }, void>({
+      query: () => ({ url: '/public/banners' }),
+      transformResponse: transformListEnvelope
+    }),
+    featuredDonors: builder.query<{ items: FeaturedDonor[] }, void>({
+      query: () => ({ url: '/public/featured-donors' }),
+      transformResponse: transformListEnvelope
+    }),
     appConfig: builder.query<AppConfig, void>({
       query: () => ({ url: '/public/app-config' })
     }),
@@ -177,6 +213,8 @@ export const publicApi = createApi({
 
 export const {
   useStatsQuery,
+  useBannersQuery,
+  useFeaturedDonorsQuery,
   useAppConfigQuery,
   useRequestsQuery,
   useRequestQuery,

@@ -13,13 +13,13 @@ const adminRouter = Router();
 adminRouter.use(authenticate);
 adminRouter.post(
   '/hospitals',
-  requireRole('super_admin', 'district_leader', 'district_assistant'),
+  requireRole('owner', 'district_moderator', 'volunteer'),
   validate(upsertSchema),
   ctrl.create
 );
 adminRouter.patch(
   '/hospitals/:id',
-  requireRole('super_admin', 'district_leader', 'district_assistant'),
+  requireRole('owner', 'district_moderator', 'volunteer'),
   validate(idParamSchema, 'params'),
   validate(patchSchema),
   ctrl.update

@@ -35,7 +35,8 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final state = ref.watch(noticesProvider(NoticesFilter(type: _type)));
-    final notifier = ref.read(noticesProvider(NoticesFilter(type: _type)).notifier);
+    final notifier =
+        ref.read(noticesProvider(NoticesFilter(type: _type)).notifier);
 
     return Scaffold(
       appBar: AppBar(title: Text(l.noticesTitle)),
@@ -91,7 +92,8 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                               controller: _scrollController,
                               children: [
                                 SizedBox(
-                                  height: MediaQuery.of(context).size.height * 0.6,
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.6,
                                   child: EmptyState(
                                     message: l.noticesEmpty,
                                     icon: Icons.campaign_outlined,
@@ -109,8 +111,10 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                               child: ListView.separated(
                                 controller: _scrollController,
                                 padding: const EdgeInsets.all(12),
-                                itemCount: state.items.length + (state.loadingMore ? 1 : 0),
-                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                itemCount: state.items.length +
+                                    (state.loadingMore ? 1 : 0),
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 8),
                                 itemBuilder: (context, index) {
                                   if (index >= state.items.length) {
                                     return const Padding(
@@ -119,7 +123,8 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                                         child: SizedBox(
                                           width: 24,
                                           height: 24,
-                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2),
                                         ),
                                       ),
                                     );
@@ -127,7 +132,8 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                                   final notice = state.items[index];
                                   return NoticeCard(
                                     notice: notice,
-                                    onTap: () => context.push('/notices/${notice.id}'),
+                                    onTap: () =>
+                                        context.push('/notices/${notice.id}'),
                                   );
                                 },
                               ),
@@ -190,7 +196,10 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
           final notice = snap.data!;
           if (!_readMarked) {
             _readMarked = true;
-            ref.read(noticeRepositoryProvider).markRead(notice.id).then((_) {}, onError: (_) {});
+            ref
+                .read(noticeRepositoryProvider)
+                .markRead(notice.id)
+                .then((_) {}, onError: (_) {});
           }
           final date = notice.startsAt ?? notice.createdAt;
           final (icon, color) = NoticeCard.metaFor(notice.type);
@@ -214,13 +223,15 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                   const SizedBox(width: 6),
                   Text(
                     scopeLabel(notice, l),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.textSecondary),
                   ),
                   const Spacer(),
                   if (date != null)
                     Text(
                       dateLabel(date, bangla: l.localeName == 'bn'),
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                          fontSize: 12, color: AppColors.textSecondary),
                     ),
                 ],
               ),
@@ -236,13 +247,15 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
               const SizedBox(height: 12),
               Text(
                 notice.body,
-                style: const TextStyle(fontSize: 15, height: 1.5, color: AppColors.textPrimary),
+                style: const TextStyle(
+                    fontSize: 15, height: 1.5, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 24),
               OutlinedButton.icon(
                 icon: const Icon(Icons.share),
                 label: Text(l.share),
-                onPressed: () => Share.share('${notice.title}\n\n${notice.body}'),
+                onPressed: () =>
+                    Share.share('${notice.title}\n\n${notice.body}'),
               ),
             ],
           );
@@ -268,13 +281,33 @@ String scopeLabel(Notice notice, AppLocalizations l) {
 }
 
 const _monthsBn = [
-  'জানু', 'ফেব', 'মার্চ', 'এপ্রি', 'মে', 'জুন',
-  'জুলা', 'আগ', 'সেপ', 'অক্টো', 'নভে', 'ডিসে'
+  'জানু',
+  'ফেব',
+  'মার্চ',
+  'এপ্রি',
+  'মে',
+  'জুন',
+  'জুলা',
+  'আগ',
+  'সেপ',
+  'অক্টো',
+  'নভে',
+  'ডিসে'
 ];
 
 const _monthsEn = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec'
 ];
 
 String dateLabel(DateTime date, {bool bangla = false}) {

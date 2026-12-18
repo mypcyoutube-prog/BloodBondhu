@@ -8,9 +8,27 @@ class AppDateUtils {
     return formatter.format(date);
   }
 
+  /// Screen 15: birth date is shown as DD/MM/YYYY in the UI
+  /// (e.g. 12/10/1998); the API/DB keep ISO YYYY-MM-DD.
+  static String formatDob(DateTime date) {
+    final mm = date.month.toString().padLeft(2, '0');
+    final dd = date.day.toString().padLeft(2, '0');
+    return '$dd/$mm/${date.year}';
+  }
+
+  /// ISO date (YYYY-MM-DD) for API payloads.
+  static String isoDate(DateTime date) =>
+      date.toIso8601String().substring(0, 10);
+
   static String formatDateTime(DateTime date, {required bool banglaLocale}) {
     final formatter =
         DateFormat('d MMM, yyyy hh:mm a', banglaLocale ? 'bn' : 'en');
+    return formatter.format(date);
+  }
+
+  /// Notification card time label (Screen 13): "সকাল ০৯:২০" style.
+  static String formatTime(DateTime date, {required bool banglaLocale}) {
+    final formatter = DateFormat('hh:mm a', banglaLocale ? 'bn' : 'en');
     return formatter.format(date);
   }
 

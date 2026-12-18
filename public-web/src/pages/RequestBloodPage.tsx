@@ -163,7 +163,7 @@ export function RequestBloodPage() {
                 aria-pressed={blood === g}
                 onClick={() => setBlood(g)}
                 className={`h-10 w-14 rounded-full border text-sm font-bold ${
-                  blood === g ? 'border-primary bg-primary text-white' : 'border-gray-300 bg-white'
+                  blood === g ? 'border-brand bg-brand text-white' : 'border-gray-300 bg-white'
                 }`}
               >
                 {g}

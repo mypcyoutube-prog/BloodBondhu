@@ -46,7 +46,8 @@ class FcmService {
         const AndroidNotificationChannel('moderation', 'moderation'),
       );
 
-      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
         sound: true,

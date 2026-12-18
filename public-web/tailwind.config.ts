@@ -6,12 +6,21 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Reference-exact tokens. Emerald green #01895B = primary CTA /
+        // verified / success. Premium red #D20E1F = brand / urgent / badges.
         primary: {
-          DEFAULT: '#D32F2F',
-          50: '#FDECEA',
-          100: '#F9D4D0',
-          600: '#B71C1C',
-          700: '#8E1414'
+          DEFAULT: '#01895B',
+          50: '#ECFCF4',
+          100: '#D4F4E4',
+          600: '#02714A',
+          700: '#02603F'
+        },
+        brand: {
+          DEFAULT: '#D20E1F',
+          50: '#FCECEC',
+          100: '#F9D4D4',
+          600: '#B00D18',
+          700: '#8C0A13'
         }
       },
       fontFamily: {

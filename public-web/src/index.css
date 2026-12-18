@@ -36,3 +36,20 @@
 .notice-ticker-text:hover {
   animation-play-state: paused;
 }
+
+/* Screen 01 brand splash loader dots (ref 1000807760.png) */
+@keyframes splash-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+}
+
+.splash-dot {
+  animation: splash-dot-pulse 1.2s ease-in-out infinite;
+}

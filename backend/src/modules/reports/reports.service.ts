@@ -144,7 +144,7 @@ export async function reviewReport(
   } else if (action === 'escalate') {
     const [mods] = await pool.execute<RowDataPacket[]>(
       `SELECT DISTINCT ra.user_id FROM role_assignments ra
-        WHERE ra.status = 'active' AND ((ra.role = 'district_leader' AND ra.scope_id = ?) OR ra.role = 'super_admin')`,
+        WHERE ra.status = 'active' AND ((ra.role = 'district_moderator' AND ra.scope_id = ?) OR ra.role = 'owner')`,
       [report.district_id]
     );
     const ids = mods.map((m) => Number(m.user_id));

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../theme/colors.dart';
-
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
@@ -24,7 +22,9 @@ import '../../features/notices/presentation/hospitals_events_screens.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/public/presentation/about_screen.dart';
+import '../../features/public/presentation/contact_tab_screen.dart';
 import '../../features/public/presentation/learn_screen.dart';
 import '../../features/public/presentation/terms_screen.dart';
 import '../../features/public/presentation/volunteer_screen.dart';
@@ -41,60 +41,20 @@ import '../l10n/app_localizations.dart';
 import '../storage/providers.dart';
 
 const _publicPaths = {
-  '/', '/language', '/intro', '/login', '/otp', '/register', '/privacy',
+  '/',
+  '/language',
+  '/intro',
+  '/login',
+  '/otp',
+  '/register',
+  '/privacy',
 };
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
 final _donorsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'donors');
-final _notificationsNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'notifications');
+final _contactNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'contact');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
-
-class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.primary, AppColors.primaryDark],
-          ),
-        ),
-        child: const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.water_drop, size: 64, color: Colors.white),
-              SizedBox(height: 12),
-              Text(
-                'BloodBD',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              SizedBox(height: 24),
-              SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
@@ -163,6 +123,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       final session = ref.read(sessionProvider);
       final path = state.matchedLocation;
 
+      // Screen 01 splash must show for its minimum duration on every cold
+      // start. The web browser URL (or a deep link) becomes the initial
+      // location, so any non-'/' start is sent to the splash first and its
+      // target is remembered for after the splash (see SplashScreen._exit).
+      if (!ref.read(splashGateProvider)) {
+        if (path != '/') {
+          final pending = ref.read(pendingRouteProvider);
+          if (pending == null) {
+            ref.read(pendingRouteProvider.notifier).state =
+                state.uri.toString();
+          }
+          return '/';
+        }
+        return null;
+      }
+
       if (session.state == SessionState.unknown) {
         return path == '/' ? null : '/';
       }
@@ -180,8 +156,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         return introSeen ? '/login' : '/language';
       }
       if (path.startsWith('/moderator')) return '/login';
-      final isAuthFlow = path == '/login' || path == '/otp' ||
-          path == '/register' || path == '/forgot-password';
+      final isAuthFlow = path == '/login' ||
+          path == '/otp' ||
+          path == '/register' ||
+          path == '/forgot-password';
       if (!introSeen && !_publicPaths.contains(path)) return '/language';
       if (isAuthFlow && !introSeen) return '/language';
       return null;
@@ -260,11 +238,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _notificationsNavigatorKey,
+            navigatorKey: _contactNavigatorKey,
             routes: [
               GoRoute(
-                path: '/notifications',
-                builder: (_, __) => const NotificationsScreen(),
+                path: '/contact',
+                builder: (_, __) => const ContactTabScreen(),
               ),
             ],
           ),
@@ -279,6 +257,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Notifications live behind the header bell now, not in the bottom nav.
+      GoRoute(
+        path: '/notifications',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, __) => const NotificationsScreen(),
+      ),
       GoRoute(
         path: '/requests/new',
         parentNavigatorKey: rootNavigatorKey,
@@ -289,8 +273,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             urgent: q['urgent'] == '1',
             editId: editRaw == null ? null : int.tryParse(editRaw),
             prefillBloodGroup: q['blood'],
-            prefillDistrictId:
-                q['district_id'] == null ? null : int.tryParse(q['district_id']!),
+            prefillDistrictId: q['district_id'] == null
+                ? null
+                : int.tryParse(q['district_id']!),
             prefillUpazilaId:
                 q['upazila_id'] == null ? null : int.tryParse(q['upazila_id']!),
             prefillUnionId:
@@ -337,8 +322,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             urgent: q['urgent'] == '1',
             editId: editRaw == null ? null : int.tryParse(editRaw),
             prefillBloodGroup: q['blood'],
-            prefillDistrictId:
-                q['district_id'] == null ? null : int.tryParse(q['district_id']!),
+            prefillDistrictId: q['district_id'] == null
+                ? null
+                : int.tryParse(q['district_id']!),
             prefillUpazilaId:
                 q['upazila_id'] == null ? null : int.tryParse(q['upazila_id']!),
             prefillUnionId:

@@ -84,8 +84,8 @@ const UPAZILA = { id: 110, phone: '+8801711111110', name: 'Upazila Mod', status:
 const UNION_MOD = { id: 130, phone: '+8801733333333', name: 'Union Mod', status: 'active', deleted_at: null };
 const DONOR = { id: 300, phone: '+8801755555555', name: 'Donor One', status: 'active', deleted_at: null };
 
-const SUPER_ROLES: RoleSnapshot[] = [{ role: 'super_admin', scope_type: 'country', scope_id: null }];
-const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 400 }];
+const SUPER_ROLES: RoleSnapshot[] = [{ role: 'owner', scope_type: 'country', scope_id: null }];
+const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400 }];
 const UNION_ROLES: RoleSnapshot[] = [{ role: 'union_mod', scope_type: 'union', scope_id: 900 }];
 
 function rolesFor(userId: number): RoleSnapshot[] {
@@ -243,7 +243,7 @@ describe('Part 7: broadcasts', () => {
     expect(res.body.error.code).toBe('OUT_OF_SCOPE');
   });
 
-  it('non-super broadcasts are pending until super_admin approves, then sent', async () => {
+  it('non-super broadcasts are pending until owner approves, then sent', async () => {
     const app = buildApp();
     let broadcastRow: Record<string, unknown> | null = null;
 
@@ -319,7 +319,7 @@ describe('Part 7: broadcasts', () => {
 });
 
 describe('Part 7: audit log visibility', () => {
-  it('a union_mod only sees own actions; super_admin sees everything', async () => {
+  it('a union_mod only sees own actions; owner sees everything', async () => {
     const app = buildApp();
 
     mockWith((sql) => {
@@ -366,7 +366,7 @@ describe('Part 7: events', () => {
     deleted_at: null
   };
 
-  it('union_mod creates a pending event; upazila_mod approves; same-level role cannot approve', async () => {
+  it('union_mod creates a pending event; upazila_moderator approves; same-level role cannot approve', async () => {
     const app = buildApp();
     let current = { ...eventRow };
 

@@ -21,7 +21,8 @@ class CertificateScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context)!;
     final user = ref.watch(sessionProvider).user;
     final bangla = Localizations.localeOf(context).languageCode == 'bn';
-    final formattedDate = AppDateUtils.formatDate(DateTime.now(), banglaLocale: bangla);
+    final formattedDate =
+        AppDateUtils.formatDate(DateTime.now(), banglaLocale: bangla);
 
     return Scaffold(
       appBar: AppBar(

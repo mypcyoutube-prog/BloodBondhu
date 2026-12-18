@@ -25,7 +25,7 @@ class BloodGroupSelector extends StatelessWidget {
               label: Text(group),
               selected: selected == group,
               onSelected: (_) => onSelected(group),
-              selectedColor: AppColors.primary,
+              selectedColor: AppColors.brand,
               labelStyle: TextStyle(
                 color: selected == group ? Colors.white : AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
@@ -40,7 +40,8 @@ class BloodGroupSelector extends StatelessWidget {
 
 /// Large circular blood group badge for cards.
 class BloodGroupChip extends StatelessWidget {
-  const BloodGroupChip({super.key, required this.group, this.size = 56, this.heroTag});
+  const BloodGroupChip(
+      {super.key, required this.group, this.size = 56, this.heroTag});
 
   final String group;
   final double size;
@@ -59,7 +60,7 @@ class BloodGroupChip extends StatelessWidget {
       child: Text(
         group,
         style: TextStyle(
-          color: AppColors.primary,
+          color: AppColors.brand,
           fontWeight: FontWeight.bold,
           fontSize: size * 0.32,
         ),

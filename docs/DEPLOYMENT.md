@@ -37,7 +37,7 @@ Cheaper pilot variant: 1 vCPU / 2 GB / 40 GB (~$6/mo). Risks: OOM during backup+
 
 1. `ssh root@SERVER` → `bash ops/server/provision.sh deploy` — creates the `deploy` sudo user, SSH keys only, UFW (22/80/443), fail2ban, unattended-upgrades, timezone Asia/Dhaka, Node 20, PM2, MySQL 8 (localhost-only, dedicated `bloodbd_app` user), Nginx, Certbot, rclone, GPG.
 2. `certbot --nginx -d example.com -d api.example.com -d admin.example.com` (DNS on Cloudflare, grey-cloud during issuance).
-3. Deploy backend: `.env` at `/var/www/bloodbd/backend/.env` (`chmod 600`), then migrations + seeds + first super_admin (see `backend/database/README.md`).
+3. Deploy backend: `.env` at `/var/www/bloodbd/backend/.env` (`chmod 600`), then migrations + seeds + first owner (see `backend/database/README.md`).
 4. Nginx: `ops/nginx/api.example.com.conf` for the API; the `public-web/deploy/nginx.conf` pattern for both web domains.
 5. `pm2 start ops/ecosystem.config.js --env production && pm2 save && pm2 startup`.
 6. Backups: cron + `ops/backup/backup.sh` (see `ops/README.md`); import your GPG public key; configure the off-site rclone remote.

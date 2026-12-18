@@ -47,9 +47,9 @@ const UNION_MOD = { id: 130, phone: '+8801733333333', name: 'Union Mod', status:
 const UNION_MOD2 = { id: 140, phone: '+8801744444444', name: 'Union Mod 2', status: 'active', deleted_at: null };
 const USER = { id: 300, phone: '+8801755555555', name: 'User', status: 'active', deleted_at: null };
 
-const SUPER_ROLES: RoleSnapshot[] = [{ role: 'super_admin', scope_type: 'country', scope_id: null }];
-const LEADER_ROLES: RoleSnapshot[] = [{ role: 'district_leader', scope_type: 'district', scope_id: 3 }];
-const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 400 }];
+const SUPER_ROLES: RoleSnapshot[] = [{ role: 'owner', scope_type: 'country', scope_id: null }];
+const LEADER_ROLES: RoleSnapshot[] = [{ role: 'district_moderator', scope_type: 'district', scope_id: 3 }];
+const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400 }];
 const UNION_ROLES: RoleSnapshot[] = [{ role: 'union_mod', scope_type: 'union', scope_id: 900 }];
 
 const USER_AREAS: Record<number, { district_id: number | null; upazila_id: number | null; union_id: number | null }> = {
@@ -246,7 +246,7 @@ describe('notices — admin create and scope rules', () => {
     expect(res.status).toBe(403);
   });
 
-  it('super_admin publishes immediately when approval is required', async () => {
+  it('owner publishes immediately when approval is required', async () => {
     const app = buildApp();
     mockWith((sql) => {
       if (sql.startsWith('INSERT INTO notices')) return header({ insertId: 55 });

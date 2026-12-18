@@ -61,10 +61,13 @@ async function pushToFcm(
 ): Promise<void> {
   const placeholders = userIds.map(() => '?').join(',');
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT fcm_token FROM users WHERE id IN (${placeholders}) AND fcm_token IS NOT NULL`,
+    `SELECT id, fcm_token, push_enabled, push_prefs
+       FROM users WHERE id IN (${placeholders}) AND fcm_token IS NOT NULL`,
     userIds
   );
-  const tokens = [...new Set(rows.map((r) => String(r.fcm_token)))].filter(Boolean);
+  const type = String(message.data.type ?? '');
+  const allowed = rows.filter((r) => pushWanted(r, type));
+  const tokens = [...new Set(allowed.map((r) => String(r.fcm_token)))].filter(Boolean);
   if (tokens.length === 0) return;
 
   const result = await sendMulticastChunks(tokens, message);
@@ -75,6 +78,16 @@ async function pushToFcm(
       result.invalidTokens
     );
   }
+}
+
+/* A user wants the push when push_enabled is on and push_prefs (a JSON map of
+   type -> boolean) either has no entry for this type or an explicit true. */
+function pushWanted(row: RowDataPacket, type: string): boolean {
+  if (row.push_enabled === 0) return false;
+  const prefs = row.push_prefs;
+  if (!prefs || typeof prefs !== 'object') return true;
+  const pref = (prefs as Record<string, unknown>)[type];
+  return pref !== false;
 }
 
 /* Renders a template per user language and stores one localized notification
@@ -119,7 +132,8 @@ export async function notifyTemplate(
       [values]
     );
 
-    const tokens = [...new Set(users.map((u) => String(u.fcm_token ?? '')).filter(Boolean))];
+    const pushUsers = users.filter((u) => u.fcm_token && pushWanted(u, type));
+    const tokens = [...new Set(pushUsers.map((u) => String(u.fcm_token)))];
     if (tokens.length === 0 || env.NODE_ENV === 'test') return;
     void queue
       .add(() => pushToFcmTokens(tokens, type, values[0][2] as string, values[0][3] as string, refType, refId))

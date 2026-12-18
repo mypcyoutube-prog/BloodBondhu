@@ -11,7 +11,7 @@ const loginResponse = {
   success: true,
   data: {
     user: { id: 1, name: 'Owner', phone: '+8801700000000', blood_group: 'O+' },
-    roles: [{ id: 1, role: 'super_admin', scope_type: 'country', scope_id: null, status: 'active' }],
+    roles: [{ id: 1, role: 'owner', scope_type: 'country', scope_id: null, status: 'active' }],
     accessToken: 'access-token',
     refreshToken: 'refresh-token',
   },
@@ -22,7 +22,7 @@ const rolesMyResponse = {
   data: [
     {
       id: 1,
-      role: 'super_admin',
+      role: 'owner',
       scope_type: 'country',
       scope_id: null,
       status: 'active',
@@ -106,7 +106,7 @@ describe('LoginScreen password login flow', () => {
       expect(screen.getByText('dashboard-ok')).toBeInTheDocument();
     });
     expect(getSession()?.accessToken).toBe('access-token');
-    expect(getSession()?.roles[0]?.role).toBe('super_admin');
+    expect(getSession()?.roles[0]?.role).toBe('owner');
     expect(calls.some((u) => u.includes('/roles/my'))).toBe(true);
   });
 

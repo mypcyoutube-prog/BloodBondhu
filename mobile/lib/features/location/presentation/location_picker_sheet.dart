@@ -139,8 +139,7 @@ class _LocationPickerSheetState<T> extends State<LocationPickerSheet<T>> {
                                     title: Text(widget.nameOf(item)),
                                     subtitle: widget.nameEnOf == null
                                         ? null
-                                        : Text(
-                                            widget.nameEnOf!(item) ?? ''),
+                                        : Text(widget.nameEnOf!(item) ?? ''),
                                     onTap: () =>
                                         Navigator.of(context).pop(item),
                                   );

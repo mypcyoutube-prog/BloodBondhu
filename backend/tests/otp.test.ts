@@ -318,11 +318,11 @@ describe('OTP settings plumbing', () => {
       }
       if (sql.includes('FROM users WHERE id')) return Promise.resolve(rows([OWNER as unknown as RowDataPacket]));
       if (sql.includes('FROM role_assignments')) {
-        return Promise.resolve(rows([{ role: 'super_admin', scope_type: 'country', scope_id: null }]));
+        return Promise.resolve(rows([{ role: 'owner', scope_type: 'country', scope_id: null }]));
       }
       return Promise.resolve(none());
     }) as ExecuteFn);
-    const token = signAccessToken(2, [{ role: 'super_admin', scope_type: 'country', scope_id: null }]);
+    const token = signAccessToken(2, [{ role: 'owner', scope_type: 'country', scope_id: null }]);
     const res = await request(buildApp()).get('/api/v1/admin/settings').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
     const items = res.body.data.items as { key: string; value: string }[];

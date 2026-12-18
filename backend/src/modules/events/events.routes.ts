@@ -14,24 +14,24 @@ const adminRouter = Router();
 adminRouter.use(authenticate);
 adminRouter.get(
   '/events',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   ctrl.listAdmin
 );
 adminRouter.post(
   '/events',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(createSchema),
   ctrl.create
 );
 adminRouter.post(
   '/events/:id/approve',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator'),
   validate(idParamSchema, 'params'),
   ctrl.approve
 );
 adminRouter.post(
   '/events/:id/reject',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator'),
   validate(idParamSchema, 'params'),
   validate(decisionSchema),
   ctrl.reject

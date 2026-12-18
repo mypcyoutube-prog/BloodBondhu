@@ -21,8 +21,10 @@ class AuthRepository {
   /// Identifier (phone or email) + password login (used whenever gateway
   /// OTP is disabled in the admin panel). Returns the signed-in user after
   /// saving tokens.
-  Future<UserModel> loginWithPassword(String identifier, String password) async {
-    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/login',
+  Future<UserModel> loginWithPassword(
+      String identifier, String password) async {
+    final data = await _client.request<Map<String, dynamic>>(
+        'POST', '/auth/login',
         body: {'identifier': identifier, 'password': password});
     if (data['otp_required'] == true && data['login_token'] is String) {
       throw Login2faRequired(data['login_token'] as String);
@@ -38,12 +40,14 @@ class AuthRepository {
   /// (email or phone). The code is delivered by email or SMS depending on
   /// what the admin configured.
   Future<void> forgotPassword(String identifier) async {
-    await _client.request<void>('POST', '/auth/forgot-password', body: {'identifier': identifier});
+    await _client.request<void>('POST', '/auth/forgot-password',
+        body: {'identifier': identifier});
   }
 
   /// Second step of the two-factor login for moderators+ on a new device.
   Future<UserModel> verifyTwoFactor(String loginToken, String code) async {
-    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/login/verify-2fa',
+    final data = await _client.request<Map<String, dynamic>>(
+        'POST', '/auth/login/verify-2fa',
         body: {'login_token': loginToken, 'code': code});
     await _secure.saveTokens(
       accessToken: data['accessToken'] as String,
@@ -52,7 +56,8 @@ class AuthRepository {
     return UserModel.fromJson(data['user'] as Map<String, dynamic>);
   }
 
-  Future<void> resetPassword(String identifier, String code, String newPassword) async {
+  Future<void> resetPassword(
+      String identifier, String code, String newPassword) async {
     await _client.request<void>('POST', '/auth/reset-password', body: {
       'identifier': identifier,
       'code': code,
@@ -60,14 +65,16 @@ class AuthRepository {
     });
   }
 
-  Future<VerifyResult> verifyIdToken(String idToken, {String? deviceInfo}) async {
-    final data = await _client.request<Map<String, dynamic>>('POST', '/auth/verify-token',
+  Future<VerifyResult> verifyIdToken(String idToken,
+      {String? deviceInfo}) async {
+    final data = await _client.request<Map<String, dynamic>>(
+        'POST', '/auth/verify-token',
         body: {'idToken': idToken, 'deviceInfo': deviceInfo});
     final isNew = data['isNewUser'] as bool;
     if (isNew) {
       final regToken = data['registrationToken'] as String;
       await _secure.saveRegistrationToken(regToken);
-      return VerifyResult(isNewUser: true);
+      return const VerifyResult(isNewUser: true);
     }
     await _secure.saveTokens(
       accessToken: data['accessToken'] as String,
@@ -84,8 +91,8 @@ class AuthRepository {
     final body = regToken == null || regToken.isEmpty
         ? payload
         : {'registrationToken': regToken, ...payload};
-    final data =
-        await _client.request<Map<String, dynamic>>('POST', '/auth/register', body: body);
+    final data = await _client
+        .request<Map<String, dynamic>>('POST', '/auth/register', body: body);
     await _secure.saveTokens(
       accessToken: data['accessToken'] as String,
       refreshToken: data['refreshToken'] as String,
@@ -135,7 +142,8 @@ class AuthRepository {
     final refreshToken = await _secure.readRefreshToken();
     if (refreshToken != null && refreshToken.isNotEmpty) {
       try {
-        await _client.request<void>('POST', '/auth/logout', body: {'refreshToken': refreshToken});
+        await _client.request<void>('POST', '/auth/logout',
+            body: {'refreshToken': refreshToken});
       } on ApiException {
         // Token may already be invalid; clearing local state is enough.
       }
@@ -172,7 +180,8 @@ class AuthRepository {
   }
 
   Future<void> saveFcmToken(String token) async {
-    await _client.request<void>('POST', '/auth/fcm-token', body: {'fcmToken': token});
+    await _client
+        .request<void>('POST', '/auth/fcm-token', body: {'fcmToken': token});
   }
 }
 

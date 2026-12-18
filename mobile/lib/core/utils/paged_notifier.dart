@@ -55,7 +55,8 @@ class PagedNotifier<T> extends StateNotifier<PagedState<T>> {
     this.cacheKey,
   }) : super(PagedState<T>());
 
-  final Future<({List<T> items, int total})> Function(int page, int limit) fetchPage;
+  final Future<({List<T> items, int total})> Function(int page, int limit)
+      fetchPage;
   final T Function(dynamic json)? fromJsonOf;
   final dynamic Function(T item)? toJsonOf;
   final String? cacheBoxName;
@@ -114,7 +115,9 @@ class PagedNotifier<T> extends StateNotifier<PagedState<T>> {
   }
 
   Future<List<T>?> _loadCache() async {
-    if (cacheBoxName == null || cacheKey == null || fromJsonOf == null) return null;
+    if (cacheBoxName == null || cacheKey == null || fromJsonOf == null) {
+      return null;
+    }
     try {
       final box = await Hive.openBox(cacheBoxName!);
       final raw = box.get(cacheKey);

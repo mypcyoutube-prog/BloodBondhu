@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
+  BadgeCheck,
+  ChevronRight,
   Droplet,
   MapPin,
   HandHeart,
@@ -9,7 +11,14 @@ import {
   UserPlus,
   Users
 } from 'lucide-react';
-import { useStatsQuery, useRequestsQuery, useHospitalsQuery, useEventsQuery } from '@/api/publicApi';
+import {
+  useStatsQuery,
+  useRequestsQuery,
+  useHospitalsQuery,
+  useEventsQuery,
+  useBannersQuery,
+  useFeaturedDonorsQuery
+} from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
 import { SITE_URL, PLAY_STORE_URL } from '@/lib/constants';
 import { useSession } from '@/app/hooks';
@@ -37,6 +46,8 @@ export function HomePage() {
   const lang = i18n.language.startsWith('bn') ? 'bn' : 'en';
   const session = useSession();
   const stats = useStatsQuery();
+  const banners = useBannersQuery();
+  const featured = useFeaturedDonorsQuery();
   const urgent = useRequestsQuery({ is_urgent: true, limit: 5 });
   const previewHospitals = useHospitalsQuery({ limit: 3 });
   const previewEvents = useEventsQuery({ days: 60 });
@@ -154,11 +165,38 @@ export function HomePage() {
         </Card>
       </section>
 
-      <section className="grid grid-cols-3 gap-4 text-center">
+      {(banners.data?.items ?? []).length > 0 ? (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {(banners.data?.items ?? []).map((b) => {
+            const title = lang === 'bn' ? b.title_bn : b.title_en;
+            const subtitle = (lang === 'bn' ? b.subtitle_bn : b.subtitle_en) ?? '';
+            const cta = (lang === 'bn' ? b.cta_label_bn : b.cta_label_en) ?? '';
+            return (
+              <Card key={b.id} className="overflow-hidden bg-gradient-to-br from-brand-600 to-brand-700 p-5 text-white">
+                <h3 className="font-semibold">{title}</h3>
+                {subtitle ? <p className="mt-1 text-sm text-white/80">{subtitle}</p> : null}
+                {cta && b.link_url ? (
+                  <Link to={b.link_url} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-white hover:underline">
+                    {cta} <ChevronRight className="h-4 w-4" />
+                  </Link>
+                ) : null}
+              </Card>
+            );
+          })}
+        </section>
+      ) : null}
+
+      <section className="grid grid-cols-2 gap-4 text-center sm:grid-cols-4">
         {[
-          { icon: <Users className="h-6 w-6" />, label: t('home.donors'), value: stats.data?.donors },
+          {
+            icon: <Users className="h-6 w-6" />,
+            label: t('home.donors'),
+            value: stats.data?.donors,
+            delta: stats.data?.new_donors_this_month
+          },
           { icon: <Droplet className="h-6 w-6" />, label: t('home.fulfilled'), value: stats.data?.fulfilled_requests },
-          { icon: <UserPlus className="h-6 w-6" />, label: t('home.districts'), value: stats.data?.districts_covered }
+          { icon: <UserPlus className="h-6 w-6" />, label: t('home.districts'), value: stats.data?.districts_covered },
+          { icon: <AlertTriangle className="h-6 w-6" />, label: t('home.urgentRequestsStat'), value: stats.data?.urgent_requests }
         ].map((s, i) => (
           <Card key={i} className="p-4">
             <div className="mx-auto w-fit text-primary">{s.icon}</div>
@@ -166,9 +204,50 @@ export function HomePage() {
               {stats.isLoading ? <Skeleton className="h-8 w-16" /> : formatNumber(s.value, lang)}
             </p>
             <p className="text-xs text-gray-500">{s.label}</p>
+            {'delta' in s && s.delta != null && s.delta > 0 ? (
+              <p className="mt-1 text-[11px] font-medium text-green-600">
+                ↑ {formatNumber(s.delta, lang)} {t('home.thisMonth')}
+              </p>
+            ) : null}
           </Card>
         ))}
       </section>
+
+      {(featured.data?.items ?? []).length > 0 ? (
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">{t('home.featuredDonors')}</h2>
+            <Link to="/donors" className="text-sm text-primary hover:underline">
+              {t('common.viewAll')}
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(featured.data?.items ?? []).map((d) => (
+              <Link key={d.id} to={`/donors/${d.id}`} className="block">
+                <Card className="flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-bold text-primary">
+                    {d.name.charAt(0)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 truncate text-sm font-medium">
+                      <span className="truncate">{d.name}</span>
+                      {d.is_verified ? <BadgeCheck className="h-4 w-4 shrink-0 text-green-600" /> : null}
+                    </p>
+                    <p className="truncate text-xs text-gray-500">
+                      {lang === 'bn'
+                        ? [d.upazila_name_bn, d.district_name_bn].filter(Boolean).join(', ')
+                        : [d.upazila_name_en, d.district_name_en].filter(Boolean).join(', ') || '—'}
+                    </p>
+                  </div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">
+                    {d.blood_group}
+                  </span>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section>
         <div className="mb-3 flex items-center justify-between">

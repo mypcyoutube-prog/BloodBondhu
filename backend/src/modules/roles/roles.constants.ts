@@ -1,27 +1,27 @@
 export type RoleName =
-  | 'super_admin'
-  | 'district_leader'
-  | 'district_assistant'
-  | 'upazila_mod'
+  | 'owner'
+  | 'district_moderator'
+  | 'volunteer'
+  | 'upazila_moderator'
   | 'union_mod'
   | 'user';
 
 export type ScopeType = 'country' | 'district' | 'upazila' | 'union';
 
 export const ROLE_RANK: Record<RoleName, number> = {
-  super_admin: 100,
-  district_leader: 80,
-  district_assistant: 60,
-  upazila_mod: 40,
+  owner: 100,
+  district_moderator: 80,
+  volunteer: 60,
+  upazila_moderator: 40,
   union_mod: 20,
   user: 0
 };
 
 export const ROLE_SCOPE: Record<Exclude<RoleName, 'user'>, ScopeType> = {
-  super_admin: 'country',
-  district_leader: 'district',
-  district_assistant: 'district',
-  upazila_mod: 'upazila',
+  owner: 'country',
+  district_moderator: 'district',
+  volunteer: 'district',
+  upazila_moderator: 'upazila',
   union_mod: 'union'
 };
 
@@ -37,12 +37,38 @@ export interface ScopeLocation {
   union_id: number | null;
 }
 
-export const MAX_DISTRICT_ASSISTANTS = Number(process.env.MAX_DISTRICT_ASSISTANTS ?? 3);
-export const MAX_UPAZILA_MODS = Number(process.env.MAX_UPAZILA_MODS ?? 3);
+// Legacy rank/capacity kept so historical volunteer (formerly
+// district_assistant) assignments stay valid. New proposals of this role are
+// closed: volunteers are managed by the volunteers module, and the assignment
+// enum only accepts owner / district_moderator / upazila_moderator / union_mod.
+export const MAX_VOLUNTEERS_PER_DISTRICT = Number(
+  process.env.MAX_DISTRICT_ASSISTANTS ?? 3
+);
+export const MAX_UPAZILA_MODERATORS = Number(
+  process.env.MAX_UPAZILA_MODERATORS ?? process.env.MAX_UPAZILA_MODS ?? 3
+);
 export const MAX_UNION_MODS = Number(process.env.MAX_UNION_MODS ?? 2);
 
 export const ROLE_CAPACITY: Partial<Record<RoleName, number>> = {
-  district_assistant: MAX_DISTRICT_ASSISTANTS,
-  upazila_mod: MAX_UPAZILA_MODS,
+  volunteer: MAX_VOLUNTEERS_PER_DISTRICT,
+  upazila_moderator: MAX_UPAZILA_MODERATORS,
   union_mod: MAX_UNION_MODS
 };
+
+// Roles that can still be proposed through the assignment workflow.
+export const ASSIGNABLE_ROLES = [
+  'owner',
+  'district_moderator',
+  'upazila_moderator',
+  'union_mod'
+] as const satisfies readonly Exclude<RoleName, 'user' | 'volunteer'>[];
+
+export const ASSIGNMENT_ROLE_FILTERS = [
+  'owner',
+  'district_moderator',
+  'volunteer',
+  'upazila_moderator',
+  'union_mod'
+] as const;
+
+export const CURRENT_POLICY_VERSION = '2026-01';

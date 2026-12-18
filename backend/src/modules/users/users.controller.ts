@@ -5,7 +5,9 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import { writeAudit } from '../audit/audit';
 import {
   cancelAccountDeletion,
+  deactivateSelf,
   findSelfUser,
+  reactivateSelf,
   getPublicUser,
   listMyDonations,
   myBadges,
@@ -40,7 +42,7 @@ export const patchAvailability = asyncHandler(async (req: Request, res: Response
 });
 
 export const patchLastDonation = asyncHandler(async (req: Request, res: Response) => {
-  const { date } = req.body as { date: string };
+  const { date, volume_ml } = req.body as { date: string; volume_ml?: number | null };
   if (new Date(date) > new Date(new Date().toDateString())) {
     res.status(422).json({
       success: false,
@@ -48,8 +50,8 @@ export const patchLastDonation = asyncHandler(async (req: Request, res: Response
     });
     return;
   }
-  await poolUpdate(req.user!.id, { last_donation_date: date });
-  ok(res, { last_donation_date: date });
+  await poolUpdate(req.user!.id, { last_donation_date: date, last_donation_volume_ml: volume_ml ?? null });
+  ok(res, { last_donation_date: date, last_donation_volume_ml: volume_ml ?? null });
 });
 
 function poolUpdate(userId: number, fields: Record<string, unknown>): Promise<unknown> {
@@ -86,6 +88,27 @@ export const deleteCancel = asyncHandler(async (req: Request, res: Response) => 
     ip: req.ip ?? null
   });
   ok(res, { cancelled: true });
+});
+
+// Screen 16: temporary self-deactivation. Sessions are revoked; login
+// reactivates the account automatically.
+export const deactivateMe = asyncHandler(async (req: Request, res: Response) => {
+  await deactivateSelf(req.user!.id);
+  await writeAudit({
+    actorId: req.user!.id,
+    action: 'user.deactivated',
+    targetType: 'user',
+    targetId: req.user!.id,
+    details: {},
+    ip: req.ip ?? null
+  });
+  ok(res, { status: 'inactive' });
+});
+
+export const reactivateMe = asyncHandler(async (req: Request, res: Response) => {
+  const reactivated = await reactivateSelf(req.user!.id);
+  await poolUpdate(req.user!.id, { is_available: 1 });
+  ok(res, { status: 'active', reactivated });
 });
 
 export const myDonations = asyncHandler(async (req: Request, res: Response) => {

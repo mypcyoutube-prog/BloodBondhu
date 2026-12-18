@@ -303,7 +303,7 @@ describe('POST /api/v1/auth/forgot-password (email or phone)', () => {
 
 describe('moderator login on any device (2FA removed)', () => {
   const modUser = () => makeUser({ email: 'mod@test.local' });
-  const modRoles = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 1, status: 'active' }];
+  const modRoles = [{ role: 'upazila_moderator', scope_type: 'upazila', scope_id: 1, status: 'active' }];
 
   it('signs in a moderator with just the password on a brand-new device', async () => {
     SETTINGS.sms_gateway_url =

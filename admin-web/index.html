@@ -5,9 +5,97 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex,nofollow" />
     <title>BloodBD Admin</title>
+    <style>
+      /* Screen 01 brand splash (ref 1000807760.png) — shown while the session
+         is restored, before React renders. Exact tokens: bg #FDF9F8,
+         red #D20E1F/#B00D18, navy #152830, faded dot #FCC7C3. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fdf9f8;
+        font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+      }
+      #splash .wordmark {
+        margin-top: 12px;
+        font-size: 24px;
+        font-weight: 800;
+      }
+      #splash .loading {
+        margin-top: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #65666a;
+      }
+      #splash .dots {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+      }
+      #splash .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #fcc7c3;
+        animation: splash-dot-pulse 1.2s ease-in-out infinite;
+      }
+      #splash .dot:first-child {
+        background: #d20e1f;
+      }
+      @keyframes splash-dot-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(0.75);
+          opacity: 0.55;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="splash">
+        <svg width="96" height="110" viewBox="0 0 96 110" aria-hidden="true">
+          <defs>
+            <linearGradient id="splashDrop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#D20E1F" />
+              <stop offset="1" stop-color="#B00D18" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M48 0C58 16 88 38 88 64a40 40 0 1 1-80 0C8 38 38 16 48 0Z"
+            fill="url(#splashDrop)"
+          />
+          <path
+            d="M48 74c-9-7.4-14-13-14-18.6C34 50 38 46 43 46c2.6 0 4.6 1.2 5 3 .4-1.8 2.4-3 5-3 5 0 9 4 9 9.4 0 5.6-5 11.2-14 18.6Z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M22 88c8 8 24 10 34 4"
+            stroke="#FFFFFF"
+            stroke-width="5"
+            stroke-linecap="round"
+            fill="none"
+          />
+        </svg>
+        <div class="wordmark">
+          <span style="color: #d20e1f">রক্ত</span
+          ><span style="color: #152830">বন্ধু</span>
+        </div>
+        <div class="dots">
+          <span class="dot"></span><span class="dot"></span
+          ><span class="dot"></span><span class="dot"></span>
+        </div>
+        <div class="loading">Loading...</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

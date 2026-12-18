@@ -4,7 +4,7 @@ export const proposeAssignmentSchema = z
   .object({
     user_id: z.coerce.number().int().positive().optional(),
     phone: z.string().trim().optional(),
-    role: z.enum(['super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod']),
+    role: z.enum(['owner', 'district_moderator', 'upazila_moderator', 'union_mod']),
     scope_type: z.enum(['country', 'district', 'upazila', 'union']),
     scope_id: z.coerce.number().int().positive().nullish()
   })
@@ -16,7 +16,7 @@ export const proposeAssignmentSchema = z
 export const listAssignmentsSchema = z.object({
   status: z.enum(['pending', 'active', 'rejected', 'removed']).optional(),
   role: z
-    .enum(['super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'])
+    .enum(['owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'])
     .optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20)

@@ -7,7 +7,12 @@ import * as service from './notifications.service';
 export const list = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 20);
-  const { items, total, unread } = await service.listForUser(req.user!.id, page, limit);
+  const unreadOnly = req.query.unread === 'true';
+  const type = typeof req.query.type === 'string' ? req.query.type : undefined;
+  const { items, total, unread } = await service.listForUser(req.user!.id, page, limit, {
+    unread: unreadOnly,
+    type
+  });
   ok(res, { items, page, limit, total }, 200, { unread_count: unread });
 });
 

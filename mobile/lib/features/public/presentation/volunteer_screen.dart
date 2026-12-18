@@ -118,8 +118,9 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                       hintText: '01XXXXXXXXX',
                       border: const OutlineInputBorder(),
                     ),
-                    validator: (v) =>
-                        !PhoneUtils.isValidBdMobile(v ?? '') ? l.errorPhoneInvalid : null,
+                    validator: (v) => !PhoneUtils.isValidBdMobile(v ?? '')
+                        ? l.errorPhoneInvalid
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   _DistrictDropdown(
@@ -159,8 +160,7 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                         ? const SizedBox(
                             height: 22,
                             width: 22,
-                            child:
-                                CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(l.volunteerSubmit),
                   ),
@@ -203,7 +203,7 @@ class _DistrictDropdownState extends ConsumerState<_DistrictDropdown> {
         final items = List.of(snap.data ?? const <District>[]);
         items.sort((a, b) => a.nameBn.compareTo(b.nameBn));
         return DropdownButtonFormField<int>(
-          value: widget.value,
+          initialValue: widget.value,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: widget.label,
@@ -260,7 +260,7 @@ class _UpazilaDropdownState extends ConsumerState<_UpazilaDropdown> {
         final items = List.of(snap.data ?? const <Upazila>[]);
         items.sort((a, b) => a.nameBn.compareTo(b.nameBn));
         return DropdownButtonFormField<int>(
-          value: widget.value,
+          initialValue: widget.value,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: l.upazilaLabel,

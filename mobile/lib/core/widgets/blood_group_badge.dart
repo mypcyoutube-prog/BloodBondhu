@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 
 /*
- * Circular blood-group badge (#D32F2F, white bold text). Hero-tagged
+ * Circular blood-group badge (#D20E1F, white bold text). Hero-tagged
  * so request/donor cards can fly it into detail screens. The urgent
- * variant uses the darker #B71C1C with an emergency icon.
+ * variant uses the darker #B00D18 with an emergency icon.
  */
 class BloodGroupBadge extends StatelessWidget {
   const BloodGroupBadge({
@@ -41,7 +41,8 @@ class BloodGroupBadge extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (urgent) Icon(Icons.emergency, size: size * 0.26, color: Colors.white),
+          if (urgent)
+            Icon(Icons.emergency, size: size * 0.26, color: Colors.white),
           Text(
             group,
             style: TextStyle(

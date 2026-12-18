@@ -18,16 +18,27 @@ export interface NotificationRow extends RowDataPacket {
 export async function listForUser(
   userId: number,
   page: number,
-  limit: number
+  limit: number,
+  filters: { unread?: boolean; type?: string } = {}
 ): Promise<{ items: NotificationRow[]; total: number; unread: number }> {
   const offset = (page - 1) * limit;
+  const where: string[] = ['user_id = ?'];
+  const params: any[] = [userId];
+  if (filters.unread) {
+    where.push('is_read = 0');
+  }
+  if (filters.type) {
+    where.push('type = ?');
+    params.push(filters.type);
+  }
+  const whereSql = where.join(' AND ');
   const [items] = await pool.execute<NotificationRow[]>(
     `SELECT id, type, title, body, ref_type, ref_id, data, is_read, read_at, created_at
        FROM notifications
-      WHERE user_id = ?
+      WHERE ${whereSql}
       ORDER BY created_at DESC, id DESC
       LIMIT ? OFFSET ?`,
-    [userId, limit, offset]
+    [...params, limit, offset] as any[]
   );
   const [counts] = await pool.execute<RowDataPacket[]>(
     `SELECT COUNT(*) AS total,

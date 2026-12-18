@@ -21,6 +21,7 @@ import adminUsersRoutes from './modules/admin/admin.users.routes';
 import requestsRoutes from './modules/requests/requests.routes';
 import moderationRoutes from './modules/requests/moderation.routes';
 import notificationsRoutes from './modules/notifications/notifications.routes';
+import { notificationsAdminRoutes } from './modules/notifications/notifications.admin.routes';
 import broadcastsRoutes from './modules/broadcasts/broadcasts.routes';
 import reportsRoutes from './modules/reports/reports.routes';
 import { userReportRoutes, hospitalReportRoutes } from './modules/reports/reports.routes';
@@ -35,6 +36,7 @@ import {
 import { adminStatsRoutes, publicStatsRoutes } from './modules/stats/stats.routes';
 import settingsRoutes from './modules/settings/settings.routes';
 import publicRoutes from './modules/public/public.routes';
+import { homePublicRoutes, homeAdminRoutes } from './modules/home/home.routes';
 
 export function buildApp(): express.Express {
   const app = express();
@@ -92,6 +94,7 @@ export function buildApp(): express.Express {
   app.use('/api/v1/requests', requestsRoutes);
   app.use('/api/v1/admin', moderationRoutes);
   app.use('/api/v1/notifications', notificationsRoutes);
+  app.use('/api/v1/admin', notificationsAdminRoutes);
   app.use('/api/v1/admin', broadcastsRoutes);
   app.use('/api/v1/admin', reportsRoutes);
   app.use('/api/v1/users', userReportRoutes);
@@ -108,6 +111,8 @@ export function buildApp(): express.Express {
   app.use('/api/v1/public', publicStatsRoutes);
   app.use('/api/v1/public', noticesPublicRoutes);
   app.use('/api/v1/public', publicRoutes);
+  app.use('/api/v1/public', homePublicRoutes);
+  app.use('/api/v1/admin', homeAdminRoutes);
 
   if (env.NODE_ENV !== 'test') {
     app.use(

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ColumnDef } from '@tanstack/react-table';
-import { BadgeCheck, Ban, Undo2, Trash2, Download, Eye, KeyRound } from 'lucide-react';
+import { BadgeCheck, Ban, Undo2, Trash2, Download, Eye, KeyRound, ToggleLeft, ToggleRight } from 'lucide-react';
 
 import {
   useListUsersQuery,
@@ -11,6 +11,7 @@ import {
   useUnsuspendUserMutation,
   useRequestUserDeleteMutation,
   useTemporaryPasswordMutation,
+  useSetAvailabilityMutation,
   type AdminUserRow,
 } from '@/api/usersApi';
 import { DataTable } from '@/components/DataTable';
@@ -52,6 +53,7 @@ export function UsersPage() {
   const [unsuspend] = useUnsuspendUserMutation();
   const [requestDelete] = useRequestUserDeleteMutation();
   const [tempPassword] = useTemporaryPasswordMutation();
+  const [setAvailability] = useSetAvailabilityMutation();
 
   const columns: ColumnDef<AdminUserRow, unknown>[] = [
     { id: 'name', header: t('common.name'), cell: ({ row }) => row.original.name },
@@ -111,6 +113,21 @@ export function UsersPage() {
             <PermissionGate can="requestDelete">
               <Button variant="ghost" size="icon" aria-label={t('users.requestRemoval')} onClick={() => setDeleteTarget(u)}>
                 <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </PermissionGate>
+            <PermissionGate can="overrideAvailability">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={u.is_available ? t('users.makeUnavailable') : t('users.makeAvailable')}
+                title={u.is_available ? t('users.makeUnavailable') : t('users.makeAvailable')}
+                onClick={() => setAvailability({ id: u.id, is_available: !u.is_available })}
+              >
+                {u.is_available ? (
+                  <ToggleRight className="h-4 w-4 text-green-600" />
+                ) : (
+                  <ToggleLeft className="h-4 w-4 text-muted-foreground" />
+                )}
               </Button>
             </PermissionGate>
             <PermissionGate can="resetUserPassword">

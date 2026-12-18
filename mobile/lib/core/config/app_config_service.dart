@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../theme/colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -112,7 +114,7 @@ class MaintenanceScreen extends StatelessWidget {
                 Icon(
                   maintenance ? Icons.engineering : Icons.system_update,
                   size: 64,
-                  color: const Color(0xFFC62828),
+                  color: AppColors.brand,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -158,7 +160,8 @@ VoidCallback? appGateRetry;
 /// available. [removed] switches to the removed-account wording; it is set
 /// either from the session user or by the Dio 403 interceptor gate.
 class SuspendedScreen extends ConsumerWidget {
-  const SuspendedScreen({super.key, this.reason, this.appealContact, this.removed = false});
+  const SuspendedScreen(
+      {super.key, this.reason, this.appealContact, this.removed = false});
 
   final String? reason;
   final String? appealContact;
@@ -179,7 +182,7 @@ class SuspendedScreen extends ConsumerWidget {
                 Icon(
                   removed ? Icons.person_off : Icons.block,
                   size: 64,
-                  color: const Color(0xFFC62828),
+                  color: AppColors.brand,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -202,8 +205,7 @@ class SuspendedScreen extends ConsumerWidget {
                   Text(
                     appealContact!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 12, color: Colors.black54),
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
                 const SizedBox(height: 24),

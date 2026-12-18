@@ -10,6 +10,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/blood_group_selector.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/step_indicator.dart';
 import '../../location/data/location_models.dart';
 import '../../location/data/location_repository.dart';
 import '../../location/presentation/location_picker_sheet.dart';
@@ -35,10 +36,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordConfirmController = TextEditingController();
+  final _villageWardController = TextEditingController();
+  final _healthNotesController = TextEditingController();
   final _pageController = PageController();
   int _step = 0;
   bool _submitting = false;
   String? _serverErrorKey;
+  String? _stepErrorKey;
 
   late final int _totalSteps = widget.passwordMode ? 6 : 5;
 
@@ -56,6 +60,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
+    _villageWardController.dispose();
+    _healthNotesController.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -65,7 +71,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // step 0 (credentials) lines up directly.
     final formStep = _form.passwordMode ? _step : _step + 1;
     if (!_form.validateStep(formStep)) {
-      setState(() {});
+      setState(() => _stepErrorKey = _stepErrorFor(formStep));
       return;
     }
     if (_step < _totalSteps - 1) {
@@ -74,10 +80,37 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       setState(() {
         _step += 1;
         _serverErrorKey = null;
+        _stepErrorKey = null;
       });
       return;
     }
     await _submit();
+  }
+
+  String? _stepErrorFor(int formStep) {
+    switch (formStep) {
+      case 2:
+        return 'errorSelectBloodGroup';
+      case 3:
+        return 'errorSelectLocation';
+      case 4:
+        if (_form.weightError == null &&
+            !_form.neverDonated &&
+            _form.lastDonationDate == null) {
+          return 'errorLastDonationRequired';
+        }
+        return null;
+      case 5:
+        return 'errorConsentRequired';
+      default:
+        return null;
+    }
+  }
+
+  void _clearStepError() {
+    if (_stepErrorKey != null) {
+      setState(() => _stepErrorKey = null);
+    }
   }
 
   void _back() {
@@ -94,7 +127,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() => _submitting = true);
     final l = AppLocalizations.of(context)!;
     try {
-      await ref.read(authControllerProvider.notifier).register(_form.toPayload());
+      await ref
+          .read(authControllerProvider.notifier)
+          .register(_form.toPayload());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l.registrationSuccess)),
@@ -138,7 +173,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       lastDate: now,
     );
     if (picked != null) {
-      setState(() => _form.lastDonationDate = picked);
+      setState(() {
+        _form.lastDonationDate = picked;
+        _clearStepError();
+      });
     }
   }
 
@@ -152,7 +190,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       nameEnOf: (d) => d.nameEn,
     );
     if (result != null) {
-      setState(() => _form.selectDistrict(result));
+      setState(() {
+        _form.selectDistrict(result);
+        _clearStepError();
+      });
     }
   }
 
@@ -168,7 +209,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       nameEnOf: (u) => u.nameEn,
     );
     if (result != null) {
-      setState(() => _form.selectUpazila(result));
+      setState(() {
+        _form.selectUpazila(result);
+        _clearStepError();
+      });
     }
   }
 
@@ -199,23 +243,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: (_step + 1) / _totalSteps,
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  l.stepOf(_step + 1, _totalSteps),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: StepIndicator(current: _step, labels: _stepLabels(l)),
           ),
           Expanded(
             child: PageView(
@@ -245,6 +274,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         style: const TextStyle(color: AppColors.danger),
                       ),
                     ),
+                  if (_stepErrorKey != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _mapError(l, _stepErrorKey!),
+                        style: const TextStyle(color: AppColors.danger),
+                      ),
+                    ),
                   SizedBox(
                     width: double.infinity,
                     child: PrimaryButton(
@@ -253,6 +290,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       onPressed: _submitting ? null : _next,
                     ),
                   ),
+                  if (_step > 0) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _submitting ? null : _back,
+                        child: Text(l.prevStep),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -306,7 +353,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           obscureText: true,
           errorText: _form.passwordError == 'errorPasswordShort'
               ? l.errorPasswordShort
-              : null,
+              : _form.passwordError == 'errorPasswordWeak'
+                  ? l.errorPasswordWeak
+                  : null,
           onChanged: (v) => _form.password = v,
         ),
         const SizedBox(height: 16),
@@ -362,8 +411,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             DropdownMenuItem(value: 'female', child: Text(l.genderFemale)),
             DropdownMenuItem(value: 'other', child: Text(l.genderOther)),
           ],
-          onChanged: (v) => setState(() => _form.gender = v),
+          onChanged: (v) => setState(() {
+            _form.gender = v;
+            _form.genderError = null;
+          }),
         ),
+        if (_form.genderError != null)
+          Text(l.errorGenderRequired,
+              style: const TextStyle(color: AppColors.danger)),
         const SizedBox(height: 16),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -392,7 +447,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         const SizedBox(height: 16),
         BloodGroupSelector(
           selected: _form.bloodGroup,
-          onSelected: (g) => setState(() => _form.bloodGroup = g),
+          onSelected: (g) => setState(() {
+            _form.bloodGroup = g;
+            _clearStepError();
+          }),
         ),
       ],
     );
@@ -427,6 +485,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           trailing: const Icon(Icons.chevron_right),
           onTap: _form.upazila == null ? null : _pickUnion,
         ),
+        const SizedBox(height: 8),
+        AppTextField(
+          controller: _villageWardController,
+          label: l.regVillageWard,
+          onChanged: (v) => _form.villageWard = v,
+        ),
       ],
     );
   }
@@ -449,14 +513,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           title: Text(l.neverDonated),
           value: true,
           groupValue: _form.neverDonated,
-          onChanged: (v) => setState(() => _form.neverDonated = v ?? true),
+          onChanged: (v) => setState(() {
+            _form.neverDonated = v ?? true;
+            _clearStepError();
+          }),
         ),
         RadioListTile<bool>(
           contentPadding: EdgeInsets.zero,
           title: Text(l.lastDonationQuestion),
           value: false,
           groupValue: _form.neverDonated,
-          onChanged: (v) => setState(() => _form.neverDonated = v ?? true),
+          onChanged: (v) => setState(() {
+            _form.neverDonated = v ?? true;
+            _clearStepError();
+          }),
         ),
         if (!_form.neverDonated)
           ListTile(
@@ -479,6 +549,51 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (v) => _form.weightKg = v,
+        ),
+        if (!_form.neverDonated) ...[
+          const SizedBox(height: 12),
+          Text(l.regVolumeLabel, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final ml in const [350, 450])
+                ChoiceChip(
+                  label: Text('$ml'),
+                  selected: _form.donationVolumeMl == ml,
+                  onSelected: (v) =>
+                      setState(() => _form.donationVolumeMl = v ? ml : null),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        AppTextField(
+          controller: _healthNotesController,
+          label: l.regHealthNotes,
+          maxLength: 500,
+          onChanged: (v) => _form.healthNotes = v,
+        ),
+        const SizedBox(height: 8),
+        Text(l.regExercisesLabel,
+            style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(
+              label: Text(l.answerYes),
+              selected: _form.exercisesRegularly == true,
+              onSelected: (_) =>
+                  setState(() => _form.exercisesRegularly = true),
+            ),
+            ChoiceChip(
+              label: Text(l.answerNo),
+              selected: _form.exercisesRegularly == false,
+              onSelected: (_) =>
+                  setState(() => _form.exercisesRegularly = false),
+            ),
+          ],
         ),
       ],
     );
@@ -507,8 +622,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
           ),
           value: _form.consentPrivacy,
-          onChanged: (v) =>
-              setState(() => _form.consentPrivacy = v ?? false),
+          onChanged: (v) => setState(() {
+            _form.consentPrivacy = v ?? false;
+            _clearStepError();
+          }),
         ),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
@@ -536,6 +653,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ],
     );
   }
+
+  List<String> _stepLabels(AppLocalizations l) {
+    if (!widget.passwordMode) {
+      return [
+        l.regStepName,
+        l.regStepBlood,
+        l.regStepLocation,
+        l.regStepDonation,
+        l.regStepConsent
+      ];
+    }
+    return [
+      l.regStepCredentials,
+      l.regStepName,
+      l.regStepBlood,
+      l.regStepLocation,
+      l.regStepDonation,
+      l.regStepConsent,
+    ];
+  }
 }
 
 String _mapError(AppLocalizations l, String? key) {
@@ -558,6 +695,14 @@ String _mapError(AppLocalizations l, String? key) {
       return l.errorNetwork;
     case 'errorUnknown':
       return l.errorUnknown;
+    case 'errorSelectBloodGroup':
+      return l.errorSelectBloodGroup;
+    case 'errorSelectLocation':
+      return l.errorSelectLocation;
+    case 'errorLastDonationRequired':
+      return l.errorLastDonationRequired;
+    case 'errorConsentRequired':
+      return l.errorConsentRequired;
     default:
       return l.errorGeneric;
   }

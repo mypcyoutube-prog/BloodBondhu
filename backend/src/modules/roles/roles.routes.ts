@@ -16,7 +16,7 @@ const router = Router();
 router.post(
   '/assignments',
   authenticate,
-  requireRole('super_admin', 'district_leader', 'upazila_mod'),
+  requireRole('owner', 'district_moderator', 'upazila_moderator'),
   validate(proposeAssignmentSchema),
   ctrl.propose
 );
@@ -24,7 +24,7 @@ router.post(
 router.get(
   '/assignments',
   authenticate,
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(listAssignmentsSchema, 'query'),
   ctrl.list
 );
@@ -51,7 +51,7 @@ router.post(
 router.post(
   '/assignments/:id/remove',
   authenticate,
-  requireRole('super_admin', 'district_leader', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'upazila_moderator', 'union_mod'),
   validate(idParamSchema, 'params'),
   validate(removeSchema),
   ctrl.remove
@@ -60,7 +60,7 @@ router.post(
 router.get(
   '/users/search-candidates',
   authenticate,
-  requireRole('super_admin', 'district_leader', 'upazila_mod'),
+  requireRole('owner', 'district_moderator', 'upazila_moderator'),
   ctrl.searchCandidates
 );
 

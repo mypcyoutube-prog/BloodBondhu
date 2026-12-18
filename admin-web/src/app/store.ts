@@ -11,6 +11,8 @@ import { broadcastsApi } from '@/api/broadcastsApi';
 import { eventsApi } from '@/api/eventsApi';
 import { noticesApi } from '@/api/noticesApi';
 import { hospitalsApi } from '@/api/hospitalsApi';
+import { homeContentApi } from '@/api/homeContentApi';
+import { notificationsAdminApi } from '@/api/notificationsAdminApi';
 import { auditApi } from '@/api/auditApi';
 import { settingsApi } from '@/api/settingsApi';
 import { locationsApi } from '@/api/locationsApi';
@@ -27,6 +29,8 @@ const apiReducers = {
   [eventsApi.reducerPath]: eventsApi.reducer,
   [noticesApi.reducerPath]: noticesApi.reducer,
   [hospitalsApi.reducerPath]: hospitalsApi.reducer,
+  [homeContentApi.reducerPath]: homeContentApi.reducer,
+  [notificationsAdminApi.reducerPath]: notificationsAdminApi.reducer,
   [auditApi.reducerPath]: auditApi.reducer,
   [settingsApi.reducerPath]: settingsApi.reducer,
   [locationsApi.reducerPath]: locationsApi.reducer,
@@ -44,6 +48,8 @@ const apiMiddleware = [
   eventsApi.middleware,
   noticesApi.middleware,
   hospitalsApi.middleware,
+  homeContentApi.middleware,
+  notificationsAdminApi.middleware,
   auditApi.middleware,
   settingsApi.middleware,
   locationsApi.middleware,

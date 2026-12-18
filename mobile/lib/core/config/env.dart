@@ -14,8 +14,8 @@ class Env {
   );
 
   static void init(AppFlavor flavor) {
-    final defined = const String.fromEnvironment('API_BASE_URL');
-    final fallback =
+    const defined = String.fromEnvironment('API_BASE_URL');
+    const fallback =
         kIsWeb ? 'http://localhost:4000/api/v1' : 'http://10.0.2.2:4000/api/v1';
     instance = Env._(
       flavor: flavor,

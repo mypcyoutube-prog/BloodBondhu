@@ -195,18 +195,18 @@ export function AppointmentsPage() {
 }
 
 const PROPOSABLE: Record<string, { role: string; labelKey: string }[]> = {
-  super_admin: [
-    { role: 'district_leader', labelKey: 'role.district_leader' },
-    { role: 'district_assistant', labelKey: 'role.district_assistant' },
-    { role: 'upazila_mod', labelKey: 'role.upazila_mod' },
+  owner: [
+    { role: 'district_moderator', labelKey: 'role.district_moderator' },
+    { role: 'volunteer', labelKey: 'role.volunteer' },
+    { role: 'upazila_moderator', labelKey: 'role.upazila_moderator' },
     { role: 'union_mod', labelKey: 'role.union_mod' },
   ],
-  district_leader: [
-    { role: 'district_assistant', labelKey: 'role.district_assistant' },
-    { role: 'upazila_mod', labelKey: 'role.upazila_mod' },
+  district_moderator: [
+    { role: 'volunteer', labelKey: 'role.volunteer' },
+    { role: 'upazila_moderator', labelKey: 'role.upazila_moderator' },
   ],
-  upazila_mod: [{ role: 'union_mod', labelKey: 'role.union_mod' }],
-  district_assistant: [],
+  upazila_moderator: [{ role: 'union_mod', labelKey: 'role.union_mod' }],
+  volunteer: [],
   union_mod: [],
 };
 
@@ -240,9 +240,9 @@ function ProposeDialog({ open, onClose }: { open: boolean; onClose: () => void }
     setError(null);
     if (!userId || !newRole) return;
     const scope_type =
-      newRole === 'district_leader' || newRole === 'district_assistant'
+      newRole === 'district_moderator' || newRole === 'volunteer'
         ? 'district'
-        : newRole === 'upazila_mod'
+        : newRole === 'upazila_moderator'
           ? 'upazila'
           : 'union';
     const scope_id = scope_type === 'district' ? districtId : scope_type === 'upazila' ? upazilaId : unionId;

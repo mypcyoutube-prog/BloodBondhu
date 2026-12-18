@@ -26,3 +26,50 @@ if (!existing || typeof existing.getItem !== 'function') {
     writable: true,
   });
 }
+
+// vitest's jsdom environment replaces globalThis.AbortController with jsdom's
+// implementation, whose signals fail the brand check of Node's undici Request
+// on newer Node versions. fetch is stubbed in these tests anyway, so replace
+// Request with a plain holder that accepts any signal and exposes what
+// fetchBaseQuery and the test fetch handlers use (url, method, body, headers).
+class TestRequest {
+  readonly url: string;
+  readonly method: string;
+  readonly headers: Headers;
+  readonly signal: AbortSignal | null;
+  private readonly rawBody: unknown;
+
+  constructor(
+    input: RequestInfo | URL,
+    init?: { method?: string; headers?: Headers; body?: unknown; signal?: AbortSignal }
+  ) {
+    this.url = typeof input === 'string' ? input : String(input);
+    this.method = (init?.method ?? 'GET').toUpperCase();
+    this.headers = init?.headers ?? new Headers();
+    this.signal = init?.signal ?? null;
+    this.rawBody = init?.body;
+  }
+
+  get body(): unknown {
+    return this.rawBody ?? null;
+  }
+
+  clone(): TestRequest {
+    return new TestRequest(this.url, {
+      method: this.method,
+      headers: this.headers,
+      body: this.rawBody,
+      signal: this.signal ?? undefined,
+    });
+  }
+
+  async json(): Promise<unknown> {
+    return typeof this.rawBody === 'string' ? JSON.parse(this.rawBody) : null;
+  }
+
+  async text(): Promise<string> {
+    return typeof this.rawBody === 'string' ? this.rawBody : '';
+  }
+}
+
+globalThis.Request = TestRequest as unknown as typeof Request;

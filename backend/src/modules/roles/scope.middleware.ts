@@ -24,7 +24,7 @@ export const requireRole =
     next();
   });
 
-export const requireSuperAdmin = requireRole('super_admin');
+export const requireSuperAdmin = requireRole('owner');
 
 export const requireScope =
   (getLocation: (req: Request) => Partial<ScopeLocation>) =>

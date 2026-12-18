@@ -21,6 +21,9 @@ export interface SelfUserRow extends RowDataPacket {
   birth_date: string;
   photo_url: string | null;
   address_line: string | null;
+  village_ward: string | null;
+  health_notes: string | null;
+  exercises_regularly: number | null;
   weight_kg: number | null;
   is_diabetic: number | null;
   is_hypertensive: number | null;
@@ -29,6 +32,7 @@ export interface SelfUserRow extends RowDataPacket {
   upazila_id: number;
   union_id: number | null;
   last_donation_date: string | null;
+  last_donation_volume_ml: number | null;
   is_available: number;
   is_verified: number;
   status: 'active' | 'suspended' | 'removed';
@@ -41,8 +45,10 @@ export interface SelfUserRow extends RowDataPacket {
 }
 
 const SELF_COLUMNS = `id, phone, name, blood_group, gender, birth_date, photo_url, address_line,
+  village_ward, health_notes, exercises_regularly,
   weight_kg, is_diabetic, is_hypertensive, language, district_id, upazila_id, union_id,
-  last_donation_date, is_available, is_verified, status, consent_donor_listing, consent_contact,
+  last_donation_date, last_donation_volume_ml, is_available, is_verified, status,
+  consent_donor_listing, consent_contact,
   consent_notifications, deletion_requested_at, created_at,
   (password_hash IS NOT NULL) AS has_password`;
 
@@ -234,7 +240,7 @@ export async function publicRequestDeletion(rawPhone: string): Promise<{ sent: b
   } catch (err) {
     if (err instanceof AppError && err.code === 'sms_not_configured') {
       // Defined fallback when otp delivery is unavailable: support /
-      // admin-assisted deletion via the super_admin delete-requests queue.
+      // admin-assisted deletion via the owner delete-requests queue.
       throw new AppError(
         503,
         'deletion_contact_support',

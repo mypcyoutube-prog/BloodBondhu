@@ -52,10 +52,10 @@ const UPAZILA = { id: 110, phone: '+8801711111110', name: 'Upazila Mod', status:
 const UNION_MOD = { id: 130, phone: '+8801733333333', name: 'Union Mod', status: 'active', deleted_at: null };
 const SUPER = { id: 1, phone: '+8801700000000', name: 'Owner Admin', status: 'active', deleted_at: null };
 
-const LEADER_ROLES: RoleSnapshot[] = [{ role: 'district_leader', scope_type: 'district', scope_id: 3 }];
-const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 400 }];
+const LEADER_ROLES: RoleSnapshot[] = [{ role: 'district_moderator', scope_type: 'district', scope_id: 3 }];
+const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400 }];
 const UNION_ROLES: RoleSnapshot[] = [{ role: 'union_mod', scope_type: 'union', scope_id: 900 }];
-const SUPER_ROLES: RoleSnapshot[] = [{ role: 'super_admin', scope_type: 'country', scope_id: null }];
+const SUPER_ROLES: RoleSnapshot[] = [{ role: 'owner', scope_type: 'country', scope_id: null }];
 
 function rolesFor(userId: number): RoleSnapshot[] {
   if (userId === 1) return SUPER_ROLES;
@@ -189,7 +189,7 @@ describe('request lifecycle', () => {
     mockWith((sql, values) => {
       if (sql.includes('SELECT status FROM users WHERE id = ?')) return rows([{ status: 'active' }]);
       if (sql.includes('SELECT id FROM upazilas WHERE id = ? AND district_id = ?')) return rows([{ id: 400 }]);
-      if (sql.includes("role = 'super_admin'")) return rows([]);
+      if (sql.includes("role = 'owner'")) return rows([]);
       if (sql.includes('created_at >= CURDATE()')) return rows([{ c: 3 }]);
       return rows([]);
     });
@@ -277,7 +277,7 @@ describe('moderation and delete queue', () => {
   });
 
   it.each([100, 110, 130])(
-    'non-super_admin user %i gets 403 on delete approve, reject and purge',
+    'non-owner user %i gets 403 on delete approve, reject and purge',
     async (userId) => {
       const app = buildApp();
       mockWith(() => rows([]));
@@ -301,7 +301,7 @@ describe('moderation and delete queue', () => {
     }
   );
 
-  it('super_admin approves a pending delete request (soft delete)', async () => {
+  it('owner approves a pending delete request (soft delete)', async () => {
     const app = buildApp();
     mockWith(() => rows([]));
     mockWith((sql) => {
@@ -326,7 +326,7 @@ describe('moderation and delete queue', () => {
     expect(softDelete?.[1]).toEqual([77]);
   });
 
-  it('super_admin rejects a delete request and the request returns to active', async () => {
+  it('owner rejects a delete request and the request returns to active', async () => {
     const app = buildApp();
     mockWith(() => rows([]));
     mockWith((sql) => {

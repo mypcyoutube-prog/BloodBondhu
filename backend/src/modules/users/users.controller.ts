@@ -40,7 +40,7 @@ export const patchAvailability = asyncHandler(async (req: Request, res: Response
 });
 
 export const patchLastDonation = asyncHandler(async (req: Request, res: Response) => {
-  const { date } = req.body as { date: string };
+  const { date, volume_ml } = req.body as { date: string; volume_ml?: number | null };
   if (new Date(date) > new Date(new Date().toDateString())) {
     res.status(422).json({
       success: false,
@@ -48,8 +48,8 @@ export const patchLastDonation = asyncHandler(async (req: Request, res: Response
     });
     return;
   }
-  await poolUpdate(req.user!.id, { last_donation_date: date });
-  ok(res, { last_donation_date: date });
+  await poolUpdate(req.user!.id, { last_donation_date: date, last_donation_volume_ml: volume_ml ?? null });
+  ok(res, { last_donation_date: date, last_donation_volume_ml: volume_ml ?? null });
 });
 
 function poolUpdate(userId: number, fields: Record<string, unknown>): Promise<unknown> {

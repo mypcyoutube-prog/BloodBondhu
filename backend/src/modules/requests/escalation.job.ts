@@ -14,7 +14,7 @@ async function moderatorIdsForArea(
 ): Promise<number[]> {
   const [rows] = await pool.execute<RowDataPacket[]>(
     `SELECT DISTINCT user_id FROM role_assignments
-      WHERE status = 'active' AND scope_type = ? AND scope_id = ? AND role IN ('upazila_mod', 'district_leader', 'district_assistant')`,
+      WHERE status = 'active' AND scope_type = ? AND scope_id = ? AND role IN ('upazila_moderator', 'district_moderator', 'volunteer')`,
     [scopeType, scopeId]
   );
   return rows.map((r) => Number(r.user_id));

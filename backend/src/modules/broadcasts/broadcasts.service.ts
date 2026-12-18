@@ -26,10 +26,10 @@ export interface BroadcastRow extends RowDataPacket {
 }
 
 const AUDIENCE_ROLE_MAX: Record<string, Array<BroadcastRow['audience']>> = {
-  super_admin: ['country', 'district', 'upazila', 'union'],
-  district_leader: ['district', 'upazila', 'union'],
-  district_assistant: ['district', 'upazila', 'union'],
-  upazila_mod: ['upazila', 'union'],
+  owner: ['country', 'district', 'upazila', 'union'],
+  district_moderator: ['district', 'upazila', 'union'],
+  volunteer: ['district', 'upazila', 'union'],
+  upazila_moderator: ['upazila', 'union'],
   union_mod: ['union']
 };
 
@@ -117,7 +117,7 @@ export async function createBroadcast(
     throw new AppError(429, 'broadcast_limit_reached', `Max ${env.MAX_BROADCASTS_PER_DAY} broadcasts per day`);
   }
 
-  const isSuper = top.role === 'super_admin';
+  const isSuper = top.role === 'owner';
   const needsApproval = env.BROADCAST_NEEDS_APPROVAL === 'true' && !isSuper;
   const status: BroadcastRow['status'] = needsApproval ? 'pending' : 'approved';
 
@@ -151,10 +151,10 @@ function demandScopeId(data: { scope_id?: number | null }): number {
 }
 
 const RANK: Record<string, number> = {
-  super_admin: 100,
-  district_leader: 80,
-  district_assistant: 60,
-  upazila_mod: 40,
+  owner: 100,
+  district_moderator: 80,
+  volunteer: 60,
+  upazila_moderator: 40,
   union_mod: 20,
   user: 0
 };

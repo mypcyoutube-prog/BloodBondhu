@@ -64,14 +64,14 @@ SUPER_ADMIN_NAME=Owner
 cd backend
 npm install
 node database/scripts/migrate.js   # ১৪টি migration
-node database/scripts/seed.js      # লোকেশন, badge, super_admin
+node database/scripts/seed.js      # লোকেশন, badge, owner
 npm run dev                        # http://localhost:4000
 ```
 
 চেক: ব্রাউজারে `http://localhost:4000/api/v1/health` → `{"success":true,...}`
 
 > Firebase ছাড়াই টেস্ট করতে `DEV_AUTH_BYPASS=true` রাখুন (শুধু লোকালে!)।
-> লগইন: `POST /auth/dev-login` দিয়ে `{"phone":"+8801700000000"}` — এই ফোন নম্বরটি super_admin।
+> লগইন: `POST /auth/dev-login` দিয়ে `{"phone":"+8801700000000"}` — এই ফোন নম্বরটি owner।
 
 ### ৪. Admin Panel চালু (টার্মিনাল ২)
 
@@ -142,7 +142,7 @@ production-এ `DEV_AUTH_BYPASS=false` রাখতে হবে।
   composite donor-search index and query tuning. Decision made at Part 2.
 - **Auth:** Firebase Phone Auth (OTP) -> server verifies the Firebase ID token -> our own
   JWT access token (15m) + opaque refresh token (SHA-256 hash stored in DB).
-- **Roles:** super_admin > district_leader > district_assistant > upazila_mod > union_mod > user.
+- **Roles:** owner > district_moderator > district_assistant > upazila_mod > union_mod > user.
   Scope is enforced server-side in every query (Part 4).
 - **JSON envelope:** `{ success, data, error: { code, message } }` on every endpoint.
 

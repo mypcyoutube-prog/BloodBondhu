@@ -324,7 +324,7 @@ export async function requestUserDeletion(
     ip: ip ?? null
   });
 
-  const isSuper = assignments.some((a) => a.role === 'super_admin');
+  const isSuper = assignments.some((a) => a.role === 'owner');
   if (isSuper) {
     await pool.execute(
       "UPDATE users SET status = 'removed', deleted_at = NOW(), is_available = 0, consent_donor_listing = 0 WHERE id = ? AND status <> 'removed'",
@@ -342,7 +342,7 @@ export async function requestUserDeletion(
   }
 
   const [supers] = await pool.execute<RowDataPacket[]>(
-    "SELECT user_id FROM role_assignments WHERE role = 'super_admin' AND status = 'active'"
+    "SELECT user_id FROM role_assignments WHERE role = 'owner' AND status = 'active'"
   );
   await notify(
     supers.map((r) => Number(r.user_id)),
@@ -358,7 +358,7 @@ export async function requestUserDeletion(
 }
 
 /*
- * super_admin-only: sets a temporary password for a user and signs out all
+ * owner-only: sets a temporary password for a user and signs out all
  * their devices. The plaintext password is returned ONCE to the admin and
  * never stored or logged — the audit entry records only the action.
  */
@@ -368,7 +368,7 @@ export async function temporaryPassword(
   ip?: string | null
 ) {
   const assignments = await requireMinRole(actorId, 'union_mod');
-  if (!assignments.some((a) => a.role === 'super_admin')) {
+  if (!assignments.some((a) => a.role === 'owner')) {
     throw new AppError(403, 'forbidden', 'Only the owner can reset a password');
   }
   const target = await loadTargetUser(targetId);

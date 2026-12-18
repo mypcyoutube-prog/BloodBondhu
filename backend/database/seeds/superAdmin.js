@@ -1,4 +1,4 @@
-/* Super admin seed: creates the first super_admin from env vars.
+/* Super admin seed: creates the first owner from env vars.
    Required: SUPER_ADMIN_PHONE (+8801XXXXXXXXX). Optional: SUPER_ADMIN_NAME,
    SUPER_ADMIN_PASSWORD (min 8 chars) for phone+password admin login.
    Never hard-code a real phone number here. Safe to re-run. */
@@ -42,7 +42,7 @@ async function seedSuperAdmin(conn) {
 
   const [[existing]] = await conn.query(
     `SELECT id FROM role_assignments
-      WHERE user_id = ? AND role = 'super_admin' AND scope_type = 'country' LIMIT 1`,
+      WHERE user_id = ? AND role = 'owner' AND scope_type = 'country' LIMIT 1`,
     [user.id]
   );
 
@@ -50,17 +50,17 @@ async function seedSuperAdmin(conn) {
     await conn.query(
       `INSERT INTO role_assignments
          (user_id, role, scope_type, scope_id, status, proposed_by, approved_by, reviewed_at)
-       VALUES (?, 'super_admin', 'country', NULL, 'active', ?, ?, NOW())`,
+       VALUES (?, 'owner', 'country', NULL, 'active', ?, ?, NOW())`,
       [user.id, user.id, user.id]
     );
-    console.log(`superAdmin seed: user #${user.id} (${phone}) is now super_admin`);
+    console.log(`superAdmin seed: user #${user.id} (${phone}) is now owner`);
   } else {
     await conn.query(
       `UPDATE role_assignments SET status = 'active', approved_by = ?, reviewed_at = NOW()
         WHERE id = ?`,
       [user.id, existing.id]
     );
-    console.log(`superAdmin seed: user #${user.id} already has the super_admin role (kept active)`);
+    console.log(`superAdmin seed: user #${user.id} already has the owner role (kept active)`);
   }
 
   const password = process.env.SUPER_ADMIN_PASSWORD;

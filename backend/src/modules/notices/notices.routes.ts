@@ -17,10 +17,10 @@ import {
 } from './notices.schema';
 
 const MODERATOR_ROLES = [
-  'super_admin',
-  'district_leader',
-  'district_assistant',
-  'upazila_mod',
+  'owner',
+  'district_moderator',
+  'volunteer',
+  'upazila_moderator',
   'union_mod'
 ] as const;
 
@@ -77,14 +77,14 @@ adminRouter.post('/notices/:id/hide', requireRole(...MODERATOR_ROLES), noticesLi
 adminRouter.post('/notices/:id/restore', requireRole(...MODERATOR_ROLES), noticesLimiter, validate(idParamSchema, 'params'), ctrl.restore);
 adminRouter.post(
   '/notices/:id/approve',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator'),
   noticesLimiter,
   validate(idParamSchema, 'params'),
   ctrl.approve
 );
 adminRouter.post(
   '/notices/:id/reject',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator'),
   noticesLimiter,
   validate(idParamSchema, 'params'),
   validate(decisionSchema),

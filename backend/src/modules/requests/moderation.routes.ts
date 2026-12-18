@@ -11,14 +11,14 @@ router.use(authenticate);
 
 router.get(
   '/requests',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(adminListQuerySchema, 'query'),
   ctrl.list
 );
 
 router.post(
   '/requests/:id/hide',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(idParamSchema, 'params'),
   validate(reasonSchema),
   ctrl.hide
@@ -26,14 +26,14 @@ router.post(
 
 router.post(
   '/requests/:id/restore',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(idParamSchema, 'params'),
   ctrl.restore
 );
 
 router.post(
   '/requests/:id/delete-request',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(idParamSchema, 'params'),
   validate(reasonSchema),
   ctrl.createDeleteRequest
@@ -41,7 +41,7 @@ router.post(
 
 router.get(
   '/delete-requests',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   ctrl.listDeleteRequests
 );
 

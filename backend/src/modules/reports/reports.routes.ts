@@ -5,7 +5,7 @@ import { validate } from '../../middleware/validate';
 import * as ctrl from './reports.controller';
 import { idParamSchema, listQuerySchema, reviewSchema, userReportSchema } from './reports.schema';
 
-const MOD_ROLES = ['super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'] as const;
+const MOD_ROLES = ['owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'] as const;
 
 const router = Router();
 

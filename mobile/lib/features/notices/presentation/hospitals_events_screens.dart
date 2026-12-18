@@ -11,6 +11,7 @@ import '../../../core/widgets/offline_banner.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/session/session_controller.dart';
 import '../data/notice_models.dart';
+import '../data/notice_repository.dart';
 import 'notices_providers.dart';
 import 'notices_screen.dart' show dateLabel;
 

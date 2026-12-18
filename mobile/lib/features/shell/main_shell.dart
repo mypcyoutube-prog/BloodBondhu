@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/theme/colors.dart';
 import '../../core/widgets/offline_banner.dart';
 
 class MainShell extends ConsumerStatefulWidget {
@@ -85,30 +86,19 @@ class _MainShellState extends ConsumerState<MainShell> {
       child: OfflineBanner(
         child: Scaffold(
           body: widget.navigationShell,
-          floatingActionButton: FloatingActionButton.large(
-            heroTag: 'sos',
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: Colors.white,
-            onPressed: () => context.push('/request-new?urgent=1'),
-            child: Text(
-              l.tabRequest,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
-              textAlign: TextAlign.center,
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceLight,
+              border: Border(top: BorderSide(color: AppColors.border)),
             ),
-          ),
-          floatingActionButtonLocation:
-              FloatingActionButtonLocation.centerDocked,
-          bottomNavigationBar: BottomAppBar(
-            shape: const CircularNotchedRectangle(),
-            notchMargin: 8,
-            child: Row(
-              children: [
-                for (var i = 0; i < 2; i++)
-                  Expanded(child: _navItem(context, destinations[i], i)),
-                const SizedBox(width: 72),
-                for (var i = 2; i < 4; i++)
-                  Expanded(child: _navItem(context, destinations[i], i)),
-              ],
+            child: SafeArea(
+              top: false,
+              child: Row(
+                children: [
+                  for (var i = 0; i < destinations.length; i++)
+                    Expanded(child: _navItem(context, destinations[i], i)),
+                ],
+              ),
             ),
           ),
         ),
@@ -116,15 +106,47 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
+  /// Screen 11 bottom navigation: four flat items, emerald green active
+  /// icon/label with a small rounded underline indicator.
   Widget _navItem(BuildContext context, NavigationDestination d, int index) {
     final selected = widget.navigationShell.currentIndex == index;
-    return IconButton(
-      tooltip: d.label,
-      onPressed: () => widget.navigationShell.goBranch(
+    final color = selected ? AppColors.primary : AppColors.textSecondary;
+    return InkWell(
+      onTap: () => widget.navigationShell.goBranch(
         index,
         initialLocation: index == widget.navigationShell.currentIndex,
       ),
-      icon: selected ? d.selectedIcon! : d.icon,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: 3,
+            width: 32,
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 4),
+          IconTheme.merge(
+            data: IconThemeData(color: color, size: 24),
+            child: selected ? d.selectedIcon! : d.icon,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            d.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+      ),
     );
   }
 }

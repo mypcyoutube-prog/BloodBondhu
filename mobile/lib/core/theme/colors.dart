@@ -55,6 +55,7 @@ class AppColors {
   static const Color blueSoft = Color(0xFFF4F4FC);
   static const Color orangeSoft = Color(0xFFFCF4EC);
   static const Color purpleSoft = Color(0xFFFCECF4);
+  static const Color purple = Color(0xFF8718BF);
 
   /// Light red for links / small red text on dark surfaces (#EF5350
   /// on #121212 is >= 4.5:1; #D20E1F on dark fails contrast).

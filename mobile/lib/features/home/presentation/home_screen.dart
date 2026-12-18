@@ -8,6 +8,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
+import '../../../core/utils/bangla_numerals.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/widgets/blood_drop_logo.dart';
@@ -50,31 +51,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  void _goToRequests() {
-    final ctx = _requestsKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx,
-          duration: const Duration(milliseconds: 400));
-    }
-  }
-
-  void _respond(BuildContext context, BloodRequest request) {
-    final messenger = ScaffoldMessenger.of(context);
-    final l = AppLocalizations.of(context)!;
-    ref.read(requestRepositoryProvider).respond(request.id).then((_) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(l.saved)),
-      );
-    }).catchError((Object e) {
-      if (!mounted) return;
-      final message = e is ApiException
-          ? localizeErrorKey(l, errorKeyFromApi(e))
-          : l.errorGeneric;
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -109,15 +85,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _header(context, l, ref, user?.name),
             _greetingBanner(context, l, ref, user),
             _bannerCarousel(context, l),
-            _actionButtons(context, l),
-            _quickSearch(context, l, bangla),
             if (feed.fromCache) _offlineBanner(l),
             if (mine.isNotEmpty) _myRequestCard(context, l, mine.first),
             const NoticeBannerBar(),
-            const SizedBox(height: 16),
+            _sectionHeader(context, l.homePlatformStats, null),
+            _platformStats(context, l, bangla),
+            _sectionHeader(context, l.homeQuickAccess, null),
+            _quickAccess(context, l, bangla),
             _featuredSection(context, l),
             _sectionHeader(
                 context, l.homeUrgentNear, () => context.push('/requests')),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l.homeUrgentSubtitle,
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12),
+                ),
+              ),
+            ),
             if (feed.loading && feed.items.isEmpty)
               const _SkeletonCard(height: 150)
             else if (feed.error && feed.items.isEmpty)
@@ -130,6 +118,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _urgentEmpty(context, l)
             else
               _urgentCarousel(context, l, urgent),
+            _respondStrip(context, l),
+            const SizedBox(height: 8),
+            _donateCtaStrip(context, l),
             const SizedBox(height: 16),
             const HomeNoticesBlock(),
             const SizedBox(height: 16),
@@ -174,8 +165,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
             ),
             const SizedBox(height: 16),
-            _platformStats(context, l),
-            const SizedBox(height: 8),
             _impactCard(context, l, bangla, user?.lastDonationDate),
             _compatibilityCard(context, l),
             TextButton(
@@ -183,6 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Text(_showMore ? l.homeSeeLess : l.homeSeeMore),
             ),
             if (_showMore) ...[
+              _quickSearch(context, l, bangla),
               _tipsCarousel(context, l),
               _warningCard(context, l),
               _inviteCard(context, l),
@@ -279,6 +269,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _greetingBanner(BuildContext context, AppLocalizations l,
       WidgetRef ref, UserModel? user) {
     final firstName = (user?.name ?? '').trim().split(' ').first;
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? l.homeGreetingMorning
+        : hour < 16
+            ? l.homeGreetingAfternoon
+            : hour < 20
+                ? l.homeGreetingEvening
+                : l.homeGreetingNight;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Container(
@@ -306,8 +304,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   Text(
                     firstName.isEmpty
-                        ? l.homeWelcome
-                        : '${l.homeWelcome}, $firstName! 👋',
+                        ? greeting
+                        : '$greeting, $firstName! 👋',
                     style: const TextStyle(
                       color: AppColors.primaryDark,
                       fontSize: 15,
@@ -364,10 +362,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       loading: () => const SizedBox.shrink(),
       error: (_, __) => const SizedBox.shrink(),
       data: (items) {
-        if (items.isEmpty) return const SizedBox.shrink();
+        final banners = items.isEmpty
+            ? [
+                HomeBanner(
+                  id: 0,
+                  titleBn: l.homeBannerTitle,
+                  titleEn: l.homeBannerTitle,
+                  subtitleBn: l.homeBannerSubtitle,
+                  subtitleEn: l.homeBannerSubtitle,
+                  ctaLabelBn: l.homeBannerCta,
+                  ctaLabelEn: l.homeBannerCta,
+                  linkUrl: '/learn',
+                ),
+              ]
+            : items;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: _BannerSlider(banners: items),
+          child: _BannerSlider(banners: banners),
         );
       },
     );
@@ -483,40 +494,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _actionButtons(BuildContext context, AppLocalizations l) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                minimumSize: const Size.fromHeight(56),
-              ),
-              icon: const Icon(Icons.bloodtype),
-              label: Text(l.homeNeedBlood),
-              onPressed: () => context.push('/request-new?urgent=1'),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                minimumSize: const Size.fromHeight(56),
-              ),
-              icon: const Icon(Icons.favorite_border),
-              label: Text(l.homeWantDonate),
-              onPressed: _goToRequests,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -783,48 +760,200 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _platformStats(BuildContext context, AppLocalizations l) {
+  /// Screen 11 "প্ল্যাটফর্মের পরিসংখ্যান": four tinted cards with colored
+  /// icon circles (red drop / green users / blue emergency / purple heart),
+  /// Bangla numerals and the green monthly trend line where data exists.
+  Widget _platformStats(BuildContext context, AppLocalizations l, bool bangla) {
     final stats = ref.watch(publicStatsProvider);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
       child: stats.when(
-        loading: () => const _SkeletonCard(height: 96),
+        loading: () => const _SkeletonCard(height: 110),
         error: (_, __) => ErrorState(
           message: l.errorNetwork,
           onRetry: () => ref.invalidate(publicStatsProvider),
         ),
-        data: (s) => Row(
+        data: (s) {
+          final lives = s.fulfilledRequests * 3;
+          final cards = [
+            _HomeStatCard(
+              icon: Icons.water_drop,
+              iconBg: AppColors.brandTint,
+              iconColor: AppColors.brand,
+              value: BanglaNumerals.count(s.donors, bangla),
+              label: l.statDonors,
+              trend: s.newDonorsThisMonth > 0
+                  ? l.statTrendMonth(
+                      BanglaNumerals.count(s.newDonorsThisMonth, bangla))
+                  : null,
+            ),
+            _HomeStatCard(
+              icon: Icons.volunteer_activism,
+              iconBg: AppColors.primarySoft,
+              iconColor: AppColors.primary,
+              value: BanglaNumerals.count(s.fulfilledRequests, bangla),
+              label: l.statFulfilled,
+              trend: s.fulfilledRequestsThisMonth > 0
+                  ? l.statTrendMonth(BanglaNumerals.count(
+                      s.fulfilledRequestsThisMonth, bangla))
+                  : null,
+            ),
+            _HomeStatCard(
+              icon: Icons.emergency,
+              iconBg: AppColors.blueSoft,
+              iconColor: AppColors.info,
+              value: BanglaNumerals.count(s.urgentRequests, bangla),
+              label: l.statUrgent,
+            ),
+            _HomeStatCard(
+              icon: Icons.favorite,
+              iconBg: AppColors.purpleSoft,
+              iconColor: AppColors.purple,
+              value: BanglaNumerals.count(lives, bangla),
+              label: l.statLives,
+            ),
+          ];
+          return Row(
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: cards[i]),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Screen 11 "দ্রুত অ্যাক্সেস": 2x4 grid of white tiles with color-coded
+  /// icon circles and two-line Bangla labels.
+  Widget _quickAccess(BuildContext context, AppLocalizations l, bool bangla) {
+    final tiles = [
+      (Icons.water_drop, AppColors.brand, AppColors.brandTint, l.qaGroupCheck,
+          '/learn'),
+      (Icons.person_search, AppColors.primary, AppColors.primarySoft,
+          l.qaFindDonor, '/donors'),
+      (Icons.calendar_month, AppColors.info, AppColors.blueSoft, l.qaCalendar,
+          '/events'),
+      (Icons.menu_book, AppColors.purple, AppColors.purpleSoft, l.qaGuideline,
+          '/learn'),
+      (Icons.health_and_safety, AppColors.warning, AppColors.orangeSoft,
+          l.qaHealthTips, '/learn'),
+      (Icons.emergency, AppColors.brand, AppColors.brandTint, l.qaEmergency,
+          '/request-new?urgent=1'),
+      (Icons.handshake, AppColors.primary, AppColors.primarySoft,
+          l.qaVolunteer, '/volunteer'),
+      (Icons.share, AppColors.info, AppColors.blueSoft, l.qaShare, null),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: GridView.count(
+        crossAxisCount: 4,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.82,
+        children: [
+          for (final (icon, color, tint, label, route) in tiles)
+            _QuickAccessTile(
+              icon: icon,
+              color: color,
+              tint: tint,
+              label: label,
+              onTap: () {
+                if (route != null) {
+                  context.push(route);
+                } else {
+                  Share.share(l.homeInviteBody);
+                }
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Screen 11 mint strip under the urgent list: "রক্তদাতা হিসেবে সাড়া দিন →".
+  Widget _respondStrip(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: InkWell(
+        onTap: () => context.push('/requests'),
+        borderRadius: BorderRadius.circular(AppColors.r12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppColors.mintSoft,
+            borderRadius: BorderRadius.circular(AppColors.r12),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.homeRespondCta,
+                  style: const TextStyle(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const Icon(Icons.arrow_forward,
+                  color: AppColors.primary, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Screen 11 pink CTA strip: donor call-to-action with the red
+  /// "এখনই রক্তদান করুন" button.
+  Widget _donateCtaStrip(BuildContext context, AppLocalizations l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.brandTint,
+          borderRadius: BorderRadius.circular(AppColors.r16),
+        ),
+        child: Row(
           children: [
             Expanded(
-              child: StatsTile(
-                icon: Icons.people_outline,
-                value: s.donors,
-                label: l.statDonors,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.homeDonateBannerTitle,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.homeDonateBannerSubtitle,
+                    style: const TextStyle(
+                        color: AppColors.textSecondary, fontSize: 11),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: StatsTile(
-                icon: Icons.volunteer_activism_outlined,
-                value: s.fulfilledRequests,
-                label: l.statFulfilled,
+            const SizedBox(width: 12),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.brand,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: StatsTile(
-                icon: Icons.map_outlined,
-                value: s.districtsCovered,
-                label: l.statDistricts,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: StatsTile(
-                icon: Icons.emergency_outlined,
-                value: s.urgentRequests,
-                label: l.statUrgent,
-              ),
+              onPressed: () => context.push('/request-new'),
+              child: Text(l.homeDonateNow,
+                  style: const TextStyle(fontSize: 12)),
             ),
           ],
         ),
@@ -1254,6 +1383,139 @@ class _BannerSliderState extends State<_BannerSlider> {
             ],
           ),
       ],
+    );
+  }
+}
+
+/// Screen 11 platform-stat card: white card with a colored icon circle,
+/// Bangla-numeral value, label and the green monthly trend line.
+class _HomeStatCard extends StatelessWidget {
+  const _HomeStatCard({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.value,
+    required this.label,
+    this.trend,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String value;
+  final String label;
+  final String? trend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(AppColors.r12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+            child: Icon(icon, color: iconColor, size: 18),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: AppColors.textSecondary, fontSize: 9),
+          ),
+          if (trend != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              trend!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w600),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Screen 11 quick-access tile: white tile with hairline border, color-coded
+/// icon circle and a two-line label.
+class _QuickAccessTile extends StatelessWidget {
+  const _QuickAccessTile({
+    required this.icon,
+    required this.color,
+    required this.tint,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color tint;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppColors.r12),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(AppColors.r12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  color: AppColors.textBody,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

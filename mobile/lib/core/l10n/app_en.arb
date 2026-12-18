@@ -172,7 +172,7 @@
   "noRequests": "No requests right now",
   "noRequestsSubtitle": "Good news - no one needs blood in your area",
   "statDonors": "Total donors",
-  "statFulfilled": "Fulfilled requests",
+  "statFulfilled": "Successful donations",
   "statDistricts": "Districts covered",
   "areaFilter": "Area",
   "urgentOnly": "Urgent only",
@@ -640,7 +640,7 @@
   "authGoogleContinue": "Continue with Google",
   "authGoogleUnavailable": "Google sign-in is being configured. Please use phone or email for now.",
   "homeFeatured": "Featured donors",
-  "statUrgent": "Urgent requests",
+  "statUrgent": "Urgent needs",
   "notificationsAll": "All",
   "notificationsUnread": "Unread",
   "notificationsCatGeneral": "General",
@@ -658,7 +658,38 @@
   "notificationsFooter": "Stay alert, stay safe. Donating blood is not just a donation — it saves a life.",
   "appTagline": "To save a life, stand beside",
   "homeWelcome": "Welcome",
-  "homeWelcomeSubtitle": "One donation of yours can save another life. Welcome aboard!",
+  "homeWelcomeSubtitle": "Your one donation can bring new hope to another life.",
   "appBrandName": "রক্তবন্ধু",
-  "homeSlogan": "রক্ত দিন, জীবন বাঁচান"
+  "homeSlogan": "Donate blood, save lives",
+  "homeBannerTitle": "One drop of blood can save a life",
+  "homeBannerSubtitle": "Your one donation can bring back a smile.",
+  "homeBannerCta": "Donate blood",
+  "homePlatformStats": "Platform statistics",
+  "homeQuickAccess": "Quick access",
+  "homeUrgentSubtitle": "These patients need donors right now",
+  "homeRespondCta": "Respond as a donor",
+  "homeDonateBannerTitle": "You can be a donor!",
+  "homeDonateBannerSubtitle": "One drop of blood can save a whole life.",
+  "homeDonateNow": "Donate now",
+  "statLives": "Lives saved",
+  "homeGreetingMorning": "Good morning",
+  "homeGreetingAfternoon": "Good afternoon",
+  "homeGreetingEvening": "Good evening",
+  "homeGreetingNight": "Good night",
+  "qaGroupCheck": "Check blood group",
+  "qaFindDonor": "Find donor",
+  "qaCalendar": "Donation calendar",
+  "qaGuideline": "Donation guidelines",
+  "qaHealthTips": "Health tips & advice",
+  "qaEmergency": "Emergency help",
+  "qaVolunteer": "Become a volunteer",
+  "qaShare": "Share app",
+  "statTrendMonth": "↑ {count} (this month)",
+  "@statTrendMonth": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

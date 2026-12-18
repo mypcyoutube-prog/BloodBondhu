@@ -16,6 +16,8 @@ export type Page =
   | 'events'
   | 'notices'
   | 'hospitals'
+  | 'homeContent'
+  | 'notificationLogs'
   | 'auditLogs'
   | 'settings';
 
@@ -51,7 +53,10 @@ export type Action =
   | 'exportCsv'
   | 'viewSettings'
   | 'editSettings'
-  | 'resetUserPassword';
+  | 'resetUserPassword'
+  | 'manageHomeContent'
+  | 'viewNotificationLogs'
+  | 'overrideAvailability';
 
 const FULL_ACTIONS: Action[] = [
   'viewRequests',
@@ -86,6 +91,9 @@ const FULL_ACTIONS: Action[] = [
   'exportCsv',
   'viewSettings',
   'editSettings',
+  'manageHomeContent',
+  'viewNotificationLogs',
+  'overrideAvailability',
 ];
 
 export const ROLE_PAGES: Record<Role, Page[]> = {
@@ -100,6 +108,8 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'events',
     'notices',
     'hospitals',
+    'homeContent',
+    'notificationLogs',
     'auditLogs',
     'settings',
   ],
@@ -156,6 +166,7 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'exportUsersCsv',
@@ -182,6 +193,7 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'exportUsersCsv',
@@ -207,6 +219,7 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'viewAppointments',
@@ -229,6 +242,7 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'viewReports',

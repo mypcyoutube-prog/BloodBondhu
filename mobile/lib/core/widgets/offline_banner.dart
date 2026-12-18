@@ -26,8 +26,8 @@ class _OfflineBannerState extends ConsumerState<OfflineBanner> {
     super.initState();
     _check();
     _sub = Connectivity().onConnectivityChanged.listen((results) {
-      final offline = results.isEmpty ||
-          results.every((r) => r == ConnectivityResult.none);
+      final offline =
+          results.isEmpty || results.every((r) => r == ConnectivityResult.none);
       ref.read(isOfflineProvider.notifier).state = offline;
     });
   }
@@ -35,8 +35,8 @@ class _OfflineBannerState extends ConsumerState<OfflineBanner> {
   Future<void> _check() async {
     try {
       final results = await Connectivity().checkConnectivity();
-      final offline = results.isEmpty ||
-          results.every((r) => r == ConnectivityResult.none);
+      final offline =
+          results.isEmpty || results.every((r) => r == ConnectivityResult.none);
       ref.read(isOfflineProvider.notifier).state = offline;
     } catch (_) {}
   }
@@ -58,7 +58,8 @@ class _OfflineBannerState extends ConsumerState<OfflineBanner> {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Row(
                   children: [
                     const Icon(Icons.wifi_off, size: 16, color: Colors.white),

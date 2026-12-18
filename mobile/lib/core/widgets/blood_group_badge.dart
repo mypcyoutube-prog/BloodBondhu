@@ -41,7 +41,8 @@ class BloodGroupBadge extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (urgent) Icon(Icons.emergency, size: size * 0.26, color: Colors.white),
+          if (urgent)
+            Icon(Icons.emergency, size: size * 0.26, color: Colors.white),
           Text(
             group,
             style: TextStyle(

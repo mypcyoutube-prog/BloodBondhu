@@ -327,7 +327,7 @@ async function resolveStatus(
   if (requested === 'draft') return 'draft';
   const approvalRequired = (await getSetting('notice_approval_required')) === 'true';
   const top = topAssignment(assignments);
-  if (!approvalRequired || top.role === 'super_admin') return 'published';
+  if (!approvalRequired || top.role === 'owner') return 'published';
   return 'pending_approval';
 }
 
@@ -378,8 +378,8 @@ export async function create(
   }
   const top = topAssignment(actor.assignments);
   const requestedScope = String(data.scope_level);
-  if (requestedScope === 'national' && top.role !== 'super_admin') {
-    throw new AppError(403, 'OUT_OF_SCOPE', 'Only super_admin can post national notices');
+  if (requestedScope === 'national' && top.role !== 'owner') {
+    throw new AppError(403, 'OUT_OF_SCOPE', 'Only owner can post national notices');
   }
   const area = await validateNoticeArea({
     scope_level: requestedScope,
@@ -674,7 +674,7 @@ export async function decide(
   }
   const top = topAssignment(actor.assignments);
   const creatorRank = await creatorRankOf(notice.created_by);
-  if (top.role !== 'super_admin' && ROLE_RANK[top.role] <= creatorRank) {
+  if (top.role !== 'owner' && ROLE_RANK[top.role] <= creatorRank) {
     throw new AppError(403, 'FORBIDDEN_ROLE', 'Only a higher role can review this notice');
   }
   if (decision === 'rejected' && !reason) {

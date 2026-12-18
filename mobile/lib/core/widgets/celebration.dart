@@ -48,7 +48,8 @@ class CelebrationLottie extends StatelessWidget {
 }
 
 class _DropFallback extends StatefulWidget {
-  const _DropFallback({required this.size, required this.icon, required this.repeat});
+  const _DropFallback(
+      {required this.size, required this.icon, required this.repeat});
 
   final double size;
   final IconData icon;

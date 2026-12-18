@@ -51,6 +51,6 @@ Bangla is the default locale.
 ## Safety rules
 
 - Parameterized queries only; no string concatenation into SQL.
-- Soft delete everywhere; permanent purge is super_admin-only.
+- Soft delete everywhere; permanent purge is owner-only.
 - Every moderation/appointment state change writes `audit_logs`.
 - Scope checks live in middleware + SQL WHERE fragments, never only in the UI.

@@ -29,7 +29,57 @@ class NotificationsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.list),
+                  label: Text(l.notificationsAll),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.mark_email_unread_outlined),
+                  label: Text(l.notificationsUnread),
+                ),
+              ],
+              selected: {state.unreadOnly},
+              onSelectionChanged: (selection) {
+                ref
+                    .read(notificationsProvider.notifier)
+                    .setFilter(unreadOnly: selection.first);
+              },
+            ),
+          ),
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              children: [
+                for (final category in _categories(l))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(category.label),
+                      selected: state.type == category.type,
+                      onSelected: (_) {
+                        ref.read(notificationsProvider.notifier).setFilter(
+                              type: state.type == category.type
+                                  ? null
+                                  : category.type,
+                            );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
         onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
         child: state.loading && state.items.isEmpty
             ? ListView(
@@ -52,15 +102,25 @@ class NotificationsScreen extends ConsumerWidget {
                 : state.items.isEmpty
                     ? Center(child: Text(l.emptyNotifications))
                     : _list(context, ref, state),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _list(BuildContext context, WidgetRef ref,
-      NotificationsState state) {
+  /// Category chips backed by exact notification types (Screen 13).
+  List<_NotificationCategory> _categories(AppLocalizations l) => [
+        _NotificationCategory(null, l.notificationsCatGeneral),
+        _NotificationCategory('BLOOD_REQUEST_MATCH', l.notificationsCatUrgent),
+        _NotificationCategory('REQUEST_RESPONSE', l.notificationsCatResponse),
+        _NotificationCategory('DONATION_REMINDER', l.notificationsCatReminder),
+        _NotificationCategory('BROADCAST', l.notificationsCatNotice),
+      ];
+
+  Widget _list(BuildContext context, WidgetRef ref, NotificationsState state) {
     return ListView.builder(
-      itemCount: state.items.length +
-          (state.hasMore ? 1 : 0),
+      itemCount: state.items.length + (state.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= state.items.length) {
           Future<void>.microtask(
@@ -129,4 +189,11 @@ class NotificationsScreen extends ConsumerWidget {
       context.push(route);
     }
   }
+}
+
+class _NotificationCategory {
+  const _NotificationCategory(this.type, this.label);
+
+  final String? type;
+  final String label;
 }

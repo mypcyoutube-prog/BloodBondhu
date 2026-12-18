@@ -195,7 +195,7 @@ export function DashboardPage() {
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle>{t('dashboard.byArea')}</CardTitle>
-          {role === 'super_admin' ? (
+          {role === 'owner' ? (
             <div className="flex gap-1">
               {(['district', 'upazila', 'union'] as const).map((lv) => (
                 <Button
@@ -240,7 +240,7 @@ export function DashboardPage() {
         </CardContent>
       </Card>
 
-      {role === 'super_admin' || role === 'district_leader' ? (
+      {role === 'owner' || role === 'district_moderator' ? (
         <Card>
           <CardHeader>
             <CardTitle>{t('dashboard.moderatorActivity')}</CardTitle>

@@ -62,8 +62,8 @@ export function bestRole(assignments: Assignment[]): Assignment | null {
   return assignments.reduce((best, a) => (ROLE_RANK[a.role] > ROLE_RANK[best.role] ? a : best));
 }
 
-export function isSuperAdmin(assignments: Assignment[]): boolean {
-  return assignments.some((a) => a.role === 'super_admin');
+export function isOwner(assignments: Assignment[]): boolean {
+  return assignments.some((a) => a.role === 'owner');
 }
 
 export function maskPhone(phone: string): string {
@@ -89,7 +89,7 @@ async function findUserByPhone(phone: string): Promise<UserRow | undefined> {
 
 async function activeSuperAdminIds(): Promise<number[]> {
   const [rows] = await pool.execute<RowDataPacket[]>(
-    "SELECT user_id FROM role_assignments WHERE role = 'super_admin' AND status = 'active'"
+    "SELECT user_id FROM role_assignments WHERE role = 'owner' AND status = 'active'"
   );
   return rows.map((r) => r.user_id);
 }
@@ -179,16 +179,18 @@ export async function propose(
   if (!actorBest || ROLE_RANK[actorBest.role] <= ROLE_RANK[input.role]) {
     throw new AppError(403, 'FORBIDDEN_ROLE', 'You cannot assign a role equal to or above your own');
   }
-  if (actorBest.role === 'district_assistant') {
-    throw new AppError(403, 'FORBIDDEN_ROLE', 'District assistants cannot propose appointments');
+  if (actorBest.role === 'volunteer') {
+    throw new AppError(403, 'FORBIDDEN_ROLE', 'Volunteers cannot propose appointments');
   }
 
+  // The legacy volunteer role (formerly district_assistant) is no longer
+  // proposable: volunteers are managed by the volunteers module.
   const mayPropose =
-    actorBest.role === 'super_admin'
+    actorBest.role === 'owner'
       ? true
-      : actorBest.role === 'district_leader'
-        ? ['district_assistant', 'upazila_mod'].includes(input.role)
-        : actorBest.role === 'upazila_mod'
+      : actorBest.role === 'district_moderator'
+        ? input.role === 'upazila_moderator'
+        : actorBest.role === 'upazila_moderator'
           ? input.role === 'union_mod'
           : false;
 
@@ -203,9 +205,9 @@ export async function propose(
     throw new AppError(404, 'target_not_found', 'Target user does not exist or is not active');
   }
 
-  if (input.role === 'super_admin') {
+  if (input.role === 'owner') {
     if (input.scope_type !== 'country' || input.scope_id != null) {
-      throw new AppError(422, 'invalid_scope', 'super_admin scope must be country with no scope_id');
+      throw new AppError(422, 'invalid_scope', 'owner scope must be country with no scope_id');
     }
   } else if (input.scope_type !== ROLE_SCOPE[input.role]) {
     throw new AppError(
@@ -218,7 +220,7 @@ export async function propose(
   const scopeLocation = await resolveScopeExists(input.scope_type, input.scope_id ?? null);
   let warning: string | null = null;
 
-  if (!isSuperAdmin(actorAssignments)) {
+  if (!isOwner(actorAssignments)) {
     if (!canAccessLocation(actorBest, scopeLocation)) {
       throw new AppError(403, 'OUT_OF_SCOPE', 'The target area is outside your moderation scope');
     }
@@ -226,7 +228,7 @@ export async function propose(
       throw new AppError(422, 'target_not_in_scope', 'The candidate does not live in this area');
     }
   } else if (input.scope_type !== 'country' && !targetInScope(target, input.scope_type, input.scope_id ?? null)) {
-    warning = 'Candidate does not live in the assigned area; assigned by super_admin override.';
+    warning = 'Candidate does not live in the assigned area; assigned by owner override.';
   }
 
   const [dup] = await pool.execute<RowDataPacket[]>(
@@ -244,7 +246,7 @@ export async function propose(
     throw new AppError(409, 'ALREADY_HAS_ROLE', 'The user already holds an active role');
   }
 
-  const direct = isSuperAdmin(actorAssignments);
+  const direct = isOwner(actorAssignments);
   const status = direct ? 'active' : 'pending';
 
   const insertId = await withTransaction(async (conn) => {
@@ -270,7 +272,7 @@ export async function propose(
       return result.insertId;
     } catch (err) {
       if (isDupEntry(err)) {
-        throw new AppError(409, 'district_leader_exists', 'This district already has an active district_leader');
+        throw new AppError(409, 'district_moderator_exists', 'This district already has an active district_moderator');
       }
       throw err;
     }
@@ -341,7 +343,7 @@ export async function approve(actorId: number, assignmentId: number, ip?: string
       );
     } catch (err) {
       if (isDupEntry(err)) {
-        throw new AppError(409, 'district_leader_exists', 'This district already has an active district_leader');
+        throw new AppError(409, 'district_moderator_exists', 'This district already has an active district_moderator');
       }
       throw err;
     }
@@ -452,14 +454,14 @@ export async function remove(actorId: number, assignmentId: number, reason: stri
     throw new AppError(409, 'invalid_state', 'Only active assignments can be removed');
   }
 
-  if (isSuperAdmin(actorAssignments)) {
-    if (row.role === 'super_admin') {
+  if (isOwner(actorAssignments)) {
+    if (row.role === 'owner') {
       const supers = await activeSuperAdminIds();
       if (supers.length <= 1) {
         throw new AppError(
           409,
-          'last_super_admin',
-          'Cannot remove the last super_admin. Appoint another one first.'
+          'last_owner',
+          'Cannot remove the last owner. Appoint another one first.'
         );
       }
     }
@@ -495,8 +497,8 @@ export async function remove(actorId: number, assignmentId: number, reason: stri
     return { id: assignmentId, status: 'removed', dependents };
   }
 
-  if (actorBest.role === 'district_assistant') {
-    throw new AppError(403, 'FORBIDDEN_ROLE', 'District assistants cannot request removals');
+  if (actorBest.role === 'volunteer') {
+    throw new AppError(403, 'FORBIDDEN_ROLE', 'Volunteers cannot request removals');
   }
   if (ROLE_RANK[actorBest.role] <= ROLE_RANK[row.role]) {
     throw new AppError(403, 'FORBIDDEN_ROLE', 'You can only request removal of roles below your own');
@@ -533,7 +535,7 @@ export async function remove(actorId: number, assignmentId: number, reason: stri
 }
 
 function assignmentScopeFragment(actorAssignments: Assignment[]): { fragment: string; params: any[] } {
-  if (isSuperAdmin(actorAssignments)) {
+  if (isOwner(actorAssignments)) {
     return { fragment: '1 = 1', params: [] };
   }
   const districts = [

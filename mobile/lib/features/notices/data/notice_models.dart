@@ -45,15 +45,26 @@ class Notice {
         body: (json['body'] as String?) ?? '',
         type: (json['type'] as String?) ?? 'general',
         scopeLevel: (json['scope_level'] as String?) ?? 'district',
-        districtId: json['district_id'] == null ? null : (json['district_id'] as num).toInt(),
-        upazilaId: json['upazila_id'] == null ? null : (json['upazila_id'] as num).toInt(),
-        unionId: json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
+        districtId: json['district_id'] == null
+            ? null
+            : (json['district_id'] as num).toInt(),
+        upazilaId: json['upazila_id'] == null
+            ? null
+            : (json['upazila_id'] as num).toInt(),
+        unionId:
+            json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
         imageUrl: json['image_url'] as String?,
         isPinned: (json['is_pinned'] as num? ?? 0).toInt() == 1,
         displayMode: (json['display_mode'] as String?) ?? 'none',
-        startsAt: json['starts_at'] == null ? null : DateTime.tryParse(json['starts_at'].toString()),
-        expiresAt: json['expires_at'] == null ? null : DateTime.tryParse(json['expires_at'].toString()),
-        createdAt: json['created_at'] == null ? null : DateTime.tryParse(json['created_at'].toString()),
+        startsAt: json['starts_at'] == null
+            ? null
+            : DateTime.tryParse(json['starts_at'].toString()),
+        expiresAt: json['expires_at'] == null
+            ? null
+            : DateTime.tryParse(json['expires_at'].toString()),
+        createdAt: json['created_at'] == null
+            ? null
+            : DateTime.tryParse(json['created_at'].toString()),
       );
 
   Map<String, dynamic> toJson() => {
@@ -101,7 +112,8 @@ class HospitalSummary {
   final String? upazilaBn;
   final String? upazilaEn;
 
-  factory HospitalSummary.fromJson(Map<String, dynamic> json) => HospitalSummary(
+  factory HospitalSummary.fromJson(Map<String, dynamic> json) =>
+      HospitalSummary(
         id: (json['id'] as num).toInt(),
         nameBn: (json['name_bn'] as String?) ?? '',
         nameEn: (json['name_en'] as String?) ?? '',
@@ -168,8 +180,12 @@ class EventSummary {
         description: json['description'] as String?,
         eventType: (json['event_type'] as String?) ?? 'blood_camp',
         venue: json['venue'] as String?,
-        startsAt: json['starts_at'] == null ? null : DateTime.tryParse(json['starts_at'].toString()),
-        endsAt: json['ends_at'] == null ? null : DateTime.tryParse(json['ends_at'].toString()),
+        startsAt: json['starts_at'] == null
+            ? null
+            : DateTime.tryParse(json['starts_at'].toString()),
+        endsAt: json['ends_at'] == null
+            ? null
+            : DateTime.tryParse(json['ends_at'].toString()),
         districtBn: json['district_bn'] as String?,
         districtEn: json['district_en'] as String?,
         upazilaBn: json['upazila_bn'] as String?,

@@ -87,7 +87,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     for (final item in _items) {
       final day = item.createdAt == null
           ? '-'
-          : dateFormat.format(DateTime.tryParse(item.createdAt!) ?? DateTime.now());
+          : dateFormat
+              .format(DateTime.tryParse(item.createdAt!) ?? DateTime.now());
       groups.putIfAbsent(day, () => []).add(item);
     }
 
@@ -155,8 +156,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                               children: [
                                 for (final entry in groups.entries) ...[
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 6),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 6),
                                     child: Text(entry.key,
                                         style: Theme.of(context)
                                             .textTheme

@@ -11,6 +11,8 @@ import { locName, sortByName } from '@/lib/locations';
 
 const STEPS = [1, 2, 3] as const;
 
+const POLICY_VERSION = '2026-01';
+
 export function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -31,7 +33,11 @@ export function RegisterPage() {
   const [districtId, setDistrictId] = React.useState<number | null>(null);
   const [upazilaId, setUpazilaId] = React.useState<number | null>(null);
   const [unionId, setUnionId] = React.useState<number | null>(null);
+  const [villageWard, setVillageWard] = React.useState('');
   const [lastDonation, setLastDonation] = React.useState('');
+  const [donationVolume, setDonationVolume] = React.useState('');
+  const [healthNotes, setHealthNotes] = React.useState('');
+  const [exercises, setExercises] = React.useState<boolean | null>(null);
   const [weight, setWeight] = React.useState('');
   const [address, setAddress] = React.useState('');
   const [available, setAvailable] = React.useState(true);
@@ -103,7 +109,11 @@ export function RegisterPage() {
         district_id: districtId!,
         upazila_id: upazilaId!,
         union_id: unionId ?? undefined,
+        village_ward: villageWard.trim() || undefined,
         last_donation_date: lastDonation || null,
+        last_donation_volume_ml: donationVolume ? Number(donationVolume) : null,
+        health_notes: healthNotes.trim() || undefined,
+        exercises_regularly: exercises,
         weight_kg: weight ? Number(weight) : undefined,
         address_line: address.trim() || undefined,
         is_available: available,
@@ -111,7 +121,8 @@ export function RegisterPage() {
           privacy: true,
           donor_listing: consentListing,
           notifications: consentNotifications,
-          age18: true
+          age18: true,
+          policy_version: POLICY_VERSION
         }
       }).unwrap();
       if (result.user && result.accessToken && result.refreshToken) {
@@ -281,6 +292,63 @@ export function RegisterPage() {
               <Label htmlFor="reg-address">{t('reg.address')}</Label>
               <Input id="reg-address" value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-villageward">{t('reg.villageWard')}</Label>
+                <Input
+                  id="reg-villageward"
+                  value={villageWard}
+                  onChange={(e) => setVillageWard(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="reg-volume">{t('reg.donationVolume')}</Label>
+                <Select
+                  id="reg-volume"
+                  dir="ltr"
+                  value={donationVolume}
+                  onChange={(e) => setDonationVolume(e.target.value)}
+                >
+                  <option value="">—</option>
+                  <option value="350">350</option>
+                  <option value="450">450</option>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="reg-health">{t('reg.healthNotes')}</Label>
+              <textarea
+                id="reg-health"
+                maxLength={500}
+                rows={2}
+                className="flex w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                value={healthNotes}
+                onChange={(e) => setHealthNotes(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('reg.exercisesRegularly')}</Label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExercises(true)}
+                  className={`rounded-lg border px-4 py-1.5 text-sm ${
+                    exercises === true ? 'border-primary bg-primary text-white' : 'border-gray-300 bg-white'
+                  }`}
+                >
+                  {t('reg.yes')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExercises(false)}
+                  className={`rounded-lg border px-4 py-1.5 text-sm ${
+                    exercises === false ? 'border-primary bg-primary text-white' : 'border-gray-300 bg-white'
+                  }`}
+                >
+                  {t('reg.no')}
+                </button>
+              </div>
+            </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
               {t('auth.available')}
@@ -382,6 +450,7 @@ export function RegisterPage() {
                 />
                 {t('auth.notifications')}
               </label>
+              <p className="text-xs text-gray-500">{t('reg.policyVersion', { version: POLICY_VERSION })}</p>
             </div>
           </>
         ) : null}

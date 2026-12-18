@@ -18,7 +18,8 @@ class ModerationRepository {
       return data.whereType<Map<String, dynamic>>().toList();
     }
     if (data is Map<String, dynamic>) {
-      final raw = (data['items'] as List?) ?? (data['roles'] as List?) ?? const [];
+      final raw =
+          (data['items'] as List?) ?? (data['roles'] as List?) ?? const [];
       return raw.whereType<Map<String, dynamic>>().toList();
     }
     return const [];
@@ -35,8 +36,8 @@ class ModerationRepository {
   // ---- Stats ----
 
   Future<StatsOverview> overview() async {
-    final data = await _client
-        .request<Map<String, dynamic>>('GET', '/admin/stats/overview');
+    final data = await _client.request<Map<String, dynamic>>(
+        'GET', '/admin/stats/overview');
     return StatsOverview.fromJson(data);
   }
 
@@ -53,20 +54,18 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/admin/requests',
-        query: {
-          if (status != null) 'status': status,
-          if (bloodGroup != null) 'blood_group': bloodGroup,
-          if (districtId != null) 'district_id': districtId,
-          if (upazilaId != null) 'upazila_id': upazilaId,
-          if (unionId != null) 'union_id': unionId,
-          if (reportedOnly) 'reported': 1,
-          if (escalatedLevel != null) 'escalated_level': escalatedLevel,
-          'page': page,
-          'limit': limit,
-        });
+    final data =
+        await _client.request<PagedData>('GET', '/admin/requests', query: {
+      if (status != null) 'status': status,
+      if (bloodGroup != null) 'blood_group': bloodGroup,
+      if (districtId != null) 'district_id': districtId,
+      if (upazilaId != null) 'upazila_id': upazilaId,
+      if (unionId != null) 'union_id': unionId,
+      if (reportedOnly) 'reported': 1,
+      if (escalatedLevel != null) 'escalated_level': escalatedLevel,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -100,20 +99,18 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/admin/users',
-        query: {
-          if (q != null && q.isNotEmpty) 'q': q,
-          if (bloodGroup != null) 'blood_group': bloodGroup,
-          if (status != null) 'status': status,
-          if (verified != null) 'is_verified': verified ? 1 : 0,
-          if (districtId != null) 'district_id': districtId,
-          if (upazilaId != null) 'upazila_id': upazilaId,
-          if (unionId != null) 'union_id': unionId,
-          'page': page,
-          'limit': limit,
-        });
+    final data =
+        await _client.request<PagedData>('GET', '/admin/users', query: {
+      if (q != null && q.isNotEmpty) 'q': q,
+      if (bloodGroup != null) 'blood_group': bloodGroup,
+      if (status != null) 'status': status,
+      if (verified != null) 'is_verified': verified ? 1 : 0,
+      if (districtId != null) 'district_id': districtId,
+      if (upazilaId != null) 'upazila_id': upazilaId,
+      if (unionId != null) 'union_id': unionId,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -151,15 +148,13 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/assignments',
-        query: {
-          if (status != null) 'status': status,
-          if (role != null) 'role': role,
-          'page': page,
-          'limit': limit,
-        });
+    final data =
+        await _client.request<PagedData>('GET', '/assignments', query: {
+      if (status != null) 'status': status,
+      if (role != null) 'role': role,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -188,15 +183,11 @@ class ModerationRepository {
       _client.request<void>('POST', '/assignments/$id/remove',
           body: {'reason': reason});
 
-  Future<List<Candidate>> searchCandidates(String q,
-      {int limit = 20}) async {
+  Future<List<Candidate>> searchCandidates(String q, {int limit = 20}) async {
     final data = await _client.request<PagedData>(
-        'GET',
-        '/users/search-candidates',
+        'GET', '/users/search-candidates',
         query: {'q': q, 'limit': limit});
-    return _rows(data.data)
-        .map((e) => Candidate.fromJson(e))
-        .toList();
+    return _rows(data.data).map((e) => Candidate.fromJson(e)).toList();
   }
 
   // ---- Broadcasts ----
@@ -206,14 +197,12 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/admin/broadcasts',
-        query: {
-          if (status != null) 'status': status,
-          'page': page,
-          'limit': limit,
-        });
+    final data =
+        await _client.request<PagedData>('GET', '/admin/broadcasts', query: {
+      if (status != null) 'status': status,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -247,16 +236,13 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/events',
-        query: {
-          if (districtId != null) 'district_id': districtId,
-          if (upazilaId != null) 'upazila_id': upazilaId,
-          'days': days,
-          'page': page,
-          'limit': limit,
-        });
+    final data = await _client.request<PagedData>('GET', '/events', query: {
+      if (districtId != null) 'district_id': districtId,
+      if (upazilaId != null) 'upazila_id': upazilaId,
+      'days': days,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -305,17 +291,14 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/hospitals',
-        query: {
-          if (districtId != null) 'district_id': districtId,
-          if (upazilaId != null) 'upazila_id': upazilaId,
-          if (type != null) 'type': type,
-          if (q != null && q.isNotEmpty) 'q': q,
-          'page': page,
-          'limit': limit,
-        });
+    final data = await _client.request<PagedData>('GET', '/hospitals', query: {
+      if (districtId != null) 'district_id': districtId,
+      if (upazilaId != null) 'upazila_id': upazilaId,
+      if (type != null) 'type': type,
+      if (q != null && q.isNotEmpty) 'q': q,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -366,9 +349,8 @@ class ModerationRepository {
         if (mapLink != null) 'map_link': mapLink,
       });
 
-  Future<void> reportHospital(int id, String reason) =>
-      _client.request<void>('POST', '/hospitals/$id/report',
-          body: {'reason': reason});
+  Future<void> reportHospital(int id, String reason) => _client
+      .request<void>('POST', '/hospitals/$id/report', body: {'reason': reason});
 
   // ---- Audit log ----
 
@@ -379,16 +361,14 @@ class ModerationRepository {
     required int page,
     int limit = 30,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/admin/audit-logs',
-        query: {
-          if (action != null && action.isNotEmpty) 'action': action,
-          if (from != null) 'from': from,
-          if (to != null) 'to': to,
-          'page': page,
-          'limit': limit,
-        });
+    final data =
+        await _client.request<PagedData>('GET', '/admin/audit-logs', query: {
+      if (action != null && action.isNotEmpty) 'action': action,
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+      'page': page,
+      'limit': limit,
+    });
     final body = _list(data.data as Map<String, dynamic>);
     return (
       items: (body['items'] as List<Map<String, dynamic>>)
@@ -405,9 +385,7 @@ class ModerationRepository {
     required int page,
     int limit = 20,
   }) async {
-    final data = await _client.request<PagedData>(
-        'GET',
-        '/admin/reports',
+    final data = await _client.request<PagedData>('GET', '/admin/reports',
         query: {'status': status, 'page': page, 'limit': limit});
     final body = _list(data.data as Map<String, dynamic>);
     return (

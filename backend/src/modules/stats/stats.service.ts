@@ -220,18 +220,28 @@ export async function publicStats(): Promise<Record<string, unknown>> {
   if (hit) return hit;
 
   const [donors] = await pool.execute<RowDataPacket[]>(
-    "SELECT COUNT(*) AS c FROM users WHERE status = 'active'"
+    "SELECT COUNT(*) AS c, SUM(CASE WHEN is_available = 1 THEN 1 ELSE 0 END) AS available FROM users WHERE status = 'active'"
   );
   const [fulfilled] = await pool.execute<RowDataPacket[]>(
-    "SELECT COUNT(*) AS c FROM blood_requests WHERE status = 'fulfilled'"
+    "SELECT COUNT(*) AS c, SUM(CASE WHEN created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01') THEN 1 ELSE 0 END) AS this_month FROM blood_requests WHERE status = 'fulfilled'"
+  );
+  const [urgent] = await pool.execute<RowDataPacket[]>(
+    "SELECT COUNT(*) AS c FROM blood_requests WHERE status = 'active' AND is_urgent = 1"
   );
   const [districts] = await pool.execute<RowDataPacket[]>(
     'SELECT COUNT(DISTINCT district_id) AS c FROM users WHERE status = \'active\''
   );
+  const [newDonors] = await pool.execute<RowDataPacket[]>(
+    "SELECT COUNT(*) AS c FROM users WHERE status IN ('active','suspended') AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+  );
   const data = {
     donors: Number(donors[0].c),
+    active_donors: Number(donors[0].available ?? 0),
     fulfilled_requests: Number(fulfilled[0].c),
-    districts_covered: Number(districts[0].c)
+    fulfilled_requests_this_month: Number(fulfilled[0].this_month ?? 0),
+    urgent_requests: Number(urgent[0].c),
+    districts_covered: Number(districts[0].c),
+    new_donors_this_month: Number(newDonors[0].c)
   };
   cacheSet(key, data, PUBLIC_TTL_MS);
   return data;

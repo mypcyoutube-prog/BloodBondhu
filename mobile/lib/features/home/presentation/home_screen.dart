@@ -19,12 +19,14 @@ import '../../location/data/location_repository.dart';
 import '../../moderation/data/moderation_providers.dart';
 import '../../notices/presentation/home_blocks.dart';
 import '../../notifications/presentation/notifications_providers.dart';
+import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../requests/data/request_models.dart';
 import '../../requests/data/request_repository.dart';
 import '../../requests/presentation/requests_providers.dart';
 import '../../session/session_controller.dart';
 import '../data/home_data.dart';
+import 'home_content_providers.dart';
 import 'home_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -51,7 +53,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _goToRequests() {
     final ctx = _requestsKey.currentContext;
     if (ctx != null) {
-      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 400));
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400));
     }
   }
 
@@ -62,8 +65,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await ref.read(sessionProvider.notifier).refreshUser();
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -83,7 +86,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final message = e is ApiException
           ? localizeErrorKey(l, errorKeyFromApi(e))
           : l.errorGeneric;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     });
   }
 
@@ -100,10 +104,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
     final feed = ref.watch(feedProvider(filter));
     final urgent = feed.items.where((r) => r.isUrgent && !r.isMine).toList();
-    final mine = feed.items.where((r) => r.isMine && r.status == 'active').toList();
+    final mine =
+        feed.items.where((r) => r.isMine && r.status == 'active').toList();
     final matching = user == null
         ? const <BloodRequest>[]
-        : feed.items.where((r) => !r.isMine && r.bloodGroup == user.bloodGroup).toList();
+        : feed.items
+            .where((r) => !r.isMine && r.bloodGroup == user.bloodGroup)
+            .toList();
 
     return Scaffold(
       body: RefreshIndicator(
@@ -117,19 +124,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             _header(context, l, ref, user?.name),
             _eligibilityCard(context, l, user),
+            _bannerCarousel(context, l),
             _actionButtons(context, l),
             _quickSearch(context, l, bangla),
             if (feed.fromCache) _offlineBanner(l),
             if (mine.isNotEmpty) _myRequestCard(context, l, mine.first),
             const NoticeBannerBar(),
             const SizedBox(height: 16),
-            _sectionHeader(context, l.homeUrgentNear, () => context.push('/requests')),
+            _featuredSection(context, l),
+            _sectionHeader(
+                context, l.homeUrgentNear, () => context.push('/requests')),
             if (feed.loading && feed.items.isEmpty)
               const _SkeletonCard(height: 150)
             else if (feed.error && feed.items.isEmpty)
               ErrorState(
                 message: l.errorNetwork,
-                onRetry: () => ref.read(feedProvider(filter).notifier).refresh(),
+                onRetry: () =>
+                    ref.read(feedProvider(filter).notifier).refresh(),
               )
             else if (urgent.isEmpty)
               _urgentEmpty(context, l)
@@ -154,7 +165,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : feed.error && feed.items.isEmpty
                       ? ErrorState(
                           message: l.errorNetwork,
-                          onRetry: () => ref.read(feedProvider(filter).notifier).refresh(),
+                          onRetry: () =>
+                              ref.read(feedProvider(filter).notifier).refresh(),
                         )
                       : (user == null ? feed.items : matching).isEmpty
                           ? EmptyState(
@@ -165,11 +177,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             )
                           : Column(
                               children: [
-                                for (final r in (user == null ? feed.items : matching)
-                                    .take(3))
+                                for (final r
+                                    in (user == null ? feed.items : matching)
+                                        .take(3))
                                   _matchTile(context, l, r),
                                 TextButton(
-                                  onPressed: () => context.push('/home/my-requests'),
+                                  onPressed: () =>
+                                      context.push('/home/my-requests'),
                                   child: Text(l.homeView),
                                 ),
                               ],
@@ -197,7 +211,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _header(BuildContext context, AppLocalizations l, WidgetRef ref, String? name) {
+  Widget _header(
+      BuildContext context, AppLocalizations l, WidgetRef ref, String? name) {
     final isBangla = ref.watch(localeIsBanglaProvider);
     final unread = ref.watch(unreadCountProvider);
     final firstName = (name ?? '').trim().split(' ').first;
@@ -207,7 +222,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDark],
+          colors: [AppColors.brand, AppColors.brandDark],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
@@ -232,7 +247,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   IconButton(
                     tooltip: l.tabNotifications,
-                    icon: const Icon(Icons.notifications_none, color: Colors.white, size: 28),
+                    icon: const Icon(Icons.notifications_none,
+                        color: Colors.white, size: 28),
                     onPressed: () => context.push('/notifications'),
                   ),
                   if (unread > 0)
@@ -258,7 +274,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
                 child: Text(
                   isBangla ? 'EN' : 'বাং',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -268,7 +285,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _eligibilityCard(BuildContext context, AppLocalizations l, UserModel? user) {
+  Widget _eligibilityCard(
+      BuildContext context, AppLocalizations l, UserModel? user) {
     final info = ref.watch(appInfoProvider).valueOrNull;
     final gap = gapDaysFor(
       donationGapDays: info?.donationGapDays,
@@ -343,6 +361,137 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  /// Admin-managed campaign banners (Screen 11). Hidden entirely when the
+  /// owner has not published any banners or the request fails.
+  Widget _bannerCarousel(BuildContext context, AppLocalizations l) {
+    final banners = ref.watch(homeBannersProvider);
+    return banners.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (items) {
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: _BannerSlider(banners: items),
+        );
+      },
+    );
+  }
+
+  /// Owner-pinned verified donors (Screen 11).
+  Widget _featuredSection(BuildContext context, AppLocalizations l) {
+    final featured = ref.watch(featuredDonorsProvider);
+    return featured.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (items) {
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(l.homeFeatured,
+                        style: Theme.of(context).textTheme.titleMedium),
+                    TextButton(
+                      onPressed: () => context.push('/donors'),
+                      child: Text(l.homeView),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 132,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) =>
+                      _featuredCard(context, l, items[i]),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _featuredCard(
+      BuildContext context, AppLocalizations l, FeaturedDonor donor) {
+    final bangla = Localizations.localeOf(context).languageCode == 'bn';
+    final area = bangla
+        ? (donor.districtBn ?? donor.districtEn ?? '')
+        : (donor.districtEn ?? donor.districtBn ?? '');
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => context.push('/donors/${donor.id}'),
+        child: Container(
+          width: 200,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.primarySoft,
+                child: Text(
+                  donor.name.isNotEmpty ? donor.name[0] : '?',
+                  style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            donor.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 14),
+                          ),
+                        ),
+                        if (donor.verified) ...[
+                          const SizedBox(width: 4),
+                          const Icon(Icons.verified,
+                              color: AppColors.primary, size: 16),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      area.isEmpty ? '—' : area,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _bloodBadge(donor.bloodGroup, size: 40),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _actionButtons(BuildContext context, AppLocalizations l) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -386,7 +535,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l.homeQuickSearch, style: Theme.of(context).textTheme.titleSmall),
+              Text(l.homeQuickSearch,
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 10),
               SizedBox(
                 height: 44,
@@ -419,14 +569,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   const SizedBox(width: 12),
                   FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary),
                     onPressed: () {
                       final params = <String, String>{
                         if (_searchGroup != null) 'blood_group': _searchGroup!,
                         if (_searchDistrict != null)
                           'district_id': '$_searchDistrict',
                       };
-                      context.push('/donors?${Uri(queryParameters: params).query}');
+                      context.push(
+                          '/donors?${Uri(queryParameters: params).query}');
                     },
                     child: Text(l.homeSearch),
                   ),
@@ -439,7 +591,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _groupCircle(String g, {required bool selected, required VoidCallback onTap}) {
+  Widget _groupCircle(String g,
+      {required bool selected, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -470,7 +623,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _myRequestCard(BuildContext context, AppLocalizations l, BloodRequest r) {
+  Widget _myRequestCard(
+      BuildContext context, AppLocalizations l, BloodRequest r) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Card(
@@ -487,7 +641,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _sectionHeader(BuildContext context, String title, VoidCallback? onSeeAll) {
+  Widget _sectionHeader(
+      BuildContext context, String title, VoidCallback? onSeeAll) {
     final l = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
@@ -495,7 +650,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Expanded(
             child: Text(title,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ),
           if (onSeeAll != null)
             TextButton(
@@ -528,7 +684,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _urgentCarousel(BuildContext context, AppLocalizations l, List<BloodRequest> urgent) {
+  Widget _urgentCarousel(
+      BuildContext context, AppLocalizations l, List<BloodRequest> urgent) {
     return SizedBox(
       height: 170,
       child: ListView.separated(
@@ -555,14 +712,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: 8),
                     if (r.isUrgent)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: AppColors.warning,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           l.urgentLabel,
-                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 11),
                         ),
                       ),
                   ],
@@ -580,7 +739,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   width: double.infinity,
                   height: 40,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary),
                     onPressed: r.isMine ? null : () => _respond(context, r),
                     child: Text(l.iWillCome),
                   ),
@@ -601,7 +761,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       subtitle: Text('${r.bagsNeeded} ${l.bagsLabel}',
           maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: r.isUrgent
-          ? Text(l.urgentLabel, style: const TextStyle(color: AppColors.warning))
+          ? Text(l.urgentLabel,
+              style: const TextStyle(color: AppColors.warning))
           : null,
       onTap: () => context.push('/requests/${r.id}'),
     );
@@ -613,7 +774,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.brand,
         shape: BoxShape.circle,
       ),
       child: Text(
@@ -662,14 +823,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 label: l.statDistricts,
               ),
             ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatsTile(
+                icon: Icons.emergency_outlined,
+                value: s.urgentRequests,
+                label: l.statUrgent,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _impactCard(
-      BuildContext context, AppLocalizations l, bool bangla, DateTime? lastDonation) {
+  Widget _impactCard(BuildContext context, AppLocalizations l, bool bangla,
+      DateTime? lastDonation) {
     final badges = ref.watch(myBadgesProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -680,7 +849,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l.homeMyImpact,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               badges.when(
                 data: (b) {
@@ -692,7 +862,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         children: [
                           Text(l.homeTotalDonations),
                           Text('${b.donationCount}',
-                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -703,7 +874,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Text(
                             lastDonation == null
                                 ? l.neverDonated
-                                : AppDateUtils.formatDate(lastDonation, banglaLocale: bangla),
+                                : AppDateUtils.formatDate(lastDonation,
+                                    banglaLocale: bangla),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -717,7 +889,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Text(
                               '${next.donationsRemaining}',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.bold, color: AppColors.primary),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary),
                             ),
                           ],
                         ),
@@ -839,7 +1012,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Card(
         color: AppColors.primarySoft,
         child: ListTile(
-          leading: const Icon(Icons.volunteer_activism, color: AppColors.primary),
+          leading:
+              const Icon(Icons.volunteer_activism, color: AppColors.primary),
           title: Text(l.homeVolunteerTitle),
           subtitle: Text(l.homeVolunteerBody, maxLines: 2),
           onTap: () => context.push('/volunteer'),
@@ -921,6 +1095,135 @@ class _SkeletonCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
+    );
+  }
+}
+
+/// Auto-advancing banner slider for admin campaign banners (Screen 11).
+class _BannerSlider extends StatefulWidget {
+  const _BannerSlider({required this.banners});
+
+  final List<HomeBanner> banners;
+
+  @override
+  State<_BannerSlider> createState() => _BannerSliderState();
+}
+
+class _BannerSliderState extends State<_BannerSlider> {
+  final _controller = PageController();
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      final page = _controller.page?.round() ?? 0;
+      if (page != _page) setState(() => _page = page);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _title(HomeBanner b, bool bangla) => bangla ? b.titleBn : b.titleEn;
+
+  String _subtitle(HomeBanner b, bool bangla) =>
+      bangla ? (b.subtitleBn ?? '') : (b.subtitleEn ?? '');
+
+  String _cta(HomeBanner b, bool bangla) =>
+      bangla ? (b.ctaLabelBn ?? b.ctaLabelEn ?? '') : (b.ctaLabelEn ?? '');
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.banners;
+    final bangla = Localizations.localeOf(context).languageCode == 'bn';
+    return Column(
+      children: [
+        SizedBox(
+          height: 150,
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: items.length,
+            itemBuilder: (context, i) {
+              final banner = items[i];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.brand, AppColors.brandDark],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _title(banner, bangla),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (_subtitle(banner, bangla).isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        _subtitle(banner, bangla),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
+                    if (_cta(banner, bangla).isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.brand,
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        onPressed: () {
+                          final link = banner.linkUrl;
+                          if (link != null && link.startsWith('/')) {
+                            context.push(link);
+                          }
+                        },
+                        child: Text(_cta(banner, bangla)),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        if (items.length > 1)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color:
+                        i == _page ? AppColors.primary : Colors.grey.shade300,
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

@@ -72,7 +72,8 @@ class _ModeratorRequestsScreenState
   void _replaceItem(AdminRequest updated) {
     setState(() {
       _items = [
-        for (final item in _items) if (item.id == updated.id) updated else item,
+        for (final item in _items)
+          if (item.id == updated.id) updated else item,
       ];
     });
   }
@@ -225,8 +226,7 @@ class _ModeratorRequestsScreenState
                               itemCount: _items.length,
                               separatorBuilder: (_, __) =>
                                   const SizedBox(height: 8),
-                              itemBuilder: (_, index) =>
-                                  _RequestModerationCard(
+                              itemBuilder: (_, index) => _RequestModerationCard(
                                 item: _items[index],
                                 onHide: () => _hideWithUndo(_items[index]),
                                 onRestore: () => _restore(_items[index]),
@@ -294,8 +294,8 @@ class _RequestModerationCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('${l.tabReported}: ${item.reportedCount}',
-                    style: const TextStyle(
-                        color: Colors.redAccent, fontSize: 12)),
+                    style:
+                        const TextStyle(color: Colors.redAccent, fontSize: 12)),
               ),
             const SizedBox(height: 8),
             Wrap(
@@ -306,12 +306,10 @@ class _RequestModerationCard extends StatelessWidget {
                   OutlinedButton(
                       onPressed: onRestore, child: Text(l.actionRestore))
                 else
-                  OutlinedButton(
-                      onPressed: onHide, child: Text(l.actionHide)),
+                  OutlinedButton(onPressed: onHide, child: Text(l.actionHide)),
                 if (item.status == 'delete_requested')
                   Text(l.approveOnWeb,
-                      style:
-                          const TextStyle(fontSize: 12, color: Colors.grey))
+                      style: const TextStyle(fontSize: 12, color: Colors.grey))
                 else
                   OutlinedButton(
                       onPressed: onRequestDelete,

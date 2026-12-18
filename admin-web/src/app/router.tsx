@@ -15,6 +15,8 @@ import { BroadcastsPage } from '@/features/broadcasts/BroadcastsPage';
 import { EventsPage } from '@/features/events/EventsPage';
 import { NoticesPage } from '@/features/notices/NoticesPage';
 import { HospitalsPage } from '@/features/hospitals/HospitalsPage';
+import { HomeContentPage } from '@/features/homeContent/HomeContentPage';
+import { NotificationsAdminPage } from '@/features/notificationsAdmin/NotificationsAdminPage';
 import { AuditLogsPage } from '@/features/auditLogs/AuditLogsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
@@ -81,6 +83,8 @@ export const router = createBrowserRouter([
       { path: 'events', element: page('events', <EventsPage />) },
       { path: 'notices', element: page('notices', <NoticesPage />) },
       { path: 'hospitals', element: page('hospitals', <HospitalsPage />) },
+      { path: 'home-content', element: page('homeContent', <HomeContentPage />) },
+      { path: 'notification-logs', element: page('notificationLogs', <NotificationsAdminPage />) },
       { path: 'audit-logs', element: page('auditLogs', <AuditLogsPage />) },
       { path: 'settings', element: page('settings', <SettingsPage />) },
     ],

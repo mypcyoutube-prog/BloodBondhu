@@ -50,7 +50,8 @@ class RequestRepository {
   }
 
   Future<BloodRequest> detail(int id) async {
-    final data = await _client.request<Map<String, dynamic>>('GET', '/requests/$id');
+    final data =
+        await _client.request<Map<String, dynamic>>('GET', '/requests/$id');
     return BloodRequest.fromJson(data);
   }
 
@@ -68,7 +69,8 @@ class RequestRepository {
     bool isUrgent = false,
     required DateTime neededBy,
   }) async {
-    final data = await _client.request<Map<String, dynamic>>('POST', '/requests', body: {
+    final data =
+        await _client.request<Map<String, dynamic>>('POST', '/requests', body: {
       if (patientName != null && patientName.trim().isNotEmpty)
         'patient_name': patientName.trim(),
       'blood_group': bloodGroup,
@@ -101,7 +103,8 @@ class RequestRepository {
     bool? isUrgent,
     DateTime? neededBy,
   }) async {
-    final data = await _client.request<Map<String, dynamic>>('PATCH', '/requests/$id', body: {
+    final data = await _client
+        .request<Map<String, dynamic>>('PATCH', '/requests/$id', body: {
       if (patientName != null) 'patient_name': patientName.trim(),
       if (bloodGroup != null) 'blood_group': bloodGroup,
       if (bags != null) 'bags': bags,
@@ -109,7 +112,8 @@ class RequestRepository {
       if (districtId != null) 'district_id': districtId,
       if (upazilaId != null) 'upazila_id': upazilaId,
       if (unionId != null) 'union_id': unionId,
-      if (contactPhone != null) 'contact_phone': PhoneUtils.toE164(contactPhone),
+      if (contactPhone != null)
+        'contact_phone': PhoneUtils.toE164(contactPhone),
       if (note != null) 'note': note.trim(),
       if (isUrgent != null) 'is_urgent': isUrgent,
       if (neededBy != null) 'needed_by': neededBy.toIso8601String(),
@@ -155,7 +159,6 @@ class RequestRepository {
         'POST', '/requests/$id/contact');
     return data['phone'] as String;
   }
-
 }
 
 final requestRepositoryProvider = Provider<RequestRepository>((ref) {

@@ -45,13 +45,13 @@ class _ModeratorDashboardScreenState
 
   String _roleTitle(AppLocalizations l, String role) {
     switch (role) {
-      case 'super_admin':
+      case 'owner':
         return l.roleSuperAdmin;
-      case 'district_leader':
+      case 'district_moderator':
         return l.roleDistrictLeader;
-      case 'district_assistant':
+      case 'volunteer':
         return l.roleDistrictAssistant;
-      case 'upazila_mod':
+      case 'upazila_moderator':
         return l.roleUpazilaMod;
       case 'union_mod':
         return l.roleUnionMod;
@@ -121,9 +121,11 @@ class _ModeratorDashboardScreenState
                 childAspectRatio: 2.2,
                 children: [
                   _StatCard(label: l.statDonors, value: stats.donors),
-                  _StatCard(label: l.statOpenRequests, value: stats.openRequests),
                   _StatCard(
-                      label: l.statFulfilledMonth, value: stats.fulfilledThisMonth),
+                      label: l.statOpenRequests, value: stats.openRequests),
+                  _StatCard(
+                      label: l.statFulfilledMonth,
+                      value: stats.fulfilledThisMonth),
                   _StatCard(label: l.statOpenReports, value: stats.openReports),
                   _StatCard(
                       label: l.statPending,
@@ -134,7 +136,8 @@ class _ModeratorDashboardScreenState
                 ],
               )
             else if (statsAsync.isLoading)
-              const Center(child: Padding(
+              const Center(
+                  child: Padding(
                 padding: EdgeInsets.all(32),
                 child: CircularProgressIndicator(),
               )),
@@ -258,7 +261,9 @@ class _QuickTile extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: Colors.redAccent),
               const SizedBox(width: 8),
-              Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
+              Expanded(
+                  child: Text(label,
+                      maxLines: 2, overflow: TextOverflow.ellipsis)),
             ],
           ),
         ),

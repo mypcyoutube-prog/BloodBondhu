@@ -23,6 +23,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _emailController;
+  late final TextEditingController _villageController;
+  late final TextEditingController _healthNotesController;
+  bool? _exercises;
   DateTime? _birthDate;
   DateTime? _lastDonation;
   String? _gender;
@@ -36,6 +39,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _phoneController = TextEditingController(
         text: user == null ? '' : '0${PhoneUtils.sanitize(user.phone)}');
     _emailController = TextEditingController(text: user?.email ?? '');
+    _villageController = TextEditingController(text: user?.villageWard ?? '');
+    _healthNotesController =
+        TextEditingController(text: user?.healthNotes ?? '');
+    _exercises = user?.exercisesRegularly;
     _birthDate = user?.birthDate;
     _lastDonation = user?.lastDonationDate;
     _gender = user?.gender;
@@ -46,11 +53,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _nameController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
+    _villageController.dispose();
+    _healthNotesController.dispose();
     super.dispose();
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pickBirthDate() async {
@@ -85,6 +95,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context)!;
+    final verified = ref.read(sessionProvider).user?.isVerified ?? false;
     if (Validators.name(_nameController.text) != null) {
       _snack(l.errorNameInvalid);
       return;
@@ -95,8 +106,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await repo.updateProfile({
         'name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
-        if (_birthDate != null) 'birth_date': _birthDate!.toIso8601String(),
+        if (_birthDate != null && !verified) 'birth_date': _birthDate!.toIso8601String(),
         if (_gender != null) 'gender': _gender,
+        'village_ward': _villageController.text.trim(),
+        'health_notes': _healthNotesController.text.trim(),
+        if (_exercises != null) 'exercises_regularly': _exercises,
       });
       if (_lastDonation != null) {
         await repo.setLastDonation(_lastDonation!);
@@ -120,6 +134,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final bangla = Localizations.localeOf(context).languageCode == 'bn';
+    // Verified donors see blood group/birth date locked (Screen 15).
+    final verified = ref.watch(sessionProvider).user?.isVerified ?? false;
 
     return Scaffold(
       appBar: AppBar(title: Text(l.editProfile)),
@@ -150,8 +166,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               subtitle: Text(_birthDate == null
                   ? '-'
                   : AppDateUtils.formatDate(_birthDate!, banglaLocale: bangla)),
-              trailing: const Icon(Icons.calendar_month),
-              onTap: _pickBirthDate,
+              trailing: Icon(
+                verified ? Icons.lock_outline : Icons.calendar_month,
+                color: verified ? Colors.grey : null,
+              ),
+              onTap: verified ? null : _pickBirthDate,
             ),
           ),
           Card(
@@ -164,6 +183,38 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               trailing: const Icon(Icons.calendar_month),
               onTap: _pickLastDonation,
             ),
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _villageController,
+            label: l.regVillageWard,
+            hint: l.optionalField,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _healthNotesController,
+            label: l.regHealthNotes,
+            hint: l.optionalField,
+            maxLength: 500,
+            maxLines: 3,
+          ),
+          const SizedBox(height: 12),
+          Text(l.regExercisesLabel, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: Text(l.answerYes),
+                selected: _exercises == true,
+                onSelected: (_) => setState(() => _exercises = true),
+              ),
+              ChoiceChip(
+                label: Text(l.answerNo),
+                selected: _exercises == false,
+                onSelected: (_) => setState(() => _exercises = false),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Text(l.genderLabel, style: Theme.of(context).textTheme.bodyMedium),

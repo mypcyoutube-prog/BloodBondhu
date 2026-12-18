@@ -16,7 +16,14 @@ import '../../../../core/utils/validators.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../session/session_controller.dart';
 
-enum AuthPhase { idle, sendingOtp, awaitingOtp, verifying, awaitingTwofa, submitting }
+enum AuthPhase {
+  idle,
+  sendingOtp,
+  awaitingOtp,
+  verifying,
+  awaitingTwofa,
+  submitting
+}
 
 class AuthState {
   const AuthState({
@@ -143,7 +150,8 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> sendOtp(String rawPhone) async {
     final digits = rawPhone.trim();
     if (!PhoneUtils.isValidBdMobile(digits)) {
-      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPhoneInvalid');
+      state =
+          state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPhoneInvalid');
       return;
     }
     final e164 = PhoneUtils.toE164(digits);
@@ -187,15 +195,16 @@ class AuthController extends StateNotifier<AuthState> {
       state = state.copyWith(errorKey: 'errorSessionExpired');
       return null;
     }
-    final credential =
-        fa.PhoneAuthProvider.credential(verificationId: verificationId, smsCode: value);
+    final credential = fa.PhoneAuthProvider.credential(
+        verificationId: verificationId, smsCode: value);
     return _onCredential(credential);
   }
 
   Future<AuthOutcome?> _onCredential(fa.AuthCredential credential) async {
     state = state.copyWith(phase: AuthPhase.verifying, clearError: true);
     try {
-      final userCred = await fa.FirebaseAuth.instance.signInWithCredential(credential);
+      final userCred =
+          await fa.FirebaseAuth.instance.signInWithCredential(credential);
       final idToken = await userCred.user?.getIdToken();
       if (idToken == null) {
         state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorUnknown');
@@ -229,20 +238,24 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   /// Identifier (phone or email) + password login for the OTP-disabled mode.
-  Future<AuthOutcome?> loginWithPassword(String rawIdentifier, String password) async {
+  Future<AuthOutcome?> loginWithPassword(
+      String rawIdentifier, String password) async {
     final value = rawIdentifier.trim();
     final isEmail = value.contains('@');
     final identifier = isEmail ? value.toLowerCase() : PhoneUtils.toE164(value);
     if (!isEmail && !PhoneUtils.isValidBdMobile(value)) {
-      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPhoneInvalid');
+      state =
+          state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPhoneInvalid');
       return null;
     }
     if (isEmail && Validators.email(value) != null) {
-      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorEmailInvalid');
+      state =
+          state.copyWith(phase: AuthPhase.idle, errorKey: 'errorEmailInvalid');
       return null;
     }
     if (password.isEmpty) {
-      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorPasswordRequired');
+      state = state.copyWith(
+          phase: AuthPhase.idle, errorKey: 'errorPasswordRequired');
       return null;
     }
     state = state.copyWith(phase: AuthPhase.verifying, clearError: true);
@@ -280,7 +293,8 @@ class AuthController extends StateNotifier<AuthState> {
   Future<AuthOutcome?> verifyTwoFactor(String code) async {
     final token = _login2faToken;
     if (token == null || token.isEmpty) {
-      state = state.copyWith(phase: AuthPhase.idle, errorKey: 'errorSessionExpired');
+      state = state.copyWith(
+          phase: AuthPhase.idle, errorKey: 'errorSessionExpired');
       return null;
     }
     final value = code.trim();

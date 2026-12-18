@@ -63,7 +63,7 @@ void main() {
   group('step validation', () {
     final now = DateTime(2025, 6, 15);
 
-    test('step 1 requires email, name and 18+ birth date', () {
+    test('step 2 requires name, gender and 18+ birth date', () {
       final form = RegisterFormState();
       expect(form.validateStep(1, now: now), isFalse);
       form.name = 'Rahim Uddin';
@@ -71,6 +71,8 @@ void main() {
       form.email = 'rahim@gmail.com';
       expect(form.validateStep(1, now: now), isFalse);
       form.birthDate = DateTime(2000, 1, 1);
+      expect(form.validateStep(1, now: now), isFalse);
+      form.gender = 'male';
       expect(form.validateStep(1, now: now), isTrue);
     });
 

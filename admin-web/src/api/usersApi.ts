@@ -7,6 +7,7 @@ export interface AdminUserRow {
   blood_group: string;
   status: string;
   is_verified: number;
+  is_available: number;
   district_bn: string | null;
   district_en: string | null;
   upazila_bn: string | null;
@@ -75,6 +76,14 @@ export const usersApi = createApi({
       query: (id) => ({ url: `/admin/users/${id}/temporary-password`, method: 'POST' }),
       invalidatesTags: ['AdminUsers', 'AdminUser'],
     }),
+    setAvailability: builder.mutation<{ id: number; is_available: boolean }, { id: number; is_available: boolean }>({
+      query: ({ id, is_available }) => ({
+        url: `/admin/users/${id}/availability`,
+        method: 'POST',
+        body: { is_available },
+      }),
+      invalidatesTags: ['AdminUsers', 'AdminUser'],
+    }),
   }),
 });
 
@@ -86,4 +95,5 @@ export const {
   useUnsuspendUserMutation,
   useRequestUserDeleteMutation,
   useTemporaryPasswordMutation,
+  useSetAvailabilityMutation,
 } = usersApi;

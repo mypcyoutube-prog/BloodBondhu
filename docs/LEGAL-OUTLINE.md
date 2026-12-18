@@ -22,7 +22,7 @@
 
 | Data | Retention |
 |---|---|
-| Soft-deleted requests/users | purge-eligible after 30 days (PURGE_AFTER_DAYS), purged by super_admin |
+| Soft-deleted requests/users | purge-eligible after 30 days (PURGE_AFTER_DAYS), purged by owner |
 | Closed/fulfilled requests | kept for aggregate stats; personal fields scrubbed on purge |
 | audit_logs | append-only, keep ≥ 2 years |
 | contact_reveals | keep 1 year (abuse investigation) |
@@ -35,7 +35,7 @@
 2. **Assess:** what data, how many users — write it into an incident file
 3. **Notify:** affected users via FCM if phones/credentials affected; regulator notice if required by current BD law; hosting/Firebase support as needed
 4. **Fix & document:** root cause, patch, post-mortem within a week
-5. Contact tree: owner → backup super_admin → hosting support → lawyer
+5. Contact tree: owner → backup owner → hosting support → lawyer
 
 ## Support channels & simple SLA
 

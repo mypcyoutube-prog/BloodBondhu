@@ -1,8 +1,8 @@
 export type Role =
-  | 'super_admin'
-  | 'district_leader'
-  | 'district_assistant'
-  | 'upazila_mod'
+  | 'owner'
+  | 'district_moderator'
+  | 'volunteer'
+  | 'upazila_moderator'
   | 'union_mod';
 
 export type Page =
@@ -16,6 +16,8 @@ export type Page =
   | 'events'
   | 'notices'
   | 'hospitals'
+  | 'homeContent'
+  | 'notificationLogs'
   | 'auditLogs'
   | 'settings';
 
@@ -51,7 +53,10 @@ export type Action =
   | 'exportCsv'
   | 'viewSettings'
   | 'editSettings'
-  | 'resetUserPassword';
+  | 'resetUserPassword'
+  | 'manageHomeContent'
+  | 'viewNotificationLogs'
+  | 'overrideAvailability';
 
 const FULL_ACTIONS: Action[] = [
   'viewRequests',
@@ -86,10 +91,13 @@ const FULL_ACTIONS: Action[] = [
   'exportCsv',
   'viewSettings',
   'editSettings',
+  'manageHomeContent',
+  'viewNotificationLogs',
+  'overrideAvailability',
 ];
 
 export const ROLE_PAGES: Record<Role, Page[]> = {
-  super_admin: [
+  owner: [
     'dashboard',
     'requests',
     'users',
@@ -100,10 +108,12 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'events',
     'notices',
     'hospitals',
+    'homeContent',
+    'notificationLogs',
     'auditLogs',
     'settings',
   ],
-  district_leader: [
+  district_moderator: [
     'dashboard',
     'requests',
     'users',
@@ -115,7 +125,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'hospitals',
     'auditLogs',
   ],
-  district_assistant: [
+  volunteer: [
     'dashboard',
     'requests',
     'users',
@@ -126,7 +136,7 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
     'hospitals',
     'auditLogs',
   ],
-  upazila_mod: [
+  upazila_moderator: [
     'dashboard',
     'requests',
     'users',
@@ -149,13 +159,14 @@ export const ROLE_PAGES: Record<Role, Page[]> = {
 };
 
 export const ROLE_ACTIONS: Record<Role, Action[]> = {
-  super_admin: FULL_ACTIONS,
-  district_leader: [
+  owner: FULL_ACTIONS,
+  district_moderator: [
     'viewRequests',
     'hideRequest',
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'exportUsersCsv',
@@ -176,12 +187,13 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'manageHospitals',
     'viewAuditLogs',
   ],
-  district_assistant: [
+  volunteer: [
     'viewRequests',
     'hideRequest',
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'exportUsersCsv',
@@ -201,12 +213,13 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'manageHospitals',
     'viewAuditLogs',
   ],
-  upazila_mod: [
+  upazila_moderator: [
     'viewRequests',
     'hideRequest',
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'viewAppointments',
@@ -229,6 +242,7 @@ export const ROLE_ACTIONS: Record<Role, Action[]> = {
     'restoreRequest',
     'requestDelete',
     'viewUsers',
+    'overrideAvailability',
     'verifyUser',
     'suspendUser',
     'viewReports',
@@ -248,10 +262,10 @@ export function isRole(value?: string | null): value is Role {
 
 export function highestRole(roles: string[]): Role | null {
   const order: Role[] = [
-    'super_admin',
-    'district_leader',
-    'district_assistant',
-    'upazila_mod',
+    'owner',
+    'district_moderator',
+    'volunteer',
+    'upazila_moderator',
     'union_mod',
   ];
   for (const r of order) {

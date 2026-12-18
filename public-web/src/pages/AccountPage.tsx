@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { BadgeCheck, Pencil, Phone } from 'lucide-react';
 import {
   useMeQuery,
@@ -7,7 +7,10 @@ import {
   useUpdateAvailabilityMutation,
   useMyRequestsQuery,
   useMyDonationsQuery,
-  useMyNotificationsQuery
+  useMyNotificationsQuery,
+  useUnreadNotificationsCountQuery,
+  useDeactivateAccountMutation,
+  useMarkAllNotificationsReadMutation
 } from '@/api/authApi';
 import { useAppConfigQuery, useDistrictsQuery, useUpazilasQuery, useUnionsQuery } from '@/api/publicApi';
 import { useSeo } from '@/lib/seo';
@@ -17,6 +20,7 @@ import { formatDate, formatDateTime, ROLE_TITLES_BN_LABELS } from '@/lib/account
 import { locName, sortByName } from '@/lib/locations';
 import { Button, Card, EmptyState, Input, Label, Select, Skeleton } from '@/components/ui';
 import { useSession } from '@/app/hooks';
+import { clearSession } from '@/lib/auth-store';
 import * as React from 'react';
 
 function photoSrc(url: string): string {
@@ -36,8 +40,18 @@ export function AccountPage() {
   const requests = useMyRequestsQuery({ limit: 10 }, { skip: !session });
   const donations = useMyDonationsQuery({ limit: 10 }, { skip: !session });
   const notifications = useMyNotificationsQuery({ limit: 10 }, { skip: !session });
+  const [markAllRead] = useMarkAllNotificationsReadMutation();
+  const unreadCount = useUnreadNotificationsCountQuery(undefined, { skip: !session });
   const { data: appConfig } = useAppConfigQuery(undefined, { skip: !session });
-  const [tab, setTab] = React.useState<'requests' | 'donations' | 'notifications'>('requests');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const [tab, setTab] = React.useState<'requests' | 'donations' | 'notifications' | 'settings'>(
+    initialTab === 'notifications' || initialTab === 'settings' ? initialTab : 'requests'
+  );
+  const switchTab = (v: 'requests' | 'donations' | 'notifications' | 'settings') => {
+    setTab(v);
+    setSearchParams(v === 'requests' ? {} : { tab: v }, { replace: true });
+  };
   const [editing, setEditing] = React.useState(false);
 
   useSeo({ title: `${t('account.title')} — BloodBD`, path: '/account', noindex: true });
@@ -130,7 +144,7 @@ export function AccountPage() {
               </div>
             </div>
             {editing ? (
-              <EditProfileForm user={user} onDone={() => setEditing(false)} />
+              <EditProfileForm user={user} verified={isVerified} onDone={() => setEditing(false)} />
             ) : (
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg bg-gray-50 p-4 text-sm">
                 {rows.map(([label, value]) => (
@@ -158,14 +172,15 @@ export function AccountPage() {
           [
             ['requests', t('account.myRequests')],
             ['donations', t('account.myDonations')],
-            ['notifications', t('account.notifications')]
+            ['notifications', t('account.notifications')],
+            ['settings', t('account.settings')]
           ] as const
         ).map(([v, label]) => (
           <button
             key={v}
             role="tab"
             aria-selected={tab === v}
-            onClick={() => setTab(v)}
+            onClick={() => switchTab(v)}
             className={`flex-1 rounded-md px-3 py-2 text-sm font-medium ${
               tab === v ? 'bg-white shadow-sm' : 'text-gray-500'
             }`}
@@ -205,6 +220,19 @@ export function AccountPage() {
       ) : null}
 
       {tab === 'notifications' ? (
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={(unreadCount.data ?? 0) === 0}
+            onClick={() => markAllRead()}
+          >
+            {t('account.markAllRead')}
+          </Button>
+        </div>
+      ) : null}
+
+      {tab === 'notifications' ? (
         (notifications.data?.items ?? []).length === 0 ? (
           <EmptyState title={t('account.empty')} />
         ) : (
@@ -219,12 +247,152 @@ export function AccountPage() {
           </div>
         )
       ) : null}
+
+      {tab === 'settings' && user ? (
+        <SettingsPanel
+          user={{
+            theme: user.theme,
+            push_enabled: user.push_enabled,
+            push_prefs: user.push_prefs
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function SettingsPanel({
+  user
+}: {
+  user: {
+    theme?: string;
+    push_enabled?: boolean | number;
+    push_prefs?: Record<string, boolean> | string | null;
+  };
+}) {
+  const { t } = useTranslation();
+  const [updateProfile] = useUpdateProfileMutation();
+  const prefs: Record<string, boolean> =
+    typeof user.push_prefs === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(user.push_prefs);
+          } catch {
+            return {};
+          }
+        })()
+      : user.push_prefs ?? {};
+  const pushOn = user.push_enabled === undefined ? true : user.push_enabled === true || user.push_enabled === 1;
+  const [pushEnabled, setPushEnabled] = React.useState(pushOn);
+  const [categoryState, setCategoryState] = React.useState<Record<string, boolean>>({
+    BLOOD_REQUEST_MATCH: prefs.BLOOD_REQUEST_MATCH !== false,
+    REQUEST_RESPONSE: prefs.REQUEST_RESPONSE !== false,
+    BROADCAST: prefs.BROADCAST !== false,
+    DONATION_REMINDER: prefs.DONATION_REMINDER !== false,
+    EVENT: prefs.EVENT !== false,
+    BADGE_EARNED: prefs.BADGE_EARNED !== false
+  });
+  const [saved, setSaved] = React.useState(false);
+
+  const setPref = async (patch: Parameters<typeof updateProfile>[0]) => {
+    setSaved(false);
+    try {
+      await updateProfile(patch).unwrap();
+      setSaved(true);
+    } catch {
+      /* surfaced by the button state; the panel stays interactive */
+    }
+  };
+
+  const categoryKeys: [string, string][] = [
+    ['BLOOD_REQUEST_MATCH', t('account.catUrgent')],
+    ['REQUEST_RESPONSE', t('account.catResponse')],
+    ['BROADCAST', t('account.catNotice')],
+    ['DONATION_REMINDER', t('account.catReminder')],
+    ['EVENT', t('account.catEvent')],
+    ['BADGE_EARNED', t('account.catBadge')]
+  ];
+
+  return (
+    <div className="space-y-3">
+      <Card className="space-y-2 p-4">
+        <h3 className="font-semibold">{t('account.pushSettings')}</h3>
+        <label className="flex items-center justify-between gap-3 text-sm">
+          <span>{t('account.pushEnabled')}</span>
+          <input
+            type="checkbox"
+            checked={pushEnabled}
+            onChange={(e) => {
+              setPushEnabled(e.target.checked);
+              void setPref({ push_enabled: e.target.checked });
+            }}
+          />
+        </label>
+        {categoryKeys.map(([key, label]) => (
+          <label key={key} className="flex items-center justify-between gap-3 text-sm">
+            <span>{label}</span>
+            <input
+              type="checkbox"
+              disabled={!pushEnabled}
+              checked={categoryState[key]}
+              onChange={(e) => {
+                const next = { ...categoryState, [key]: e.target.checked };
+                setCategoryState(next);
+                void setPref({ push_prefs: { ...next } });
+              }}
+            />
+          </label>
+        ))}
+      </Card>
+      <Card className="space-y-2 p-4">
+        <h3 className="font-semibold">{t('account.deactivateTitle')}</h3>
+        <p className="text-sm text-gray-500">{t('account.deactivateBody')}</p>
+        <DeactivateButton />
+      </Card>
+      {saved ? <p className="text-sm text-green-600">{t('account.saved')}</p> : null}
+    </div>
+  );
+}
+
+function DeactivateButton() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [deactivate, { isLoading }] = useDeactivateAccountMutation();
+  const [confirming, setConfirming] = React.useState(false);
+
+  const run = async () => {
+    try {
+      await deactivate().unwrap();
+      clearSession();
+      navigate('/');
+      window.location.reload();
+    } catch {
+      setConfirming(false);
+    }
+  };
+
+  if (!confirming) {
+    return (
+      <Button variant="outline" className="text-red-600" onClick={() => setConfirming(true)}>
+        {t('account.deactivateTitle')}
+      </Button>
+    );
+  }
+  return (
+    <div className="flex gap-2">
+      <Button variant="destructive" onClick={run} disabled={isLoading}>
+        {t('account.deactivateConfirm')}
+      </Button>
+      <Button variant="outline" onClick={() => setConfirming(false)}>
+        {t('account.cancel')}
+      </Button>
     </div>
   );
 }
 
 function EditProfileForm({
   user,
+  verified,
   onDone
 }: {
   user: {
@@ -237,8 +405,14 @@ function EditProfileForm({
     union_id?: number | null;
     weight_kg?: number | null;
     address_line?: string | null;
+    village_ward?: string | null;
+    health_notes?: string | null;
+    exercises_regularly?: number | boolean | null;
+    last_donation_date?: string | null;
+    donation_volume_ml?: number | string | null;
     is_available?: boolean | number;
   };
+  verified: boolean;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
@@ -251,6 +425,24 @@ function EditProfileForm({
   const [unionId, setUnionId] = React.useState<number | null>(user.union_id ?? null);
   const [weight, setWeight] = React.useState(user.weight_kg ? String(user.weight_kg) : '');
   const [address, setAddress] = React.useState(user.address_line ?? '');
+  const [villageWard, setVillageWard] = React.useState(user.village_ward ?? '');
+  const [healthNotes, setHealthNotes] = React.useState(user.health_notes ?? '');
+  const [exercises, setExercises] = React.useState(
+    user.exercises_regularly === null || user.exercises_regularly === undefined ? '' : Number(user.exercises_regularly) ? 'yes' : 'no'
+  );
+  const [lastDonation, setLastDonation] = React.useState(user.last_donation_date ?? '');
+  const [volume, setVolume] = React.useState(
+    user.donation_volume_ml === null || user.donation_volume_ml === undefined
+      ? ''
+      : user.donation_volume_ml === 350 || user.donation_volume_ml === 450
+        ? String(user.donation_volume_ml)
+        : 'other'
+  );
+  const [otherVolume, setOtherVolume] = React.useState(
+    user.donation_volume_ml !== null && user.donation_volume_ml !== undefined && user.donation_volume_ml !== 350 && user.donation_volume_ml !== 450
+      ? String(user.donation_volume_ml)
+      : ''
+  );
   const [available, setAvailable] = React.useState(user.is_available === true || user.is_available === 1);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -271,7 +463,7 @@ function EditProfileForm({
       setError(t('account.nameRequired'));
       return;
     }
-    if (!birthDate || age < 18 || new Date(birthDate) > new Date()) {
+    if (!verified && (!birthDate || age < 18 || new Date(birthDate) > new Date())) {
       setError(t('auth.age18'));
       return;
     }
@@ -284,13 +476,22 @@ function EditProfileForm({
       await updateProfile({
         name: name.trim(),
         gender: gender as 'male' | 'female' | 'other',
-        birth_date: birthDate,
-        blood_group: blood,
+        ...(verified ? {} : { birth_date: birthDate, blood_group: blood }),
         district_id: districtId,
         upazila_id: upazilaId,
         union_id: unionId,
         weight_kg: weight ? Number(weight) : null,
-        address_line: address.trim() || null
+        address_line: address.trim() || null,
+        village_ward: villageWard.trim() || null,
+        health_notes: healthNotes.trim() || null,
+        exercises_regularly: exercises === '' ? null : exercises === 'yes' ? 1 : 0,
+        last_donation_date: lastDonation || null,
+        donation_volume_ml:
+          volume === '' || volume === 'other'
+            ? otherVolume
+              ? Number(otherVolume)
+              : null
+            : Number(volume)
       }).unwrap();
       if ((user.is_available === true || user.is_available === 1) !== available) {
         await updateAvailability(available).unwrap();
@@ -314,8 +515,8 @@ function EditProfileForm({
           <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="acc-blood">{t('auth.bloodGroup')}</Label>
-          <Select id="acc-blood" value={blood} onChange={(e) => setBlood(e.target.value)}>
+          <Label htmlFor="acc-blood">{t('auth.bloodGroup')}{verified ? ` · ${t('account.verifiedLock')}` : ''}</Label>
+          <Select id="acc-blood" value={blood} disabled={verified} onChange={(e) => setBlood(e.target.value)}>
             {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
@@ -330,8 +531,8 @@ function EditProfileForm({
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="acc-birth">{t('auth.birthDate')}</Label>
-          <Input id="acc-birth" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
+          <Label htmlFor="acc-birth">{t('auth.birthDate')}{verified ? ` · ${t('account.verifiedLock')}` : ''}</Label>
+          <Input id="acc-birth" type="date" value={birthDate} disabled={verified} onChange={(e) => setBirthDate(e.target.value)} />
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -393,6 +594,52 @@ function EditProfileForm({
           <Label htmlFor="acc-address">{t('account.village')}</Label>
           <Input id="acc-address" value={address} onChange={(e) => setAddress(e.target.value)} />
         </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-village-ward">{t('account.villageWard')}</Label>
+          <Input id="acc-village-ward" value={villageWard} onChange={(e) => setVillageWard(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-last-donation">{t('account.lastDonationDate')}</Label>
+          <Input id="acc-last-donation" type="date" value={lastDonation} onChange={(e) => setLastDonation(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="acc-volume">{t('account.donationVolume')}</Label>
+          <Select id="acc-volume" value={volume} onChange={(e) => setVolume(e.target.value)}>
+            <option value="">{t('account.optionalField')}</option>
+            <option value="350">350 ml</option>
+            <option value="450">450 ml</option>
+            <option value="other">{t('account.volumeOther')}</option>
+          </Select>
+        </div>
+        {volume === 'other' ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="acc-volume-other">{t('account.donationVolume')} (ml)</Label>
+            <Input id="acc-volume-other" type="number" min={1} value={otherVolume} onChange={(e) => setOtherVolume(e.target.value)} />
+          </div>
+        ) : null}
+        <div className="space-y-1.5">
+          <Label>{t('account.exercises')}</Label>
+          <div className="flex gap-3 text-sm">
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={exercises === 'yes'} onChange={() => setExercises('yes')} />
+              {t('account.exercisesYes')}
+            </label>
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={exercises === 'no'} onChange={() => setExercises('no')} />
+              {t('account.exercisesNo')}
+            </label>
+          </div>
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="acc-health-notes">{t('account.healthNotes')}</Label>
+        <textarea
+          id="acc-health-notes"
+          className="w-full rounded-md border px-3 py-2 text-sm"
+          rows={3}
+          value={healthNotes}
+          onChange={(e) => setHealthNotes(e.target.value)}
+        />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />

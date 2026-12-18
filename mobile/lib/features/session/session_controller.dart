@@ -9,7 +9,8 @@ import '../auth/data/user_model.dart';
 enum SessionState { unknown, authenticated, unauthenticated }
 
 class SessionController extends StateNotifier<SessionSnapshot> {
-  SessionController(this._repo, this._prefs, this._dio) : super(const SessionSnapshot.initial()) {
+  SessionController(this._repo, this._prefs, this._dio)
+      : super(const SessionSnapshot.initial()) {
     _dio.onRefresh = _refreshTokens;
   }
 
@@ -46,7 +47,9 @@ class SessionController extends StateNotifier<SessionSnapshot> {
               : const [];
       state = SessionSnapshot.authenticated(
         state.user,
-        rows.map((e) => RoleSnapshot.fromJson(e as Map<String, dynamic>)).toList(),
+        rows
+            .map((e) => RoleSnapshot.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
     } on ApiException {
       // Roles are auxiliary; keep the session without them.
@@ -171,16 +174,17 @@ class Permissions {
   const Permissions._();
 
   static const moderatorRoles = {
-    'super_admin',
-    'district_leader',
-    'district_assistant',
-    'upazila_mod',
+    'owner',
+    'district_moderator',
+    'volunteer',
+    'upazila_moderator',
     'union_mod',
   };
 
   static bool isModeratorRole(String role) => moderatorRoles.contains(role);
 }
 
-final sessionProvider = StateNotifierProvider<SessionController, SessionSnapshot>(
+final sessionProvider =
+    StateNotifierProvider<SessionController, SessionSnapshot>(
   (ref) => throw UnimplementedError('Override in main with real dependencies'),
 );

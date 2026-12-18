@@ -45,13 +45,12 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
       _error = false;
     });
     try {
-      final result =
-          await ref.read(moderationRepositoryProvider).hospitals(
-                type: _type,
-                q: _search.text.trim(),
-                page: 1,
-                limit: 30,
-              );
+      final result = await ref.read(moderationRepositoryProvider).hospitals(
+            type: _type,
+            q: _search.text.trim(),
+            page: 1,
+            limit: 30,
+          );
       if (!mounted) return;
       setState(() {
         _items = result.items;
@@ -209,9 +208,8 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                                       '${hospital.upazilaBn != null ? ' · ${hospital.upazilaBn}' : ''}'
                                       '${hospital.address != null && hospital.address!.isNotEmpty ? '\n${hospital.address}' : ''}',
                                     ),
-                                    isThreeLine:
-                                        hospital.address != null &&
-                                            hospital.address!.isNotEmpty,
+                                    isThreeLine: hospital.address != null &&
+                                        hospital.address!.isNotEmpty,
                                     onTap: () => showModalBottomSheet<void>(
                                       context: context,
                                       builder: (sheetContext) => Padding(
@@ -240,8 +238,7 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                                             if (hospital.mapLink != null &&
                                                 hospital.mapLink!.isNotEmpty)
                                               OutlinedButton.icon(
-                                                icon:
-                                                    const Icon(Icons.map),
+                                                icon: const Icon(Icons.map),
                                                 label: Text(l.openMap),
                                                 onPressed: () {
                                                   Navigator.of(sheetContext)
@@ -250,10 +247,8 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                                                 },
                                               ),
                                             OutlinedButton.icon(
-                                              icon: const Icon(
-                                                  Icons.edit_note),
-                                              label:
-                                                  Text(l.submitCorrection),
+                                              icon: const Icon(Icons.edit_note),
+                                              label: Text(l.submitCorrection),
                                               onPressed: () {
                                                 Navigator.of(sheetContext)
                                                     .pop();
@@ -389,8 +384,7 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                         try {
                           final repo = ref.read(moderationRepositoryProvider);
                           if (existing == null) {
-                            final roleSnapshot =
-                                ref.read(myActiveRoleProvider);
+                            final roleSnapshot = ref.read(myActiveRoleProvider);
                             if (roleSnapshot == null ||
                                 roleSnapshot.scopeType != 'district' ||
                                 roleSnapshot.scopeId == null ||
@@ -423,8 +417,8 @@ class _HospitalsScreenState extends ConsumerState<HospitalsScreen> {
                           if (!sheetContext.mounted) return;
                           ScaffoldMessenger.of(sheetContext).showSnackBar(
                             SnackBar(
-                                content:
-                                    Text(localizeErrorKey(l, errorKeyFromApi(e)))),
+                                content: Text(
+                                    localizeErrorKey(l, errorKeyFromApi(e)))),
                           );
                         }
                       },

@@ -1,5 +1,6 @@
 class District {
-  const District({required this.id, required this.nameBn, required this.nameEn});
+  const District(
+      {required this.id, required this.nameBn, required this.nameEn});
 
   final int id;
   final String nameBn;
@@ -11,7 +12,8 @@ class District {
         nameEn: (json['name_en'] as String?) ?? '',
       );
 
-  Map<String, dynamic> toJson() => {'id': id, 'name_bn': nameBn, 'name_en': nameEn};
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name_bn': nameBn, 'name_en': nameEn};
 }
 
 class Upazila {

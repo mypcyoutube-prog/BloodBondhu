@@ -71,7 +71,7 @@ export async function createRequest(
   }
 
   const [assignments] = await pool.execute<RowDataPacket[]>(
-    "SELECT role FROM role_assignments WHERE user_id = ? AND role = 'super_admin' AND status = 'active' LIMIT 1",
+    "SELECT role FROM role_assignments WHERE user_id = ? AND role = 'owner' AND status = 'active' LIMIT 1",
     [userId]
   );
   const isSuper = assignments.length > 0;
@@ -197,7 +197,7 @@ export async function getRequestDetail(
   }
   if (row.status === 'deleted' && !isOwner) {
     const [assignments] = await pool.execute<RowDataPacket[]>(
-      "SELECT role FROM role_assignments WHERE user_id = ? AND role = 'super_admin' AND status = 'active' LIMIT 1",
+      "SELECT role FROM role_assignments WHERE user_id = ? AND role = 'owner' AND status = 'active' LIMIT 1",
       [viewerId]
     );
     if (assignments.length === 0 && !(await moderatorCanSee(viewerId, row))) {

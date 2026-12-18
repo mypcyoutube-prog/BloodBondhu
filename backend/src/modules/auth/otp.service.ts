@@ -335,7 +335,7 @@ export async function verifyDeletionOtp(rawPhone: string, code: string): Promise
 /*
  * Admin panel "Send test SMS": confirms the gateway settings in Settings
  * actually deliver before real users depend on them. Not rate-limited by
- * the OTP caps; the route is super_admin only and audit-logged.
+ * the OTP caps; the route is owner only and audit-logged.
  */export async function sendTestSms(rawPhone: string): Promise<{ sent: true }> {
   const phone = normalizePhone(rawPhone);
   await sendSms(phone, 'BloodBD test SMS \u2014 gateway settings are working.');

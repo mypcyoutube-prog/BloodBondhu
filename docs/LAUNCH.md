@@ -12,7 +12,7 @@
 
 | Week | Goal |
 |---|---|
-| 1 | Seed data verified, staging deploy, super_admin + district_leader appointed, load test pass |
+| 1 | Seed data verified, staging deploy, owner + district_moderator appointed, load test pass |
 | 2 | Recruit 5–10 upazila_mods + 15–20 union_mods; Bangla training; closed beta build distributed |
 | 3 | Closed beta with 100–300 users; daily bug triage; watch metrics |
 | 4 | Fix feedback, /learn reviewed by a medical professional, moderator UAT rehearsal |
@@ -23,7 +23,7 @@
 
 **One-page moderator rules (Bangla):** শুধু নিজের এলাকার তথ্য দেখবেন/ব্যবহার করবেন; কারো ফোন নম্বর স্ক্রিনশট বা শেয়ার করা নিষিদ্ধ; ভুয়া বা স্প্যাম পোস্ট hide করুন ও কারণ লিখুন; ডিলিট সিদ্ধান্ত শুধু মালিক নেবেন; সন্দেহ হলে উপরের লেভেলকে জানান; সব কাজ লগ হয় — জবাবদিহিতা সবার জন্য।
 
-**Appeal path:** hide বা removal-এর প্রতিবাদ করতে সাপোর্ট ইমেইলে লিংক + কারণ পাঠান; district_leader ৭২ ঘণ্টায় রিভিউ করবেন; চূড়ান্ত সিদ্ধান্ত super_admin-এর।
+**Appeal path:** hide বা removal-এর প্রতিবাদ করতে সাপোর্ট ইমেইলে লিংক + কারণ পাঠান; district_moderator ৭২ ঘণ্টায় রিভিউ করবেন; চূড়ান্ত সিদ্ধান্ত owner-এর।
 
 ## Metrics to watch (weekly)
 
@@ -40,7 +40,7 @@ registrations/day, requests created, **time to first response**, fulfilled rate,
 
 **Pre-launch**
 1. CI green; staging smoke test passed
-2. Migrations + seeds run; super_admin created; district_leader appointed and approved
+2. Migrations + seeds run; owner created; district_moderator appointed and approved
 3. Firebase prod project: Phone auth on, test numbers removed, FCM channels set
 4. First backup taken + restore drill passed + off-site copy verified
 5. Uptime monitors green (api/health, site, admin); Sentry + Crashlytics receiving events
@@ -66,7 +66,7 @@ registrations/day, requests created, **time to first response**, fulfilled rate,
 | 3 | Firebase OTP quota/billing exhaustion | High | authLimiter, quota monitoring, test numbers off in prod |
 | 4 | VPS failure / data loss | Critical | daily encrypted off-site backups, monthly restore drill, rebuild runbook |
 | 5 | Privacy leak (phone numbers) | Critical | sanitized public endpoints, reveal logging, automated no-phone tests |
-| 6 | Single developer unavailable (bus factor) | High | these runbooks, a second super_admin at launch, secrets vault copy |
+| 6 | Single developer unavailable (bus factor) | High | these runbooks, a second owner at launch, secrets vault copy |
 | 7 | Play Store rejection / account issues | Medium | accurate Data Safety answers, account-deletion URL, staged rollout |
 | 8 | Traffic spike after media coverage | Medium | Cloudflare, rate limits, cluster mode, load-tested headroom |
 | 9 | Health misinformation / legal exposure | Medium | /learn medically reviewed, disclaimers, content policy + appeal path |

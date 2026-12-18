@@ -12,7 +12,8 @@ class RequestArea {
   factory RequestArea.fromJson(Map<String, dynamic> json) => RequestArea(
         districtId: (json['district_id'] as num).toInt(),
         upazilaId: (json['upazila_id'] as num).toInt(),
-        unionId: json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
+        unionId:
+            json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -118,7 +119,8 @@ class RequestResponder {
   final String status;
   final String? message;
 
-  factory RequestResponder.fromJson(Map<String, dynamic> json) => RequestResponder(
+  factory RequestResponder.fromJson(Map<String, dynamic> json) =>
+      RequestResponder(
         userId: (json['user_id'] as num).toInt(),
         name: (json['name'] as String?) ?? '',
         bloodGroup: (json['blood_group'] as String?) ?? '',

@@ -47,7 +47,10 @@ export const consentsSchema = z.object({
   privacy: z.literal(true, { errorMap: () => ({ message: 'Privacy policy consent is required' }) }),
   donor_listing: z.boolean(),
   notifications: z.boolean(),
-  age18: z.literal(true, { errorMap: () => ({ message: 'You must confirm you are 18 or older' }) })
+  age18: z.literal(true, { errorMap: () => ({ message: 'You must confirm you are 18 or older' }) }),
+  // Which policy text the user accepted. Optional for old clients; when sent
+  // it must match the current policy version (server is the authority).
+  policy_version: z.string().trim().min(4).max(20).optional()
 });
 
 function ageAtLeast(birthDate: string, years: number): boolean {
@@ -71,9 +74,19 @@ export const registerSchema = z
     district_id: z.coerce.number().int().positive(),
     upazila_id: z.coerce.number().int().positive(),
     union_id: z.coerce.number().int().positive().nullish(),
+    village_ward: z.string().trim().min(1).max(120).optional(),
+    health_notes: z.string().trim().max(500).optional(),
+    exercises_regularly: z.boolean().nullish(),
     last_donation_date: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'last_donation_date must be YYYY-MM-DD')
+      .nullish(),
+    last_donation_volume_ml: z.coerce
+      .number()
+      .int('last_donation_volume_ml must be a whole number')
+      .refine((v) => v === 350 || v === 450, {
+        message: 'last_donation_volume_ml must be 350 or 450'
+      })
       .nullish(),
     weight_kg: z.coerce
       .number()

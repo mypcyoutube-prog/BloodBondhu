@@ -17,7 +17,8 @@ const _homeNoticeLimit = 6;
 const _homeHospitalLimit = 3;
 const _homeEventLimit = 6;
 
-Future<List<T>?> _cached<T>(String boxName, Object key, T Function(dynamic json) fromJson) async {
+Future<List<T>?> _cached<T>(
+    String boxName, Object key, T Function(dynamic json) fromJson) async {
   try {
     final box = await Hive.openBox(boxName);
     final raw = box.get(key);
@@ -28,7 +29,8 @@ Future<List<T>?> _cached<T>(String boxName, Object key, T Function(dynamic json)
   return null;
 }
 
-Future<void> _saveCache(String boxName, Object key, List<Map<String, dynamic>> items) async {
+Future<void> _saveCache(
+    String boxName, Object key, List<Map<String, dynamic>> items) async {
   try {
     final box = await Hive.openBox(boxName);
     await box.put(key, items);
@@ -36,7 +38,8 @@ Future<void> _saveCache(String boxName, Object key, List<Map<String, dynamic>> i
 }
 
 final homeNoticesProvider =
-    FutureProvider.autoDispose<({List<Notice> items, bool fromCache})>((ref) async {
+    FutureProvider.autoDispose<({List<Notice> items, bool fromCache})>(
+        (ref) async {
   final repo = ref.watch(noticeRepositoryProvider);
   try {
     final result = await repo.feed(display: 'none', limit: _homeNoticeLimit);
@@ -44,17 +47,22 @@ final homeNoticesProvider =
     await _saveCache('notices', 'home', normal.map((n) => n.toJson()).toList());
     return (items: normal, fromCache: false);
   } catch (_) {
-    final cached = await _cached<Notice>(
-        'notices', 'home', (json) => Notice.fromJson(json as Map<String, dynamic>));
-    if (cached != null) return (items: cached.take(_homeNoticeLimit).toList(), fromCache: true);
+    final cached = await _cached<Notice>('notices', 'home',
+        (json) => Notice.fromJson(json as Map<String, dynamic>));
+    if (cached != null)
+      return (items: cached.take(_homeNoticeLimit).toList(), fromCache: true);
     rethrow;
   }
 });
 
 /// Rotating banner + scrolling ticker notices for the very top of Home.
 /// Empty lists mean "nothing to show" and the widgets render nothing.
-final homeBarsProvider =
-    FutureProvider.autoDispose<({List<Notice> banners, List<Notice> tickers, bool fromCache})>((ref) async {
+final homeBarsProvider = FutureProvider.autoDispose<
+    ({
+      List<Notice> banners,
+      List<Notice> tickers,
+      bool fromCache
+    })>((ref) async {
   final repo = ref.watch(noticeRepositoryProvider);
   Future<List<Notice>> load(String display) async {
     final result = await repo.feed(display: display, limit: 10);
@@ -64,14 +72,16 @@ final homeBarsProvider =
   try {
     final banners = await load('banner');
     final tickers = await load('ticker');
-    await _saveCache('notices', 'home_banners', banners.map((n) => n.toJson()).toList());
-    await _saveCache('notices', 'home_tickers', tickers.map((n) => n.toJson()).toList());
+    await _saveCache(
+        'notices', 'home_banners', banners.map((n) => n.toJson()).toList());
+    await _saveCache(
+        'notices', 'home_tickers', tickers.map((n) => n.toJson()).toList());
     return (banners: banners, tickers: tickers, fromCache: false);
   } catch (_) {
-    final cachedBanners = await _cached<Notice>(
-        'notices', 'home_banners', (json) => Notice.fromJson(json as Map<String, dynamic>));
-    final cachedTickers = await _cached<Notice>(
-        'notices', 'home_tickers', (json) => Notice.fromJson(json as Map<String, dynamic>));
+    final cachedBanners = await _cached<Notice>('notices', 'home_banners',
+        (json) => Notice.fromJson(json as Map<String, dynamic>));
+    final cachedTickers = await _cached<Notice>('notices', 'home_tickers',
+        (json) => Notice.fromJson(json as Map<String, dynamic>));
     if (cachedBanners != null || cachedTickers != null) {
       return (
         banners: cachedBanners ?? const [],
@@ -84,7 +94,8 @@ final homeBarsProvider =
 });
 
 final homeHospitalsProvider =
-    FutureProvider.autoDispose<({List<HospitalSummary> items, bool fromCache})>((ref) async {
+    FutureProvider.autoDispose<({List<HospitalSummary> items, bool fromCache})>(
+        (ref) async {
   final repo = ref.watch(noticeRepositoryProvider);
   final user = ref.watch(sessionProvider).user;
   try {
@@ -94,18 +105,21 @@ final homeHospitalsProvider =
       page: 1,
       limit: _homeHospitalLimit,
     );
-    await _saveCache('hospitals', 'home', result.items.map((h) => h.toJson()).toList());
+    await _saveCache(
+        'hospitals', 'home', result.items.map((h) => h.toJson()).toList());
     return (items: result.items, fromCache: false);
   } catch (_) {
-    final cached = await _cached<HospitalSummary>(
-        'hospitals', 'home', (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
-    if (cached != null) return (items: cached.take(_homeHospitalLimit).toList(), fromCache: true);
+    final cached = await _cached<HospitalSummary>('hospitals', 'home',
+        (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
+    if (cached != null)
+      return (items: cached.take(_homeHospitalLimit).toList(), fromCache: true);
     rethrow;
   }
 });
 
 final homeEventsProvider =
-    FutureProvider.autoDispose<({List<EventSummary> items, bool fromCache})>((ref) async {
+    FutureProvider.autoDispose<({List<EventSummary> items, bool fromCache})>(
+        (ref) async {
   final repo = ref.watch(noticeRepositoryProvider);
   final user = ref.watch(sessionProvider).user;
   try {
@@ -115,12 +129,14 @@ final homeEventsProvider =
       page: 1,
       limit: _homeEventLimit,
     );
-    await _saveCache('events', 'home', result.items.map((e) => e.toJson()).toList());
+    await _saveCache(
+        'events', 'home', result.items.map((e) => e.toJson()).toList());
     return (items: result.items, fromCache: false);
   } catch (_) {
-    final cached = await _cached<EventSummary>(
-        'events', 'home', (json) => EventSummary.fromJson(json as Map<String, dynamic>));
-    if (cached != null) return (items: cached.take(_homeEventLimit).toList(), fromCache: true);
+    final cached = await _cached<EventSummary>('events', 'home',
+        (json) => EventSummary.fromJson(json as Map<String, dynamic>));
+    if (cached != null)
+      return (items: cached.take(_homeEventLimit).toList(), fromCache: true);
     rethrow;
   }
 });
@@ -137,7 +153,8 @@ class NoticesFilter {
   final String? type;
 
   @override
-  bool operator ==(Object other) => other is NoticesFilter && other.type == type;
+  bool operator ==(Object other) =>
+      other is NoticesFilter && other.type == type;
 
   @override
   int get hashCode => type.hashCode;
@@ -202,7 +219,9 @@ class NoticesNotifier extends StateNotifier<NoticesState> {
       _save();
     } catch (_) {
       final cached = await _cached<Notice>(
-          'notices', 'list_${_filter.type ?? 'all'}', (json) => Notice.fromJson(json as Map<String, dynamic>));
+          'notices',
+          'list_${_filter.type ?? 'all'}',
+          (json) => Notice.fromJson(json as Map<String, dynamic>));
       if (cached != null) {
         state = NoticesState(items: cached, fromCache: true);
       } else {
@@ -295,7 +314,8 @@ class HospitalsState {
 }
 
 class HospitalsNotifier extends StateNotifier<HospitalsState> {
-  HospitalsNotifier(this._repo, {this.districtId, this.upazilaId, String? initialType})
+  HospitalsNotifier(this._repo,
+      {this.districtId, this.upazilaId, String? initialType})
       : super(HospitalsState(type: initialType)) {
     refresh();
   }
@@ -322,7 +342,9 @@ class HospitalsNotifier extends StateNotifier<HospitalsState> {
       _save();
     } catch (_) {
       final cached = await _cached<HospitalSummary>(
-          'hospitals', 'list_${state.type ?? 'all'}', (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
+          'hospitals',
+          'list_${state.type ?? 'all'}',
+          (json) => HospitalSummary.fromJson(json as Map<String, dynamic>));
       if (cached != null) {
         state = HospitalsState(
           items: cached,
@@ -412,7 +434,8 @@ class EventsState {
 }
 
 class EventsNotifier extends StateNotifier<EventsState> {
-  EventsNotifier(this._repo, {this.districtId, this.upazilaId}) : super(const EventsState()) {
+  EventsNotifier(this._repo, {this.districtId, this.upazilaId})
+      : super(const EventsState()) {
     refresh();
   }
 
@@ -431,10 +454,11 @@ class EventsNotifier extends StateNotifier<EventsState> {
       state = EventsState(items: result.items, page: 1, total: result.total);
       _save();
     } catch (_) {
-      final cached = await _cached<EventSummary>(
-          'events', 'list', (json) => EventSummary.fromJson(json as Map<String, dynamic>));
+      final cached = await _cached<EventSummary>('events', 'list',
+          (json) => EventSummary.fromJson(json as Map<String, dynamic>));
       if (cached != null) {
-        state = EventsState(items: cached, page: 1, total: cached.length, fromCache: true);
+        state = EventsState(
+            items: cached, page: 1, total: cached.length, fromCache: true);
       } else {
         state = state.copyWith(error: true);
       }
@@ -469,7 +493,6 @@ class EventsNotifier extends StateNotifier<EventsState> {
     );
   }
 }
-
 
 final hospitalsListProvider = StateNotifierProvider.autoDispose
     .family<HospitalsNotifier, HospitalsState, String?>((ref, type) {

@@ -31,6 +31,10 @@ router.post('/fcm-token', authenticate, validate(fcmTokenSchema), ctrl.saveFcmTo
 router.delete('/fcm-token', authenticate, ctrl.removeFcmToken);
 router.get('/me', authenticate, ctrl.me);
 
+// Policy re-consent: records the current policy version on the account after
+// the user accepts the updated terms/privacy text (requires_policy_reconsent).
+router.post('/accept-policy', authenticate, ctrl.acceptPolicy);
+
 // Password self-service: reset needs an SMS OTP (otp_enabled must be on);
 // change-password always works with the current password.
 router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), ctrl.forgotPassword);

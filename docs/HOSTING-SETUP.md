@@ -127,13 +127,13 @@ Firebase service account JSON: Firebase Console → Project Settings → Service
 Generate new private key → `/var/www/bloodbd/backend/secrets/firebase-service-account.json`
 (`chmod 600`)।
 
-## ধাপ ৫ — Migration + Seed + প্রথম super_admin
+## ধাপ ৫ — Migration + Seed + প্রথম owner
 
 ```bash
 cd /var/www/bloodbd/backend
 node database/scripts/migrate.js
 node database/scripts/seed.js
-# super_admin seed (আসল ফোন নম্বর দিন, প্রকাশ্যে কখনো নয়):
+# owner seed (আসল ফোন নম্বর দিন, প্রকাশ্যে কখনো নয়):
 SUPER_ADMIN_PHONE=+8801XXXXXXXXX SUPER_ADMIN_NAME="আপনার নাম" \
   node database/scripts/seed.js --only superAdmin
 ```

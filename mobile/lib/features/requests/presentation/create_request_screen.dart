@@ -83,7 +83,8 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
     if (widget.editId != null) _loadForEdit();
   }
 
-  Future<void> _prefillArea(int? districtId, int? upazilaId, int? unionId) async {
+  Future<void> _prefillArea(
+      int? districtId, int? upazilaId, int? unionId) async {
     if (districtId == null) return;
     try {
       final repo = ref.read(locationRepositoryProvider);
@@ -134,8 +135,8 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
         _noteController.text = request.note ?? '';
         _loadingEdit = false;
       });
-      await _prefillArea(
-          request.area.districtId, request.area.upazilaId, request.area.unionId);
+      await _prefillArea(request.area.districtId, request.area.upazilaId,
+          request.area.unionId);
     } catch (_) {
       if (!mounted) return;
       setState(() => _loadingEdit = false);
@@ -152,7 +153,8 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pickDistrict() async {
@@ -222,7 +224,8 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
     );
     if (time == null) return;
     setState(() {
-      _neededBy = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      _neededBy =
+          DateTime(date.year, date.month, date.day, time.hour, time.minute);
     });
   }
 
@@ -356,77 +359,82 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
       body: _review
           ? _buildReview(context, l, bangla, formattedNeededBy)
           : ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          AppTextField(
-            controller: _patientController,
-            label: l.patientName,
-          ),
-          const SizedBox(height: 12),
-          Text(l.bloodGroupLabel, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 8),
-          BloodGroupSelector(
-            selected: _bloodGroup,
-            onSelected: (g) => setState(() => _bloodGroup = g),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Text(l.bagsLabel, style: Theme.of(context).textTheme.bodyMedium),
-              const Spacer(),
-              IconButton(
-                onPressed: _bags > 1 ? () => setState(() => _bags--) : null,
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-              Text('$_bags', style: Theme.of(context).textTheme.titleMedium),
-              IconButton(
-                onPressed: _bags < 10 ? () => setState(() => _bags++) : null,
-                icon: const Icon(Icons.add_circle_outline),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _hospitalController,
-            label: l.hospitalName,
-          ),
-          const SizedBox(height: 12),
-          _pickerTile(l.districtLabel, _district?.nameBn, _pickDistrict),
-          _pickerTile(l.upazilaLabel, _upazila?.nameBn, _pickUpazila),
-          _pickerTile(l.unionLabel, _union?.nameBn, _pickUnion),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _phoneController,
-            label: l.contactPhone,
-            hint: l.phoneHint,
-            keyboardType: TextInputType.phone,
-          ),
-          const SizedBox(height: 12),
-          _pickerTile(l.neededByDate, formattedNeededBy, _pickNeededBy),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.urgentOnly),
-            value: _urgent,
-            onChanged: (v) => setState(() => _urgent = v),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _noteController,
-            maxLines: 3,
-            maxLength: 500,
-            decoration: InputDecoration(
-              labelText: l.noteLabel,
-              hintText: l.noteHint,
+              padding: const EdgeInsets.all(16),
+              children: [
+                AppTextField(
+                  controller: _patientController,
+                  label: l.patientName,
+                ),
+                const SizedBox(height: 12),
+                Text(l.bloodGroupLabel,
+                    style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(height: 8),
+                BloodGroupSelector(
+                  selected: _bloodGroup,
+                  onSelected: (g) => setState(() => _bloodGroup = g),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Text(l.bagsLabel,
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    const Spacer(),
+                    IconButton(
+                      onPressed:
+                          _bags > 1 ? () => setState(() => _bags--) : null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    Text('$_bags',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    IconButton(
+                      onPressed:
+                          _bags < 10 ? () => setState(() => _bags++) : null,
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: _hospitalController,
+                  label: l.hospitalName,
+                ),
+                const SizedBox(height: 12),
+                _pickerTile(l.districtLabel, _district?.nameBn, _pickDistrict),
+                _pickerTile(l.upazilaLabel, _upazila?.nameBn, _pickUpazila),
+                _pickerTile(l.unionLabel, _union?.nameBn, _pickUnion),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: _phoneController,
+                  label: l.contactPhone,
+                  hint: l.phoneHint,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 12),
+                _pickerTile(l.neededByDate, formattedNeededBy, _pickNeededBy),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.urgentOnly),
+                  value: _urgent,
+                  onChanged: (v) => setState(() => _urgent = v),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _noteController,
+                  maxLines: 3,
+                  maxLength: 500,
+                  decoration: InputDecoration(
+                    labelText: l.noteLabel,
+                    hintText: l.noteHint,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: l.next,
+                  loading: false,
+                  onPressed: _goToReview,
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 16),
-          PrimaryButton(
-            label: l.next,
-            loading: false,
-            onPressed: _goToReview,
-          ),
-        ],
-      ),
     );
   }
 
@@ -449,8 +457,9 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
     bool bangla,
     String? formattedNeededBy,
   ) {
-    String? areaName(dynamic row) =>
-        row == null ? null : (bangla ? row.nameBn as String : row.nameEn as String);
+    String? areaName(dynamic row) => row == null
+        ? null
+        : (bangla ? row.nameBn as String : row.nameEn as String);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -497,10 +506,16 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
                 ],
               ),
               const Divider(height: 24),
-              _reviewRow(l.patientName,
-                  _patientController.text.trim().isEmpty ? null : _patientController.text.trim()),
-              _reviewRow(l.hospitalName,
-                  _hospitalController.text.trim().isEmpty ? null : _hospitalController.text.trim()),
+              _reviewRow(
+                  l.patientName,
+                  _patientController.text.trim().isEmpty
+                      ? null
+                      : _patientController.text.trim()),
+              _reviewRow(
+                  l.hospitalName,
+                  _hospitalController.text.trim().isEmpty
+                      ? null
+                      : _hospitalController.text.trim()),
               _reviewRow(l.districtLabel, areaName(_district)),
               _reviewRow(l.upazilaLabel, areaName(_upazila)),
               _reviewRow(l.unionLabel, areaName(_union)),
@@ -520,7 +535,8 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
         const SizedBox(height: 4),
         Center(
           child: TextButton(
-            onPressed: _submitting ? null : () => setState(() => _review = false),
+            onPressed:
+                _submitting ? null : () => setState(() => _review = false),
             child: Text(l.back),
           ),
         ),
@@ -549,12 +565,14 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
     );
   }
 
-  Widget _pickerTile(String label, String? value, Future<void> Function() onTap) {
+  Widget _pickerTile(
+      String label, String? value, Future<void> Function() onTap) {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         title: Text(label, style: Theme.of(context).textTheme.bodySmall),
-        subtitle: Text(value ?? '-', style: Theme.of(context).textTheme.titleSmall),
+        subtitle:
+            Text(value ?? '-', style: Theme.of(context).textTheme.titleSmall),
         trailing: const Icon(Icons.keyboard_arrow_down),
         onTap: onTap,
       ),
@@ -573,7 +591,8 @@ class AppDateUtilsShim {
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     return base.splitMapJoin(
       '',
-      onNonMatch: (ch) => int.tryParse(ch) == null ? ch : bnDigits[int.parse(ch)],
+      onNonMatch: (ch) =>
+          int.tryParse(ch) == null ? ch : bnDigits[int.parse(ch)],
     );
   }
 }

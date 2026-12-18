@@ -146,12 +146,12 @@ describe('NoticesPage permissions', () => {
     expect(screen.getByTitle('Delete')).toBeInTheDocument();
   });
 
-  it('district_leader sees approve/reject on pending notices', async () => {
+  it('district_moderator sees approve/reject on pending notices', async () => {
     setSession({
       user: { id: 100, name: 'Leader', blood_group: 'O+', is_verified: 1 },
       accessToken: 'a',
       refreshToken: 'r',
-      roles: [role('district_leader')],
+      roles: [role('district_moderator')],
     });
     setListResponse([notice()]);
     await renderPage();
@@ -167,7 +167,7 @@ describe('NoticesPage composer validation', () => {
       user: { id: 100, name: 'Leader', blood_group: 'O+', is_verified: 1 },
       accessToken: 'a',
       refreshToken: 'r',
-      roles: [role('district_leader')],
+      roles: [role('district_moderator')],
     });
     setListResponse([]);
   });
@@ -217,7 +217,7 @@ describe('NoticesPage delete with reason', () => {
       user: { id: 100, name: 'Leader', blood_group: 'O+', is_verified: 1 },
       accessToken: 'a',
       refreshToken: 'r',
-      roles: [role('district_leader')],
+      roles: [role('district_moderator')],
     });
     setListResponse([notice({ status: 'published', is_pinned: 0 })]);
     await renderPage();

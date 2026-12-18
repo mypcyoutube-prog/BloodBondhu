@@ -71,7 +71,8 @@ void main() {
   });
 
   testWidgets('urgent requests show the urgent label', (tester) async {
-    await tester.pumpWidget(_wrap(RequestCard(request: _request(isUrgent: true))));
+    await tester
+        .pumpWidget(_wrap(RequestCard(request: _request(isUrgent: true))));
     expect(find.text('Urgent'), findsOneWidget);
   });
 

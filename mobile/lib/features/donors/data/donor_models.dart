@@ -69,7 +69,8 @@ class DonorSearchMeta {
   final bool widened;
   final int total;
 
-  factory DonorSearchMeta.fromJson(Map<String, dynamic> json) => DonorSearchMeta(
+  factory DonorSearchMeta.fromJson(Map<String, dynamic> json) =>
+      DonorSearchMeta(
         searchedLevel: (json['searched_level'] as String?) ?? 'district',
         widened: json['widened'] == true,
         total: (json['total'] as num? ?? 0).toInt(),

@@ -20,7 +20,7 @@ const timeseriesQuerySchema = z.object({
 
 const statsRouter = Router();
 statsRouter.use(authenticate);
-statsRouter.use(requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'));
+statsRouter.use(requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'));
 
 statsRouter.get('/stats/overview', asyncHandler(async (req, res) => {
   ok(res, await service.overview(scopeOf(req)));

@@ -7,7 +7,8 @@ import '../theme/colors.dart';
  * Static grey box when animations are disabled.
  */
 class SkeletonCard extends StatefulWidget {
-  const SkeletonCard({super.key, this.height = 72, this.width, this.radius = AppColors.r16});
+  const SkeletonCard(
+      {super.key, this.height = 72, this.width, this.radius = AppColors.r16});
 
   final double height;
   final double? width;

@@ -129,15 +129,17 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                             BloodGroupBadge(
                               group: user.bloodGroup,
                               size: 72,
-                              heroTag: BloodGroupBadge.tag('donor', widget.userId),
+                              heroTag:
+                                  BloodGroupBadge.tag('donor', widget.userId),
                             ),
                             const SizedBox(height: 8),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(user.name,
-                                    style:
-                                        Theme.of(context).textTheme.titleMedium),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
                                 if (user.isVerified) ...[
                                   const SizedBox(width: 4),
                                   const Icon(Icons.verified,
@@ -197,7 +199,8 @@ class _DonorDetailScreenState extends ConsumerState<DonorDetailScreen> {
                       child: ListTile(
                         title: Text(l.nextEligibleLabel),
                         trailing: Text(_nextEligible(user) ??
-                            (user.lastDonationDate == null || user.lastDonationDate!.isEmpty
+                            (user.lastDonationDate == null ||
+                                    user.lastDonationDate!.isEmpty
                                 ? l.neverDonated
                                 : l.notAvailable)),
                       ),

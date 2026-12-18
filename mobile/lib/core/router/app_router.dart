@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../theme/colors.dart';
-
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
@@ -24,6 +22,7 @@ import '../../features/notices/presentation/hospitals_events_screens.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/public/presentation/about_screen.dart';
 import '../../features/public/presentation/contact_tab_screen.dart';
 import '../../features/public/presentation/learn_screen.dart';
@@ -56,51 +55,6 @@ final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
 final _donorsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'donors');
 final _contactNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'contact');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
-
-class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppColors.primary, AppColors.primaryDark],
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.water_drop, size: 64, color: Colors.white),
-              SizedBox(height: 12),
-              Text(
-                'BloodBD',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              SizedBox(height: 24),
-              SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});

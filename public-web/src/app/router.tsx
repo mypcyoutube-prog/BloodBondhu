@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import { BrandSplash } from '@/components/BrandSplash';
 import { MaintenancePage } from '@/pages/MaintenancePage';
 import { API_BASE_URL } from '@/lib/constants';
 import { HomePage } from '@/pages/HomePage';
@@ -44,7 +45,8 @@ function MaintenanceGate({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  if (config?.maintenance) return <MaintenancePage message={config.message} />;
+  if (config === null) return <BrandSplash />;
+  if (config.maintenance) return <MaintenancePage message={config.message} />;
   return <>{children}</>;
 }
 

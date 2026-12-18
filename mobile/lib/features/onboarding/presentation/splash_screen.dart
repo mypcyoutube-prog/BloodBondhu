@@ -14,6 +14,10 @@ import '../../session/session_controller.dart';
 /// duration and finished its exit animation. See app_router redirect.
 final splashGateProvider = StateProvider<bool>((ref) => false);
 
+/// Route the app was cold-started on (web URL / deep link). The splash
+/// redirects every cold start through '/' first, then continues here.
+final pendingRouteProvider = StateProvider<String?>((ref) => null);
+
 /// Screen 01 — Splash / Loading (ref 1000807760.png).
 ///
 /// Shows for at least 1.75s, then fades out and routes: first-time users to
@@ -68,11 +72,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       if (!mounted) return;
       ref.read(splashGateProvider.notifier).state = true;
       final session = ref.read(sessionProvider);
-      final target = session.isAuthenticated
-          ? '/home'
-          : ref.read(prefsProvider).introSeen
-              ? '/login'
-              : '/language';
+      final pending = ref.read(pendingRouteProvider);
+      ref.read(pendingRouteProvider.notifier).state = null;
+      final String target;
+      if (session.isAuthenticated && pending != null && pending != '/') {
+        target = pending;
+      } else if (session.isAuthenticated) {
+        target = '/home';
+      } else {
+        target = ref.read(prefsProvider).introSeen ? '/login' : '/language';
+      }
       context.go(target);
     });
   }

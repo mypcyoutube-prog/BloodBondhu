@@ -22,7 +22,8 @@ import '../../features/notices/presentation/hospitals_events_screens.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
-import '../../features/onboarding/presentation/splash_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart'
+    show pendingRouteProvider, splashGateProvider;
 import '../../features/public/presentation/about_screen.dart';
 import '../../features/public/presentation/contact_tab_screen.dart';
 import '../../features/public/presentation/learn_screen.dart';
@@ -123,9 +124,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       final session = ref.read(sessionProvider);
       final path = state.matchedLocation;
 
-      // Screen 01 splash must show for its minimum duration before any
-      // navigation away from '/' (see SplashScreen._exit).
-      if (path == '/' && !ref.read(splashGateProvider)) return null;
+      // Screen 01 splash must show for its minimum duration on every cold
+      // start. The web browser URL (or a deep link) becomes the initial
+      // location, so any non-'/' start is sent to the splash first and its
+      // target is remembered for after the splash (see SplashScreen._exit).
+      if (!ref.read(splashGateProvider)) {
+        if (path != '/') {
+          final pending = ref.read(pendingRouteProvider);
+          if (pending == null) {
+            ref.read(pendingRouteProvider.notifier).state =
+                state.uri.toString();
+          }
+          return '/';
+        }
+        return null;
+      }
 
       if (session.state == SessionState.unknown) {
         return path == '/' ? null : '/';

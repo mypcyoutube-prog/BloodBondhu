@@ -47,7 +47,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(l.otpSubtitle('+880${auth.phone.isNotEmpty ? auth.phone : ''}'),
+            Text(
+                l.otpSubtitle('+880${auth.phone.isNotEmpty ? auth.phone : ''}'),
                 style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 32),
             AppTextField(

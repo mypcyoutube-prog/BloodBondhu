@@ -40,7 +40,8 @@ AccountBlockedKind? _blockedKind(int? statusCode, dynamic body) {
  *  - DioError -> typed ApiException mapping
  */
 class DioClient {
-  DioClient({SecureStorage? secureStorage}) : _secure = secureStorage ?? SecureStorage() {
+  DioClient({SecureStorage? secureStorage})
+      : _secure = secureStorage ?? SecureStorage() {
     _dio = Dio(
       BaseOptions(
         baseUrl: Env.instance.apiBaseUrl,
@@ -70,7 +71,8 @@ class DioClient {
           }
 
           final isUnauthorized = response?.statusCode == 401;
-          final isRefreshCall = error.requestOptions.path.contains('/auth/refresh');
+          final isRefreshCall =
+              error.requestOptions.path.contains('/auth/refresh');
           final alreadyRetried =
               error.requestOptions.extra['__retried__'] == true;
 
@@ -143,8 +145,9 @@ class DioClient {
         statusCode: 200,
         code: (body['error'] as Map<String, dynamic>?)?['code']?.toString() ??
             'unknown_error',
-        message: (body['error'] as Map<String, dynamic>?)?['message']?.toString() ??
-            'Unexpected response',
+        message:
+            (body['error'] as Map<String, dynamic>?)?['message']?.toString() ??
+                'Unexpected response',
       );
     }
     return body as T;

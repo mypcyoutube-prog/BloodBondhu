@@ -18,6 +18,7 @@ class UserModel {
     this.status = 'active',
     this.hasPassword = true,
     this.deletionRequestedAt,
+    this.requiresPolicyReconsent = false,
   });
 
   final int id;
@@ -47,6 +48,10 @@ class UserModel {
   /// screen shows the pending-deletion banner with a cancel action.
   final DateTime? deletionRequestedAt;
 
+  /// True when the account has not accepted the current policy version yet;
+  /// the app shows the re-consent flow before continuing.
+  final bool requiresPolicyReconsent;
+
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
         id: (json['id'] as num).toInt(),
         phone: json['phone'] as String,
@@ -59,7 +64,8 @@ class UserModel {
         language: (json['language'] as String?) ?? 'bn',
         districtId: (json['district_id'] as num).toInt(),
         upazilaId: (json['upazila_id'] as num).toInt(),
-        unionId: json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
+        unionId:
+            json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
         lastDonationDate: json['last_donation_date'] == null
             ? null
             : DateTime.parse(json['last_donation_date'] as String),
@@ -72,6 +78,7 @@ class UserModel {
         deletionRequestedAt: json['deletion_requested_at'] == null
             ? null
             : DateTime.tryParse(json['deletion_requested_at'].toString()),
+        requiresPolicyReconsent: _asBool(json['requires_policy_reconsent']),
       );
 
   /// The API sends booleans for these flags; accept numbers/strings too so a
@@ -106,7 +113,8 @@ class UserModel {
 }
 
 class RoleSnapshot {
-  const RoleSnapshot({required this.role, required this.scopeType, this.scopeId});
+  const RoleSnapshot(
+      {required this.role, required this.scopeType, this.scopeId});
 
   final String role;
   final String scopeType;
@@ -115,6 +123,7 @@ class RoleSnapshot {
   factory RoleSnapshot.fromJson(Map<String, dynamic> json) => RoleSnapshot(
         role: json['role'] as String,
         scopeType: json['scope_type'] as String,
-        scopeId: json['scope_id'] == null ? null : (json['scope_id'] as num).toInt(),
+        scopeId:
+            json['scope_id'] == null ? null : (json['scope_id'] as num).toInt(),
       );
 }

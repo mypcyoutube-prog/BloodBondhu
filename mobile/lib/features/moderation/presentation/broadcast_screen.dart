@@ -44,8 +44,9 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final result =
-          await ref.read(moderationRepositoryProvider).broadcasts(page: 1, limit: 30);
+      final result = await ref
+          .read(moderationRepositoryProvider)
+          .broadcasts(page: 1, limit: 30);
       if (!mounted) return;
       setState(() {
         _history = result.items;
@@ -112,7 +113,8 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l.composeBroadcast, style: Theme.of(context).textTheme.titleMedium),
+          Text(l.composeBroadcast,
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
           TextField(
             controller: _title,
@@ -167,7 +169,8 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          if (_title.text.trim().isNotEmpty && _body.text.trim().isNotEmpty) ...[
+          if (_title.text.trim().isNotEmpty &&
+              _body.text.trim().isNotEmpty) ...[
             Text(l.previewLabel, style: Theme.of(context).textTheme.bodySmall),
             Card(
               child: Padding(
@@ -193,7 +196,9 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
                   const Icon(Icons.hourglass_top,
                       size: 18, color: Colors.orange),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(l.needsApprovalNote, style: Theme.of(context).textTheme.bodySmall)),
+                  Expanded(
+                      child: Text(l.needsApprovalNote,
+                          style: Theme.of(context).textTheme.bodySmall)),
                 ],
               ),
             ),
@@ -209,9 +214,11 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
                 : Text(l.submit),
           ),
           const SizedBox(height: 24),
-          Text(l.broadcastHistory, style: Theme.of(context).textTheme.titleMedium),
+          Text(l.broadcastHistory,
+              style: Theme.of(context).textTheme.titleMedium),
           if (_loading)
-            const Center(child: Padding(
+            const Center(
+                child: Padding(
               padding: EdgeInsets.all(24),
               child: CircularProgressIndicator(),
             ))
@@ -222,7 +229,8 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(item.title),
-                subtitle: Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(item.body,
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -267,5 +275,12 @@ class _BroadcastStatus extends StatelessWidget {
 }
 
 const bloodGroupNames = <String>[
-  'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-',
+  'A+',
+  'A-',
+  'B+',
+  'B-',
+  'AB+',
+  'AB-',
+  'O+',
+  'O-',
 ];

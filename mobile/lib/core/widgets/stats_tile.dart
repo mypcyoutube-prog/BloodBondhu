@@ -29,8 +29,7 @@ class StatsTile extends StatelessWidget {
             duration: const Duration(milliseconds: 400),
             builder: (context, v, _) => Text(
               '$v',
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           );
     return Card(
@@ -44,8 +43,8 @@ class StatsTile extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 11, color: AppColors.textSecondary),
+              style:
+                  const TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],
         ),

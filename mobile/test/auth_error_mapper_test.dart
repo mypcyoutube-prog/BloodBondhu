@@ -8,8 +8,8 @@ void main() {
           'errorSessionExpired');
       expect(AuthErrorMapper.fromApiCode('REGISTRATION_TOKEN_INVALID'),
           'errorSessionExpired');
-      expect(AuthErrorMapper.fromApiCode('UNAUTHORIZED'),
-          'errorSessionExpired');
+      expect(
+          AuthErrorMapper.fromApiCode('UNAUTHORIZED'), 'errorSessionExpired');
     });
 
     test('maps backend domain codes', () {
@@ -20,8 +20,8 @@ void main() {
       expect(AuthErrorMapper.fromApiCode('ACCOUNT_REMOVED'),
           'errorAccountRemoved');
       expect(AuthErrorMapper.fromApiCode('INVALID_AREA'), 'errorInvalidArea');
-      expect(AuthErrorMapper.fromApiCode('VALIDATION_ERROR'),
-          'errorValidation');
+      expect(
+          AuthErrorMapper.fromApiCode('VALIDATION_ERROR'), 'errorValidation');
     });
 
     test('maps unknown codes to a generic message', () {
@@ -53,8 +53,7 @@ void main() {
     });
 
     test('falls back to a generic message', () {
-      expect(AuthErrorMapper.fromFirebaseCode('something-new'),
-          'errorUnknown');
+      expect(AuthErrorMapper.fromFirebaseCode('something-new'), 'errorUnknown');
     });
   });
 }

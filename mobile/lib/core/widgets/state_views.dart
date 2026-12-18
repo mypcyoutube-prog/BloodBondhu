@@ -58,14 +58,18 @@ class ErrorState extends StatelessWidget {
               Text(
                 extraMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: const TextStyle(
+                    fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
             const SizedBox(height: 16),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                OutlinedButton(onPressed: onRetry, child: Text(MaterialLocalizations.of(context).refreshIndicatorSemanticLabel)),
+                OutlinedButton(
+                    onPressed: onRetry,
+                    child: Text(MaterialLocalizations.of(context)
+                        .refreshIndicatorSemanticLabel)),
                 if (actionLabel != null && onAction != null) ...[
                   const SizedBox(width: 8),
                   FilledButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -118,7 +122,8 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+        style:
+            TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
   }

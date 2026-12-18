@@ -72,7 +72,7 @@ void main() {
     test('parses snake_case payload with status', () {
       final role = RoleSnapshot.fromJson(const {
         'id': 7,
-        'role': 'upazila_mod',
+        'role': 'upazila_moderator',
         'scope_type': 'upazila',
         'scope_id': 42,
         'status': 'pending',
@@ -81,7 +81,7 @@ void main() {
         'upazila_bn': 'পবা',
         'upazila_en': 'Paba',
       });
-      expect(role.role, 'upazila_mod');
+      expect(role.role, 'upazila_moderator');
       expect(role.scopeType, 'upazila');
       expect(role.scopeId, 42);
       expect(role.status, 'pending');

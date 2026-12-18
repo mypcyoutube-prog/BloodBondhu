@@ -35,8 +35,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       _error = false;
     });
     try {
-      final result =
-          await ref.read(moderationRepositoryProvider).events(page: 1, limit: 30);
+      final result = await ref
+          .read(moderationRepositoryProvider)
+          .events(page: 1, limit: 30);
       if (!mounted) return;
       setState(() {
         _items = result.items;
@@ -96,7 +97,8 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                 ? ListView(children: [
                     SizedBox(
                       height: 400,
-                      child: ErrorState(message: l.errorNetwork, onRetry: _load),
+                      child:
+                          ErrorState(message: l.errorNetwork, onRetry: _load),
                     ),
                   ])
                 : _items.isEmpty
@@ -131,13 +133,15 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: Colors.blueGrey.withOpacity(0.12),
+                                          color:
+                                              Colors.blueGrey.withOpacity(0.12),
                                           borderRadius:
                                               BorderRadius.circular(12),
                                         ),
                                         child: Text(
                                             _typeLabel(l, event.eventType),
-                                            style: const TextStyle(fontSize: 12)),
+                                            style:
+                                                const TextStyle(fontSize: 12)),
                                       ),
                                     ],
                                   ),
@@ -145,17 +149,21 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                                   Text(
                                     [
                                       if (event.venue != null &&
-                                          event.venue!.isNotEmpty) event.venue!,
-                                      if (event.upazilaBn != null) event.upazilaBn!,
+                                          event.venue!.isNotEmpty)
+                                        event.venue!,
+                                      if (event.upazilaBn != null)
+                                        event.upazilaBn!,
                                       if (event.districtBn != null)
                                         event.districtBn!,
                                     ].join(' · '),
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall,
                                   ),
                                   if (event.startsAt != null)
                                     Text(event.startsAt!,
-                                        style:
-                                            Theme.of(context).textTheme.bodySmall),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall),
                                   const SizedBox(height: 8),
                                   Row(
                                     children: [
@@ -164,8 +172,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                                         child: Text(l.interestedAction),
                                       ),
                                       const SizedBox(width: 8),
-                                      Text(l.eventsInterestedCount(
-                                          event.interestCount),
+                                      Text(
+                                          l.eventsInterestedCount(
+                                              event.interestCount),
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall),
@@ -346,8 +355,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                         } on ApiException catch (e) {
                           if (!sheetContext.mounted) return;
                           ScaffoldMessenger.of(sheetContext).showSnackBar(
-                              SnackBar(content: Text(localizeErrorKey(
-                                  l, errorKeyFromApi(e)))));
+                              SnackBar(
+                                  content: Text(localizeErrorKey(
+                                      l, errorKeyFromApi(e)))));
                         }
                       },
                       child: Text(l.submit),

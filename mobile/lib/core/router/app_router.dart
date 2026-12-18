@@ -25,6 +25,7 @@ import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
 import '../../features/public/presentation/about_screen.dart';
+import '../../features/public/presentation/contact_tab_screen.dart';
 import '../../features/public/presentation/learn_screen.dart';
 import '../../features/public/presentation/terms_screen.dart';
 import '../../features/public/presentation/volunteer_screen.dart';
@@ -41,14 +42,19 @@ import '../l10n/app_localizations.dart';
 import '../storage/providers.dart';
 
 const _publicPaths = {
-  '/', '/language', '/intro', '/login', '/otp', '/register', '/privacy',
+  '/',
+  '/language',
+  '/intro',
+  '/login',
+  '/otp',
+  '/register',
+  '/privacy',
 };
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
 final _donorsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'donors');
-final _notificationsNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'notifications');
+final _contactNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'contact');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
 
 class SplashScreen extends StatelessWidget {
@@ -180,8 +186,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         return introSeen ? '/login' : '/language';
       }
       if (path.startsWith('/moderator')) return '/login';
-      final isAuthFlow = path == '/login' || path == '/otp' ||
-          path == '/register' || path == '/forgot-password';
+      final isAuthFlow = path == '/login' ||
+          path == '/otp' ||
+          path == '/register' ||
+          path == '/forgot-password';
       if (!introSeen && !_publicPaths.contains(path)) return '/language';
       if (isAuthFlow && !introSeen) return '/language';
       return null;
@@ -260,11 +268,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _notificationsNavigatorKey,
+            navigatorKey: _contactNavigatorKey,
             routes: [
               GoRoute(
-                path: '/notifications',
-                builder: (_, __) => const NotificationsScreen(),
+                path: '/contact',
+                builder: (_, __) => const ContactTabScreen(),
               ),
             ],
           ),
@@ -279,6 +287,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Notifications live behind the header bell now, not in the bottom nav.
+      GoRoute(
+        path: '/notifications',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (_, __) => const NotificationsScreen(),
+      ),
       GoRoute(
         path: '/requests/new',
         parentNavigatorKey: rootNavigatorKey,
@@ -289,8 +303,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             urgent: q['urgent'] == '1',
             editId: editRaw == null ? null : int.tryParse(editRaw),
             prefillBloodGroup: q['blood'],
-            prefillDistrictId:
-                q['district_id'] == null ? null : int.tryParse(q['district_id']!),
+            prefillDistrictId: q['district_id'] == null
+                ? null
+                : int.tryParse(q['district_id']!),
             prefillUpazilaId:
                 q['upazila_id'] == null ? null : int.tryParse(q['upazila_id']!),
             prefillUnionId:
@@ -337,8 +352,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             urgent: q['urgent'] == '1',
             editId: editRaw == null ? null : int.tryParse(editRaw),
             prefillBloodGroup: q['blood'],
-            prefillDistrictId:
-                q['district_id'] == null ? null : int.tryParse(q['district_id']!),
+            prefillDistrictId: q['district_id'] == null
+                ? null
+                : int.tryParse(q['district_id']!),
             prefillUpazilaId:
                 q['upazila_id'] == null ? null : int.tryParse(q['upazila_id']!),
             prefillUnionId:

@@ -75,9 +75,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       _error = false;
     });
     try {
-      final request = await ref
-          .read(requestRepositoryProvider)
-          .detail(widget.requestId);
+      final request =
+          await ref.read(requestRepositoryProvider).detail(widget.requestId);
       List<RequestResponder> responders = const [];
       if (request.isMine) {
         try {
@@ -104,7 +103,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _apiMessage(AppLocalizations l, Object e) {
@@ -190,7 +190,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.reportTitle, style: Theme.of(sheetContext).textTheme.titleMedium),
+            Text(l.reportTitle,
+                style: Theme.of(sheetContext).textTheme.titleMedium),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
@@ -202,8 +203,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () =>
-                    Navigator.of(sheetContext).pop(reasonController.text.trim()),
+                onPressed: () => Navigator.of(sheetContext)
+                    .pop(reasonController.text.trim()),
                 child: Text(l.submit),
               ),
             ),
@@ -213,7 +214,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     );
     if (reason == null || reason.isEmpty) return;
     try {
-      await ref.read(requestRepositoryProvider).report(widget.requestId, reason);
+      await ref
+          .read(requestRepositoryProvider)
+          .report(widget.requestId, reason);
       if (!mounted) return;
       _snack(l.reportSubmitted);
     } catch (e) {
@@ -327,7 +330,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext context, AppLocalizations l, BloodRequest request) {
+  Widget _buildBody(
+      BuildContext context, AppLocalizations l, BloodRequest request) {
     final bangla = Localizations.localeOf(context).languageCode == 'bn';
     final neededBy = request.neededBy;
     final isOwner = request.isMine;
@@ -344,7 +348,9 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              request.status == 'hidden' ? l.statusHidden : l.statusDeleteRequested,
+              request.status == 'hidden'
+                  ? l.statusHidden
+                  : l.statusDeleteRequested,
               style: const TextStyle(color: AppColors.warning),
             ),
           ),
@@ -389,12 +395,15 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
                 _row(l.patientName, request.patientName ?? '-'),
                 _row(l.bagsLabel, '${request.bagsNeeded}'),
                 if (neededBy != null)
-                  _row(l.neededByDate,
-                      AppDateUtils.formatDateTime(neededBy, banglaLocale: bangla)),
+                  _row(
+                      l.neededByDate,
+                      AppDateUtils.formatDateTime(neededBy,
+                          banglaLocale: bangla)),
                 _row(l.areaFilter, _areaLabel.isEmpty ? '-' : _areaLabel),
                 if (request.note != null && request.note!.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(l.noteLabel, style: Theme.of(context).textTheme.bodySmall),
+                  Text(l.noteLabel,
+                      style: Theme.of(context).textTheme.bodySmall),
                   Text(request.note!),
                 ],
               ],
@@ -432,7 +441,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     final l = AppLocalizations.of(context)!;
     _snack(l.callingEllipsis);
     try {
-      final phone = await ref.read(donorRepositoryProvider).contactRequest(userId);
+      final phone =
+          await ref.read(donorRepositoryProvider).contactRequest(userId);
       final uri = Uri(scheme: 'tel', path: phone);
       if (await canLaunchUrl(uri)) await launchUrl(uri);
     } catch (e) {
@@ -460,7 +470,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(label,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
           Expanded(child: Text(value)),
         ],
@@ -468,7 +479,8 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
     );
   }
 
-  Widget _actions(BuildContext context, AppLocalizations l, BloodRequest request) {
+  Widget _actions(
+      BuildContext context, AppLocalizations l, BloodRequest request) {
     final isActive = request.isActive;
     final isOwner = request.isMine;
 
@@ -490,8 +502,7 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: () =>
-                  context.push('/request-new?edit=${request.id}'),
+              onPressed: () => context.push('/request-new?edit=${request.id}'),
               icon: const Icon(Icons.edit),
               label: Text(l.editRequest),
             ),
@@ -505,10 +516,10 @@ class _RequestDetailScreenState extends ConsumerState<RequestDetailScreen> {
       children: [
         if (isActive)
           FilledButton.icon(
-            onPressed: _busy
-                ? null
-                : (_respondedLocally ? _cancelRespond : _respond),
-            icon: Icon(_respondedLocally ? Icons.undo : Icons.volunteer_activism),
+            onPressed:
+                _busy ? null : (_respondedLocally ? _cancelRespond : _respond),
+            icon:
+                Icon(_respondedLocally ? Icons.undo : Icons.volunteer_activism),
             label: Text(_respondedLocally ? l.iWillComeCancel : l.iWillCome),
           ),
         if (isActive) const SizedBox(height: 8),

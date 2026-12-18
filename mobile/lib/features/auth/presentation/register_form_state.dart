@@ -33,11 +33,23 @@ class RegisterFormState {
   Upazila? upazila;
   UnionArea? unionArea;
 
+  /// Step 3 optional: village / ward free text.
+  String villageWard = '';
+
   // Step 4
   bool neverDonated = true;
   DateTime? lastDonationDate;
   bool isAvailable = true;
   String weightKg = '';
+
+  /// Step 4 optional: 350 or 450 ml, null when not chosen / first time.
+  int? donationVolumeMl;
+
+  /// Step 4 optional: disease / medication notes.
+  String healthNotes = '';
+
+  /// Step 4 optional: regular exercise yes/no, null when unanswered.
+  bool? exercisesRegularly;
 
   // Step 5
   bool consentPrivacy = false;
@@ -88,7 +100,9 @@ class RegisterFormState {
         } else if (password != passwordConfirm) {
           passwordError = 'errorPasswordMismatch';
         }
-        return phoneError == null && emailError == null && passwordError == null;
+        return phoneError == null &&
+            emailError == null &&
+            passwordError == null;
       case 1:
         emailError = passwordMode ? null : _optionalEmail();
         nameError = Validators.name(name);
@@ -131,8 +145,14 @@ class RegisterFormState {
       'district_id': district!.id,
       'upazila_id': upazila!.id,
       if (unionArea != null) 'union_id': unionArea!.id,
-      'last_donation_date':
-          hasDonated ? lastDonationDate!.toIso8601String().substring(0, 10) : null,
+      if (villageWard.trim().isNotEmpty) 'village_ward': villageWard.trim(),
+      'last_donation_date': hasDonated
+          ? lastDonationDate!.toIso8601String().substring(0, 10)
+          : null,
+      if (hasDonated && donationVolumeMl != null)
+        'last_donation_volume_ml': donationVolumeMl,
+      if (healthNotes.trim().isNotEmpty) 'health_notes': healthNotes.trim(),
+      if (exercisesRegularly != null) 'exercises_regularly': exercisesRegularly,
       'is_available': isAvailable,
       if (weight != null) 'weight_kg': weight,
       'consents': {
@@ -140,6 +160,7 @@ class RegisterFormState {
         'donor_listing': consentDonorListing,
         'notifications': consentNotifications,
         'age18': consentAge18,
+        'policy_version': '2026-01',
       },
     };
   }

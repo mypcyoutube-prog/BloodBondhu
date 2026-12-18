@@ -36,7 +36,11 @@ class LearnScreen extends StatelessWidget {
                       style: theme.textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  for (final item in [l.learnAge, l.learnWeight, l.learnHealthy])
+                  for (final item in [
+                    l.learnAge,
+                    l.learnWeight,
+                    l.learnHealthy
+                  ])
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Row(

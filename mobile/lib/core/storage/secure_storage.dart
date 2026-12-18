@@ -19,11 +19,9 @@ class SecureStorage {
     await _storage.write(key: _refreshTokenKey, value: refreshToken);
   }
 
-  Future<String?> readAccessToken() =>
-      _storage.read(key: _accessTokenKey);
+  Future<String?> readAccessToken() => _storage.read(key: _accessTokenKey);
 
-  Future<String?> readRefreshToken() =>
-      _storage.read(key: _refreshTokenKey);
+  Future<String?> readRefreshToken() => _storage.read(key: _refreshTokenKey);
 
   Future<void> saveRegistrationToken(String token) =>
       _storage.write(key: _registrationTokenKey, value: token);

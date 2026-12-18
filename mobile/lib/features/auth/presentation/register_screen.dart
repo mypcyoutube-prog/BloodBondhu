@@ -10,6 +10,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/blood_group_selector.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/step_indicator.dart';
 import '../../location/data/location_models.dart';
 import '../../location/data/location_repository.dart';
 import '../../location/presentation/location_picker_sheet.dart';
@@ -35,6 +36,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordConfirmController = TextEditingController();
+  final _villageWardController = TextEditingController();
+  final _healthNotesController = TextEditingController();
   final _pageController = PageController();
   int _step = 0;
   bool _submitting = false;
@@ -57,6 +60,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
+    _villageWardController.dispose();
+    _healthNotesController.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -122,7 +127,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() => _submitting = true);
     final l = AppLocalizations.of(context)!;
     try {
-      await ref.read(authControllerProvider.notifier).register(_form.toPayload());
+      await ref
+          .read(authControllerProvider.notifier)
+          .register(_form.toPayload());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l.registrationSuccess)),
@@ -236,23 +243,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: (_step + 1) / _totalSteps,
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  l.stepOf(_step + 1, _totalSteps),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: StepIndicator(current: _step, labels: _stepLabels(l)),
           ),
           Expanded(
             child: PageView(
@@ -298,6 +290,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       onPressed: _submitting ? null : _next,
                     ),
                   ),
+                  if (_step > 0) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: _submitting ? null : _back,
+                        child: Text(l.prevStep),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -483,6 +485,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           trailing: const Icon(Icons.chevron_right),
           onTap: _form.upazila == null ? null : _pickUnion,
         ),
+        const SizedBox(height: 8),
+        AppTextField(
+          controller: _villageWardController,
+          label: l.regVillageWard,
+          onChanged: (v) => _form.villageWard = v,
+        ),
       ],
     );
   }
@@ -542,6 +550,51 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (v) => _form.weightKg = v,
         ),
+        if (!_form.neverDonated) ...[
+          const SizedBox(height: 12),
+          Text(l.regVolumeLabel, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final ml in const [350, 450])
+                ChoiceChip(
+                  label: Text('$ml'),
+                  selected: _form.donationVolumeMl == ml,
+                  onSelected: (v) =>
+                      setState(() => _form.donationVolumeMl = v ? ml : null),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        AppTextField(
+          controller: _healthNotesController,
+          label: l.regHealthNotes,
+          maxLength: 500,
+          onChanged: (v) => _form.healthNotes = v,
+        ),
+        const SizedBox(height: 8),
+        Text(l.regExercisesLabel,
+            style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(
+              label: Text(l.answerYes),
+              selected: _form.exercisesRegularly == true,
+              onSelected: (_) =>
+                  setState(() => _form.exercisesRegularly = true),
+            ),
+            ChoiceChip(
+              label: Text(l.answerNo),
+              selected: _form.exercisesRegularly == false,
+              onSelected: (_) =>
+                  setState(() => _form.exercisesRegularly = false),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -599,6 +652,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       ],
     );
+  }
+
+  List<String> _stepLabels(AppLocalizations l) {
+    if (!widget.passwordMode) {
+      return [
+        l.regStepName,
+        l.regStepBlood,
+        l.regStepLocation,
+        l.regStepDonation,
+        l.regStepConsent
+      ];
+    }
+    return [
+      l.regStepCredentials,
+      l.regStepName,
+      l.regStepBlood,
+      l.regStepLocation,
+      l.regStepDonation,
+      l.regStepConsent,
+    ];
   }
 }
 

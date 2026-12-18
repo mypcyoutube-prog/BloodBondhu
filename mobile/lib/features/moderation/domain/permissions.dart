@@ -3,7 +3,7 @@
  * No Flutter imports so it is unit-testable in isolation.
  *
  * The SERVER is the real security layer: these helpers only decide which
- * UI actions are visible. super_admin-only actions (approve delete, approve
+ * UI actions are visible. owner-only actions (approve delete, approve
  * assignment, purge) never get a permission here because they must NOT be
  * offered in the mobile app at all — show "approve on the web admin" instead.
  */
@@ -11,17 +11,17 @@
 class RolePermissions {
   const RolePermissions._();
 
-  static const superAdmin = 'super_admin';
-  static const districtLeader = 'district_leader';
-  static const districtAssistant = 'district_assistant';
-  static const upazilaMod = 'upazila_mod';
+  static const ownerRole = 'owner';
+  static const districtModeratorRole = 'district_moderator';
+  static const volunteerRole = 'volunteer';
+  static const upazilaModeratorRole = 'upazila_moderator';
   static const unionMod = 'union_mod';
 
   static const moderatorRoles = <String>[
-    superAdmin,
-    districtLeader,
-    districtAssistant,
-    upazilaMod,
+    ownerRole,
+    districtModeratorRole,
+    volunteerRole,
+    upazilaModeratorRole,
     unionMod,
   ];
 
@@ -42,32 +42,53 @@ class RolePermissions {
 
   /// Which permissions each role holds in the mobile UI.
   static const Map<String, Set<String>> _grants = {
-    superAdmin: {
+    ownerRole: {
       'viewUsers', 'hideRequest', 'requestDelete', 'createBroadcast',
       'createEvent', 'manageHospital', 'verifyUser', 'suspendUser',
       'viewAudit', 'viewReports',
-      // proposeAssignment intentionally omitted: super_admin approves
+      // proposeAssignment intentionally omitted: owner approves
       // proposals on the web admin, the mobile app does not propose.
     },
-    districtLeader: {
-      'viewUsers', 'hideRequest', 'requestDelete', 'proposeAssignment',
-      'createBroadcast', 'createEvent', 'manageHospital', 'verifyUser',
-      'suspendUser', 'viewAudit', 'viewReports',
+    districtModeratorRole: {
+      'viewUsers',
+      'hideRequest',
+      'requestDelete',
+      'proposeAssignment',
+      'createBroadcast',
+      'createEvent',
+      'manageHospital',
+      'verifyUser',
+      'suspendUser',
+      'viewAudit',
+      'viewReports',
     },
-    districtAssistant: {
+    volunteerRole: {
       'viewUsers', 'hideRequest', 'requestDelete', 'createBroadcast',
       'createEvent', 'manageHospital', 'verifyUser', 'suspendUser',
       'viewAudit', 'viewReports',
-      // district_assistant CANNOT propose appointments (master rule 5).
+      // volunteer CANNOT propose appointments (master rule 5).
     },
-    upazilaMod: {
-      'viewUsers', 'hideRequest', 'requestDelete', 'proposeAssignment',
-      'createBroadcast', 'createEvent', 'verifyUser', 'suspendUser',
-      'viewAudit', 'viewReports',
+    upazilaModeratorRole: {
+      'viewUsers',
+      'hideRequest',
+      'requestDelete',
+      'proposeAssignment',
+      'createBroadcast',
+      'createEvent',
+      'verifyUser',
+      'suspendUser',
+      'viewAudit',
+      'viewReports',
     },
     unionMod: {
-      'viewUsers', 'hideRequest', 'requestDelete', 'createBroadcast',
-      'createEvent', 'verifyUser', 'suspendUser', 'viewAudit',
+      'viewUsers',
+      'hideRequest',
+      'requestDelete',
+      'createBroadcast',
+      'createEvent',
+      'verifyUser',
+      'suspendUser',
+      'viewAudit',
       'viewReports',
     },
   };
@@ -78,12 +99,14 @@ class RolePermissions {
       _grants[role]?.contains(permission) ?? false;
 
   /// Roles this role may propose, in the order they should appear in the UI.
-  /// super_admin is excluded: appointments are proposed from the web admin.
+  /// owner is excluded: appointments are proposed from the web admin.
+  /// The legacy volunteer role (formerly district_assistant) is no longer
+  /// proposable — volunteers are managed by the volunteers module.
   static List<String> proposableRoles(String role) {
     switch (role) {
-      case districtLeader:
-        return const [districtAssistant, upazilaMod];
-      case upazilaMod:
+      case districtModerator:
+        return const [upazilaModerator];
+      case upazilaModerator:
         return const [unionMod];
       default:
         return const [];
@@ -93,12 +116,12 @@ class RolePermissions {
   /// Audiences this role may broadcast to, widest first.
   static List<String> broadcastAudiences(String role) {
     switch (role) {
-      case superAdmin:
+      case ownerRole:
         return const ['country', 'district', 'upazila', 'union'];
-      case districtLeader:
-      case districtAssistant:
+      case districtModeratorRole:
+      case volunteerRole:
         return const ['district', 'upazila', 'union'];
-      case upazilaMod:
+      case upazilaModeratorRole:
         return const ['upazila', 'union'];
       case unionMod:
         return const ['union'];
@@ -124,13 +147,13 @@ class RolePermissions {
 
   static int _rankOf(String role) {
     switch (role) {
-      case superAdmin:
+      case ownerRole:
         return 100;
-      case districtLeader:
+      case districtModeratorRole:
         return 80;
-      case districtAssistant:
+      case volunteerRole:
         return 60;
-      case upazilaMod:
+      case upazilaModeratorRole:
         return 40;
       case unionMod:
         return 20;

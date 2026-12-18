@@ -85,7 +85,9 @@ class ProfileRepository {
       },
     );
     return (
-      requestedAt: DateTime.tryParse(data['deletion_requested_at'].toString()) ?? DateTime.now(),
+      requestedAt:
+          DateTime.tryParse(data['deletion_requested_at'].toString()) ??
+              DateTime.now(),
       graceDays: (data['grace_days'] as num? ?? 30).toInt(),
     );
   }

@@ -20,7 +20,8 @@ class HospitalsListScreen extends ConsumerStatefulWidget {
   const HospitalsListScreen({super.key});
 
   @override
-  ConsumerState<HospitalsListScreen> createState() => _HospitalsListScreenState();
+  ConsumerState<HospitalsListScreen> createState() =>
+      _HospitalsListScreenState();
 }
 
 class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
@@ -73,13 +74,16 @@ class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
                       ? ListView(children: [
                           SizedBox(
                             height: MediaQuery.of(context).size.height * 0.6,
-                            child: ErrorState(message: l.errorNetwork, onRetry: notifier.refresh),
+                            child: ErrorState(
+                                message: l.errorNetwork,
+                                onRetry: notifier.refresh),
                           ),
                         ])
                       : state.items.isEmpty
                           ? ListView(children: [
                               SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.6,
+                                height:
+                                    MediaQuery.of(context).size.height * 0.6,
                                 child: EmptyState(
                                   message: l.hospitalsEmpty,
                                   icon: Icons.local_hospital_outlined,
@@ -88,19 +92,23 @@ class _HospitalsListScreenState extends ConsumerState<HospitalsListScreen> {
                             ])
                           : NotificationListener<ScrollEndNotification>(
                               onNotification: (n) {
-                                if (n.metrics.extentAfter < 200) notifier.loadMore();
+                                if (n.metrics.extentAfter < 200)
+                                  notifier.loadMore();
                                 return false;
                               },
                               child: ListView.separated(
                                 padding: const EdgeInsets.all(12),
-                                itemCount: state.items.length + (state.loadingMore ? 1 : 0),
-                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                itemCount: state.items.length +
+                                    (state.loadingMore ? 1 : 0),
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 8),
                                 itemBuilder: (context, index) {
                                   if (index >= state.items.length) {
                                     return const Center(
                                       child: Padding(
                                         padding: EdgeInsets.all(12),
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
                                       ),
                                     );
                                   }
@@ -154,14 +162,16 @@ class _HospitalTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   area.isNotEmpty ? '$area · $typeLabel' : typeLabel,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                      fontSize: 12, color: AppColors.textSecondary),
                 ),
                 if (hospital.address?.isNotEmpty == true)
                   Text(
                     hospital.address!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.textSecondary),
                   ),
               ],
             ),
@@ -221,49 +231,57 @@ class EventsListScreen extends ConsumerWidget {
           if (state.fromCache) const OfflineBanner(),
           Expanded(
             child: RefreshIndicator(
-        onRefresh: () => notifier.refresh(),
-        child: state.loading && state.items.isEmpty
-            ? ListView(children: const [ShimmerLoader(height: 96, count: 4)])
-            : state.error && state.items.isEmpty
-                ? ListView(children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.6,
-                      child: ErrorState(message: l.errorNetwork, onRetry: notifier.refresh),
-                    ),
-                  ])
-                : state.items.isEmpty
-                    ? ListView(children: [
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.6,
-                          child: EmptyState(
-                            message: l.eventsEmpty,
-                            icon: Icons.event_busy,
+              onRefresh: () => notifier.refresh(),
+              child: state.loading && state.items.isEmpty
+                  ? ListView(
+                      children: const [ShimmerLoader(height: 96, count: 4)])
+                  : state.error && state.items.isEmpty
+                      ? ListView(children: [
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.6,
+                            child: ErrorState(
+                                message: l.errorNetwork,
+                                onRetry: notifier.refresh),
                           ),
-                        ),
-                      ])
-                    : NotificationListener<ScrollEndNotification>(
-                        onNotification: (n) {
-                          if (n.metrics.extentAfter < 200) notifier.loadMore();
-                          return false;
-                        },
-                        child: ListView.separated(
-                          padding: const EdgeInsets.all(12),
-                          itemCount: state.items.length + (state.loadingMore ? 1 : 0),
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
-                            if (index >= state.items.length) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                        ])
+                      : state.items.isEmpty
+                          ? ListView(children: [
+                              SizedBox(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.6,
+                                child: EmptyState(
+                                  message: l.eventsEmpty,
+                                  icon: Icons.event_busy,
                                 ),
-                              );
-                            }
-                            final e = state.items[index];
-                            return _EventTile(event: e);
-                          },
-                        ),
-                      ),
+                              ),
+                            ])
+                          : NotificationListener<ScrollEndNotification>(
+                              onNotification: (n) {
+                                if (n.metrics.extentAfter < 200)
+                                  notifier.loadMore();
+                                return false;
+                              },
+                              child: ListView.separated(
+                                padding: const EdgeInsets.all(12),
+                                itemCount: state.items.length +
+                                    (state.loadingMore ? 1 : 0),
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (context, index) {
+                                  if (index >= state.items.length) {
+                                    return const Center(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(12),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
+                                      ),
+                                    );
+                                  }
+                                  final e = state.items[index];
+                                  return _EventTile(event: e);
+                                },
+                              ),
+                            ),
             ),
           ),
         ],
@@ -353,7 +371,8 @@ class _EventTileState extends ConsumerState<_EventTile> {
     final l = AppLocalizations.of(context)!;
     final event = widget.event;
     final start = event.startsAt;
-    final dateText = start == null ? '' : dateLabel(start, bangla: l.localeName == 'bn');
+    final dateText =
+        start == null ? '' : dateLabel(start, bangla: l.localeName == 'bn');
     final area = [
       event.upazilaBn,
       event.districtBn,
@@ -378,11 +397,13 @@ class _EventTileState extends ConsumerState<_EventTile> {
               children: [
                 Text(
                   start == null ? '' : '${start.toLocal().day}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, color: AppColors.primary),
                 ),
                 Text(
                   dateText.split(' ').length > 1 ? dateText.split(' ')[1] : '',
-                  style: const TextStyle(fontSize: 11, color: AppColors.primary),
+                  style:
+                      const TextStyle(fontSize: 11, color: AppColors.primary),
                 ),
               ],
             ),
@@ -406,12 +427,14 @@ class _EventTileState extends ConsumerState<_EventTile> {
                   ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                      fontSize: 12, color: AppColors.textSecondary),
                 ),
                 if (event.interestCount > 0)
                   Text(
                     l.eventsInterestedCount(event.interestCount),
-                    style: const TextStyle(fontSize: 12, color: AppColors.primary),
+                    style:
+                        const TextStyle(fontSize: 12, color: AppColors.primary),
                   ),
               ],
             ),

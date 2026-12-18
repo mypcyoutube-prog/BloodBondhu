@@ -186,8 +186,7 @@ class AssignmentItem {
     this.createdAt,
   });
 
-  factory AssignmentItem.fromJson(Map<String, dynamic> json) =>
-      AssignmentItem(
+  factory AssignmentItem.fromJson(Map<String, dynamic> json) => AssignmentItem(
         id: (json['id'] as num).toInt(),
         userId: (json['user_id'] as num?)?.toInt() ?? 0,
         role: (json['role'] as String?) ?? '',
@@ -305,8 +304,7 @@ class BroadcastItem {
     this.createdAt,
   });
 
-  factory BroadcastItem.fromJson(Map<String, dynamic> json) =>
-      BroadcastItem(
+  factory BroadcastItem.fromJson(Map<String, dynamic> json) => BroadcastItem(
         id: (json['id'] as num).toInt(),
         title: (json['title'] as String?) ?? '',
         body: (json['body'] as String?) ?? '',

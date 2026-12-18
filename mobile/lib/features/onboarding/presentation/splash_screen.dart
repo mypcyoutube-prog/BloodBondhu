@@ -118,7 +118,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final compact = constraints.maxHeight < 640;
-                  return Column(
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints:
+                          BoxConstraints(minHeight: constraints.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Column(
                     children: [
                       SizedBox(height: compact ? 24 : 56),
                       SplashHeartHandsLogo(size: compact ? 88 : 118),
@@ -209,8 +214,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         ),
                       ),
                       const SizedBox(height: 28),
-                    ],
-                  );
+                        ],
+                      ),
+                    ),
+                  ),
+                );
                 },
               ),
             ),

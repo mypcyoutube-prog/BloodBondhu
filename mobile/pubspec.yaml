@@ -49,7 +49,7 @@ flutter:
   assets:
     - assets/lottie/
     - assets/splash/
-    - assets/onboarding/
+    - assets/illustrations/
 
   fonts:
     - family: Hind Siliguri

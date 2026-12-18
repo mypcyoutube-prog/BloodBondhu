@@ -10,12 +10,17 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/splash_graphics.dart';
 
-/// Screen 02 — Language Selection (ref 1000807761.png).
+/// Screen 02 — Language Selection (ref aa90860b.png).
 ///
 /// Brand header (logo mark + wordmark + tagline + ECG divider), translate
-/// icon + heading + subtext, two language cards (bn preselected with red
+/// badge + heading + subtext, two language cards (bn preselected with red
 /// border + check, en idle with hollow radio), the hands-drop illustration
-/// with handwritten slogan and the red-gradient pill CTA.
+/// with the doodle slogan and the red-gradient pill CTA.
+///
+/// The content column is wrapped in SingleChildScrollView +
+/// ConstrainedBox(minHeight) + IntrinsicHeight, so on short screens
+/// (e.g. 400x526) it scrolls instead of overflowing, while on tall screens
+/// the CTA stays anchored near the bottom.
 class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
 
@@ -60,138 +65,163 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
           ),
           SafeArea(
             child: LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxHeight < 680;
-                return Column(
-                  children: [
-                    const SizedBox(height: 8),
-                    const SplashHeartHandsLogo(size: 84),
-                    const SizedBox(height: 8),
-                    const Text.rich(
-                      TextSpan(
-                        text: 'রক্ত',
-                        style: TextStyle(
-                          color: AppColors.brand,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                        ),
+              builder: (context, viewport) {
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints:
+                        BoxConstraints(minHeight: viewport.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Column(
                         children: [
-                          TextSpan(
-                            text: 'বন্ধু',
-                            style: TextStyle(color: AppColors.textPrimary),
+                          const SizedBox(height: 8),
+                          const SplashHeartHandsLogo(size: 84),
+                          const SizedBox(height: 8),
+                          const Text.rich(
+                            TextSpan(
+                              text: 'রক্ত',
+                              style: TextStyle(
+                                color: AppColors.brand,
+                                fontSize: 30,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: 'বন্ধু',
+                                  style: TextStyle(
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l.splashTagline1,
+                            style: const TextStyle(
+                              color: AppColors.languageSubtitle,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const SplashEcgDivider(width: 130, height: 18),
+                          const SizedBox(height: 24),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SplashArtwork(
+                                asset: 'assets/icons/language_icon.png',
+                                width: 44,
+                                height: 44,
+                                fallback: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        AppColors.brand,
+                                        AppColors.brandDark,
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(12),
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.g_translate,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Text(
+                                l.languageSelectTitle,
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 32),
+                            child: Text(
+                              l.languageSelectSubtitle,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AppColors.languageSubtitle,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          _LanguageCard(
+                            code: 'bn',
+                            title: l.bangla,
+                            subtitle: l.langBnSubtitle,
+                            selected: _selected == 'bn',
+                            onTap: () => setState(() => _selected = 'bn'),
+                          ),
+                          const SizedBox(height: 14),
+                          _LanguageCard(
+                            code: 'en',
+                            title: l.english,
+                            subtitle: l.langEnSubtitle,
+                            selected: _selected == 'en',
+                            onTap: () => setState(() => _selected = 'en'),
+                          ),
+                          const Spacer(),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: SplashArtwork(
+                                    asset:
+                                        'assets/illustrations/hands_blood_drop.png',
+                                    height: 150,
+                                    fallback:
+                                        const SplashHeroIllustration(
+                                      size: 150,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                SplashArtwork(
+                                  asset:
+                                      'assets/illustrations/doodle_text.png',
+                                  width: 110,
+                                  fallback: const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Padding(
+                            padding:
+                                const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                            child: PrimaryButton(
+                              label: l.next,
+                              icon: Icons.arrow_forward,
+                              borderRadius: 28,
+                              onPressed: _confirm,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l.splashTagline1,
-                      style: const TextStyle(
-                        color: AppColors.languageSubtitle,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const SplashEcgDivider(width: 130, height: 18),
-                    SizedBox(height: compact ? 16 : 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [AppColors.brand, AppColors.brandDark],
-                            ),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(12),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.g_translate,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Text(
-                          l.languageSelectTitle,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Text(
-                        l.languageSelectSubtitle,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.languageSubtitle,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    _LanguageCard(
-                      code: 'bn',
-                      title: l.bangla,
-                      subtitle: l.langBnSubtitle,
-                      selected: _selected == 'bn',
-                      onTap: () => setState(() => _selected = 'bn'),
-                    ),
-                    const SizedBox(height: 14),
-                    _LanguageCard(
-                      code: 'en',
-                      title: l.english,
-                      subtitle: l.langEnSubtitle,
-                      selected: _selected == 'en',
-                      onTap: () => setState(() => _selected = 'en'),
-                    ),
-                    const Spacer(),
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          width: 320,
-                          height: 150,
-                          decoration: const BoxDecoration(
-                            gradient: RadialGradient(
-                              radius: 0.9,
-                              colors: [Color(0xFFFEF0F0), Color(0x00FEF0F0)],
-                            ),
-                          ),
-                        ),
-                        Image.asset(
-                          'assets/onboarding/language_illustration.png',
-                          width: 330,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) =>
-                              const SplashHeroIllustration(size: 150),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                      child: PrimaryButton(
-                        label: l.next,
-                        icon: Icons.arrow_forward,
-                        borderRadius: 28,
-                        onPressed: _confirm,
-                      ),
-                    ),
-                  ],
+                  ),
                 );
               },
             ),
@@ -202,7 +232,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
   }
 }
 
-class _LanguageCard extends StatelessWidget {  const _LanguageCard({
+class _LanguageCard extends StatelessWidget {
+  const _LanguageCard({
     required this.code,
     required this.title,
     required this.subtitle,
@@ -226,9 +257,8 @@ class _LanguageCard extends StatelessWidget {  const _LanguageCard({
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: selected
-                ? AppColors.languageSelectedBg
-                : Colors.white,
+            color:
+                selected ? AppColors.languageSelectedBg : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: selected
@@ -246,7 +276,12 @@ class _LanguageCard extends StatelessWidget {  const _LanguageCard({
           ),
           child: Row(
             children: [
-              FlagCircle(code: code, size: 56),
+              SplashArtwork(
+                asset: 'assets/flags/flag_$code.png',
+                width: 56,
+                height: 56,
+                fallback: FlagCircle(code: code, size: 56),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -256,7 +291,7 @@ class _LanguageCard extends StatelessWidget {  const _LanguageCard({
                       title,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 19,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -273,17 +308,22 @@ class _LanguageCard extends StatelessWidget {  const _LanguageCard({
                 ),
               ),
               selected
-                  ? Container(
+                  ? SplashArtwork(
+                      asset: 'assets/icons/check_active.png',
                       width: 30,
                       height: 30,
-                      decoration: const BoxDecoration(
-                        color: AppColors.brand,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 18,
+                      fallback: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(
+                          color: AppColors.brand,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     )
                   : Container(

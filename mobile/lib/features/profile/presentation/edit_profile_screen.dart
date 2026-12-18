@@ -107,9 +107,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await ref.read(sessionProvider.notifier).refreshUser();
       if (!mounted) return;
       _snack(l.saved);
-    } catch (e) {
+    } on ApiException catch (e) {
       if (!mounted) return;
-      _snack(_apiMessage(l, e));
+      _snack(localizeErrorKey(l, errorKeyFromApi(e)));
+    } catch (_) {
+      if (!mounted) return;
+      _snack(l.errorGeneric);
     }
   }
 

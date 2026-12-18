@@ -64,15 +64,15 @@ class _SplashScreenState extends State<SplashScreen>
                     SizedBox(height: compact ? 24 : 56),
                     SplashHeartHandsLogo(size: compact ? 88 : 118),
                     const SizedBox(height: 14),
-                    Text.rich(
+                    const Text.rich(
                       TextSpan(
                         text: 'রক্ত',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.brand,
                           fontSize: 34,
                           fontWeight: FontWeight.w800,
                         ),
-                        children: const [
+                        children: [
                           TextSpan(
                             text: 'বন্ধু',
                             style: TextStyle(color: AppColors.textPrimary),

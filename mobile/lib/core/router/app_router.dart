@@ -71,7 +71,7 @@ class SplashScreen extends StatelessWidget {
             colors: [AppColors.primary, AppColors.primaryDark],
           ),
         ),
-        child: const Center(
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

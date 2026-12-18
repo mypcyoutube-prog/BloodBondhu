@@ -325,7 +325,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             child: CircleAvatar(
                               radius: 12,
                               backgroundColor: AppColors.primary,
-                              child: const Icon(Icons.edit,
+                              child: Icon(Icons.edit,
                                   size: 14, color: Colors.white),
                             ),
                           ),

@@ -52,6 +52,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
+  void _respond(BuildContext context, BloodRequest request) {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppLocalizations.of(context)!;
+    ref.read(requestRepositoryProvider).respond(request.id).then((_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.saved)),
+      );
+    }).catchError((Object e) {
+      if (!mounted) return;
+      final message = e is ApiException
+          ? localizeErrorKey(l, errorKeyFromApi(e))
+          : l.errorGeneric;
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;

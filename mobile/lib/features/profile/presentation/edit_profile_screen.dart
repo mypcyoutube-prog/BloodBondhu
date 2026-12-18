@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../core/utils/phone_utils.dart';
@@ -93,6 +95,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     setState(() => _lastDonation = picked);
   }
 
+  /// Screen 15: avatar photo change (camera badge under the avatar).
+  Future<void> _uploadPhoto() async {
+    final l = AppLocalizations.of(context)!;
+    try {
+      final picker = ImagePicker();
+      final picked =
+          await picker.pickImage(source: ImageSource.gallery, maxWidth: 1024);
+      if (picked == null) return;
+      await ref.read(profileRepositoryProvider).uploadPhoto(picked.path);
+      await ref.read(sessionProvider.notifier).refreshUser();
+      if (!mounted) return;
+      _snack(l.saved);
+    } catch (e) {
+      if (!mounted) return;
+      _snack(_apiMessage(l, e));
+    }
+  }
+
   Future<void> _save() async {
     final l = AppLocalizations.of(context)!;
     final verified = ref.read(sessionProvider).user?.isVerified ?? false;
@@ -143,6 +163,47 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Center(
+            child: Column(
+              children: [
+                Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: AppColors.primarySoft,
+                      backgroundImage: ref
+                              .watch(sessionProvider)
+                              .user
+                              ?.photoUrl !=
+                          null
+                          ? NetworkImage(
+                              ref.watch(sessionProvider).user!.photoUrl!)
+                          : null,
+                      child: ref.watch(sessionProvider).user?.photoUrl == null
+                          ? const Icon(Icons.person,
+                              color: AppColors.primary, size: 40)
+                          : null,
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: CircleAvatar(
+                        radius: 14,
+                        backgroundColor: AppColors.primary,
+                        child: const Icon(Icons.camera_alt,
+                            size: 14, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+                TextButton(
+                  onPressed: _uploadPhoto,
+                  child: Text(l.changePhoto),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           AppTextField(
             controller: _nameController,
             label: l.nameLabel,
@@ -229,21 +290,37 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 'other': l.genderOther,
               }.entries)
                 ChoiceChip(
-                  label: Text(entry.value),
+                  label: Text(
+                    entry.value,
+                    style: TextStyle(
+                      color: _gender == entry.key
+                          ? Colors.white
+                          : AppColors.textBody,
+                    ),
+                  ),
+                  selectedColor: AppColors.brand,
+                  backgroundColor: AppColors.brandTint,
                   selected: _gender == entry.key,
                   onSelected: (_) => setState(() => _gender = entry.key),
                 ),
             ],
           ),
-          const SizedBox(height: 20),
-          PrimaryButton(
-            label: l.save,
-            loading: _saving,
-            onPressed: _save,
-            tone: PrimaryButtonTone.primary,
-          ),
         ],
       ),
-    );
-  }
+    bottomNavigationBar: Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 8,
+        bottom: MediaQuery.of(context).padding.bottom + 12,
+      ),
+      child: PrimaryButton(
+        label: l.save,
+        loading: _saving,
+        onPressed: _save,
+        tone: PrimaryButtonTone.primary,
+      ),
+    ),
+  );
+}
 }

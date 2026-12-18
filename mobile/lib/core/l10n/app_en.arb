@@ -722,5 +722,6 @@
   "settingsPolicy": "Donation policy",
   "settingsHelp": "Help & support",
   "settingsVersion": "RoktoBondhu app • Version 1.2.0",
-  "settingsLogoutSubtitle": "Log out from your account"
+  "settingsLogoutSubtitle": "Log out from your account",
+  "changePhoto": "Change photo"
 }

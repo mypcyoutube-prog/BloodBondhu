@@ -179,10 +179,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                             onTap: () => setState(() => _selected = 'en'),
                           ),
                           const Spacer(),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                            ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
@@ -191,18 +189,17 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                     asset:
                                         'assets/illustrations/hands_blood_drop.png',
                                     height: 150,
-                                    fallback:
-                                        const SplashHeroIllustration(
+                                    fallback: SplashHeroIllustration(
                                       size: 150,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: 4),
                                 SplashArtwork(
                                   asset:
                                       'assets/illustrations/doodle_text.png',
                                   width: 110,
-                                  fallback: const SizedBox.shrink(),
+                                  fallback: SizedBox.shrink(),
                                 ),
                               ],
                             ),

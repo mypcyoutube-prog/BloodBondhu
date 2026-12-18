@@ -22,8 +22,7 @@ import '../../features/notices/presentation/hospitals_events_screens.dart';
 import '../../features/notices/presentation/notices_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/language_screen.dart';
-import '../../features/onboarding/presentation/splash_screen.dart'
-    show pendingRouteProvider, splashGateProvider;
+import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/public/presentation/about_screen.dart';
 import '../../features/public/presentation/contact_tab_screen.dart';
 import '../../features/public/presentation/learn_screen.dart';

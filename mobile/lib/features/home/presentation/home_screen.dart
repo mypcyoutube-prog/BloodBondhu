@@ -10,7 +10,7 @@ import '../../../core/storage/providers.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/error_keys.dart';
-import '../../../core/widgets/progress_ring.dart';
+import '../../../core/widgets/blood_drop_logo.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/stats_tile.dart';
 import '../../auth/data/user_model.dart';
@@ -55,22 +55,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (ctx != null) {
       Scrollable.ensureVisible(ctx,
           duration: const Duration(milliseconds: 400));
-    }
-  }
-
-  Future<void> _toggleAvailability(bool v) async {
-    final l = AppLocalizations.of(context)!;
-    try {
-      await ref.read(profileRepositoryProvider).setAvailability(v);
-      await ref.read(sessionProvider.notifier).refreshUser();
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))));
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.errorGeneric)));
     }
   }
 
@@ -123,7 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: EdgeInsets.zero,
           children: [
             _header(context, l, ref, user?.name),
-            _eligibilityCard(context, l, user),
+            _greetingBanner(context, l, ref, user),
             _bannerCarousel(context, l),
             _actionButtons(context, l),
             _quickSearch(context, l, bangla),
@@ -211,151 +195,162 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  /// Screen 11 header: white bar with brand wordmark + tagline on the left,
+  /// notification bell (red count badge) and avatar (chevron) on the right.
   Widget _header(
       BuildContext context, AppLocalizations l, WidgetRef ref, String? name) {
-    final isBangla = ref.watch(localeIsBanglaProvider);
     final unread = ref.watch(unreadCountProvider);
-    final firstName = (name ?? '').trim().split(' ').first;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 48, 16, 36),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.brand, AppColors.brandDark],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      color: AppColors.surfaceLight,
+      padding: const EdgeInsets.fromLTRB(16, 48, 16, 12),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  firstName.isEmpty
-                      ? l.homeGreeting
-                      : '${l.homeGreeting}, $firstName',
+          const BloodDropLogo(size: 40),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.appBrandName, style: const TextStyle(fontSize: 20)),
+                Text(
+                  l.appTagline,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
                   ),
                 ),
+              ],
+            ),
+          ),
+          Stack(
+            children: [
+              IconButton(
+                tooltip: l.tabNotifications,
+                icon: const Icon(Icons.notifications_none,
+                    color: AppColors.textPrimary, size: 26),
+                onPressed: () => context.push('/notifications'),
               ),
-              Stack(
-                children: [
-                  IconButton(
-                    tooltip: l.tabNotifications,
-                    icon: const Icon(Icons.notifications_none,
-                        color: Colors.white, size: 28),
-                    onPressed: () => context.push('/notifications'),
-                  ),
-                  if (unread > 0)
-                    Positioned(
-                      right: 10,
-                      top: 10,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
+              if (unread > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: AppColors.brand,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$unread',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                ],
-              ),
-              TextButton(
-                onPressed: () {
-                  final v = !isBangla;
-                  ref.read(localeIsBanglaProvider.notifier).state = v;
-                  ref.read(prefsProvider).setLanguage(v ? 'bn' : 'en');
-                },
-                child: Text(
-                  isBangla ? 'EN' : 'বাং',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
             ],
+          ),
+          const SizedBox(width: 4),
+          InkWell(
+            onTap: () => context.push('/profile'),
+            borderRadius: BorderRadius.circular(24),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.primarySoft,
+                  child: const Icon(Icons.person,
+                      color: AppColors.primary, size: 20),
+                ),
+                const Icon(Icons.keyboard_arrow_down,
+                    color: AppColors.textSecondary),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _eligibilityCard(
-      BuildContext context, AppLocalizations l, UserModel? user) {
-    final info = ref.watch(appInfoProvider).valueOrNull;
-    final gap = gapDaysFor(
-      donationGapDays: info?.donationGapDays,
-      femaleGapDays: info?.femaleGapDays,
-      gender: user?.gender,
-    );
-    final days = daysUntilEligible(
-      user?.lastDonationDate,
-      DateTime.now(),
-      gapDays: gap,
-    );
-    final eligible = days == 0;
-    // No config and no cache: never guess the gap — show a neutral note.
-    final unknownGap = info == null && user?.lastDonationDate != null;
-    final progress = unknownGap ? 0.0 : (eligible ? 1.0 : 1.0 - (days / gap));
-    final tone = unknownGap
-        ? AppColors.textSecondary
-        : eligible
-            ? AppColors.success
-            : AppColors.primary;
-    return Transform.translate(
-      offset: const Offset(0, -24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Material(
-          borderRadius: BorderRadius.circular(16),
-          elevation: 2,
-          shadowColor: Colors.black26,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
+  /// Screen 11 greeting banner: mint gradient card with the avatar,
+  /// welcome title/subtitle and the red script slogan + drop illustration.
+  Widget _greetingBanner(BuildContext context, AppLocalizations l,
+      WidgetRef ref, UserModel? user) {
+    final firstName = (user?.name ?? '').trim().split(' ').first;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [AppColors.primarySoft, AppColors.mintSoft],
+          ),
+          borderRadius: BorderRadius.circular(AppColors.r16),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.surfaceLight,
+              child:
+                  Icon(Icons.person, color: AppColors.primary, size: 30),
             ),
-            child: Row(
-              children: [
-                ProgressRing(
-                  progress: progress.clamp(0.0, 1.0).toDouble(),
-                  size: 44,
-                  stroke: 5,
-                  progressColor: tone,
-                  child: Text(
-                    unknownGap ? '–' : (eligible ? '✓' : '$days'),
-                    style: TextStyle(
-                      fontSize: 13,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    firstName.isEmpty
+                        ? l.homeWelcome
+                        : '${l.homeWelcome}, $firstName! 👋',
+                    style: const TextStyle(
+                      color: AppColors.primaryDark,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: tone,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l.homeWelcomeSubtitle,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.volunteer_activism,
+                      color: AppColors.brand, size: 26),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    unknownGap
-                        ? l.eligibilityUnknown
-                        : eligible
-                            ? l.eligibleNow
-                            : l.nextDonationIn(days),
-                    style: Theme.of(context).textTheme.bodyMedium,
+                const SizedBox(height: 4),
+                Text(
+                  l.homeSlogan,
+                  style: const TextStyle(
+                    color: AppColors.brand,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-                if (user != null)
-                  Switch(
-                    value: user.isAvailable,
-                    onChanged: _toggleAvailability,
-                  ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );

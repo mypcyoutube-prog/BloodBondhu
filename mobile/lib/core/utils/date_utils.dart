@@ -26,6 +26,12 @@ class AppDateUtils {
     return formatter.format(date);
   }
 
+  /// Notification card time label (Screen 13): "সকাল ০৯:২০" style.
+  static String formatTime(DateTime date, {required bool banglaLocale}) {
+    final formatter = DateFormat('hh:mm a', banglaLocale ? 'bn' : 'en');
+    return formatter.format(date);
+  }
+
   static int ageFrom(DateTime birthDate, {DateTime? now}) {
     final today = now ?? DateTime.now();
     int age = today.year - birthDate.year;

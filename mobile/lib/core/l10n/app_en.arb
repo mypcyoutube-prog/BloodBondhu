@@ -653,5 +653,12 @@
   "optionalField": "Optional",
   "accountManage": "Account management",
   "deactivateTitle": "Temporarily deactivate",
-  "deactivateBody": "Your account will be hidden from donor search and pushes will stop. Logging in again reactivates it automatically."
+  "deactivateBody": "Your account will be hidden from donor search and pushes will stop. Logging in again reactivates it automatically.",
+  "notificationsSubtitle": "See all your notifications here",
+  "notificationsFooter": "Stay alert, stay safe. Donating blood is not just a donation — it saves a life.",
+  "appTagline": "To save a life, stand beside",
+  "homeWelcome": "Welcome",
+  "homeWelcomeSubtitle": "One donation of yours can save another life. Welcome aboard!",
+  "appBrandName": "রক্তবন্ধু",
+  "homeSlogan": "রক্ত দিন, জীবন বাঁচান"
 }

@@ -14,11 +14,15 @@ class NotificationsState extends PagedState<AppNotification> {
     super.error,
     super.fromCache,
     this.unread = 0,
+    this.allTotal = 0,
     this.unreadOnly = false,
     this.type,
   });
 
   final int unread;
+
+  /// Total notifications regardless of the Unread filter (All-tab count).
+  final int allTotal;
 
   /// Screen 13 filters: the All/Unread tab and the category chip.
   final bool unreadOnly;
@@ -34,6 +38,7 @@ class NotificationsState extends PagedState<AppNotification> {
     bool? error,
     bool? fromCache,
     int? unread,
+    int? allTotal,
     bool? unreadOnly,
     String? type,
   }) {
@@ -46,6 +51,7 @@ class NotificationsState extends PagedState<AppNotification> {
       error: error ?? this.error,
       fromCache: fromCache ?? this.fromCache,
       unread: unread ?? this.unread,
+      allTotal: allTotal ?? this.allTotal,
       unreadOnly: unreadOnly ?? this.unreadOnly,
       type: type ?? this.type,
     );
@@ -61,6 +67,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     state = NotificationsState(
       loading: true,
       unread: state.unread,
+      allTotal: state.allTotal,
       unreadOnly: state.unreadOnly,
       type: state.type,
     );
@@ -75,6 +82,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
         page: 1,
         total: result.total,
         unread: result.unread,
+        allTotal: state.unreadOnly ? state.allTotal : result.total,
       );
     } catch (_) {
       state = state.copyWith(loading: false, error: true);
@@ -110,6 +118,7 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   Future<void> setFilter({bool? unreadOnly, String? type}) async {
     state = NotificationsState(
       unread: state.unread,
+      allTotal: state.allTotal,
       unreadOnly: unreadOnly ?? state.unreadOnly,
       type: type ?? state.type,
     );

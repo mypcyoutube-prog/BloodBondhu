@@ -14,9 +14,15 @@ class NotificationsState extends PagedState<AppNotification> {
     super.error,
     super.fromCache,
     this.unread = 0,
+    this.unreadOnly = false,
+    this.type,
   });
 
   final int unread;
+
+  /// Screen 13 filters: the All/Unread tab and the category chip.
+  final bool unreadOnly;
+  final String? type;
 
   @override
   NotificationsState copyWith({
@@ -28,6 +34,8 @@ class NotificationsState extends PagedState<AppNotification> {
     bool? error,
     bool? fromCache,
     int? unread,
+    bool? unreadOnly,
+    String? type,
   }) {
     return NotificationsState(
       items: items ?? this.items,
@@ -38,6 +46,8 @@ class NotificationsState extends PagedState<AppNotification> {
       error: error ?? this.error,
       fromCache: fromCache ?? this.fromCache,
       unread: unread ?? this.unread,
+      unreadOnly: unreadOnly ?? this.unreadOnly,
+      type: type ?? this.type,
     );
   }
 }
@@ -48,9 +58,18 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   final NotificationRepository _repo;
 
   Future<void> refresh() async {
-    state = NotificationsState(loading: true, unread: state.unread);
+    state = NotificationsState(
+      loading: true,
+      unread: state.unread,
+      unreadOnly: state.unreadOnly,
+      type: state.type,
+    );
     try {
-      final result = await _repo.list(page: 1);
+      final result = await _repo.list(
+        page: 1,
+        unreadOnly: state.unreadOnly,
+        type: state.type,
+      );
       state = NotificationsState(
         items: result.items,
         page: 1,
@@ -70,7 +89,11 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     }
     state = state.copyWith(loadingMore: true);
     try {
-      final result = await _repo.list(page: state.page + 1);
+      final result = await _repo.list(
+        page: state.page + 1,
+        unreadOnly: state.unreadOnly,
+        type: state.type,
+      );
       state = state.copyWith(
         items: [...state.items, ...result.items],
         page: state.page + 1,
@@ -81,6 +104,16 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     } catch (_) {
       state = state.copyWith(loadingMore: false);
     }
+  }
+
+  /// Switches the All/Unread tab or category chip and reloads page 1.
+  Future<void> setFilter({bool? unreadOnly, String? type}) async {
+    state = NotificationsState(
+      unread: state.unread,
+      unreadOnly: unreadOnly ?? state.unreadOnly,
+      type: type ?? state.type,
+    );
+    await refresh();
   }
 
   Future<void> markRead(int id) async {

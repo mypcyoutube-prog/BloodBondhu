@@ -638,5 +638,18 @@
   "deletionCancelled": "Account deletion cancelled. Welcome back!",
   "authOrDivider": "or",
   "authGoogleContinue": "Continue with Google",
-  "authGoogleUnavailable": "Google sign-in is being configured. Please use phone or email for now."
+  "authGoogleUnavailable": "Google sign-in is being configured. Please use phone or email for now.",
+  "homeFeatured": "Featured donors",
+  "statUrgent": "Urgent requests",
+  "notificationsAll": "All",
+  "notificationsUnread": "Unread",
+  "notificationsCatGeneral": "General",
+  "notificationsCatUrgent": "Urgent requests",
+  "notificationsCatResponse": "Donor response",
+  "notificationsCatReminder": "Reminders",
+  "notificationsCatNotice": "Notices",
+  "optionalField": "Optional",
+  "accountManage": "Account management",
+  "deactivateTitle": "Temporarily deactivate",
+  "deactivateBody": "Your account will be hidden from donor search and pushes will stop. Logging in again reactivates it automatically."
 }

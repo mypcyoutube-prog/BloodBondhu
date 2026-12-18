@@ -8,6 +8,7 @@ import '../../../core/theme/colors.dart';
 import '../../../core/utils/error_keys.dart';
 import '../../../features/auth/data/auth_repository.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
+import '../data/profile_repository.dart';
 
 /// Settings hub: language, theme, reduced motion, push preference,
 /// sessions (logout-all) and change password.
@@ -137,6 +138,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  /// Screen 16: temporary self-deactivation. The server revokes every
+  /// session; the account returns to active on the next login.
+  Future<void> _deactivate() async {
+    final l = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.deactivateTitle),
+        content: Text(l.deactivateBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l.deactivateTitle),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(profileRepositoryProvider).deactivateAccount();
+      if (!mounted) return;
+      await ref.read(authControllerProvider).logout();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.errorGeneric)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -210,6 +254,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               leading: const Icon(Icons.lock_outline),
               title: Text(l.resetNow),
               onTap: _busy ? null : _changePassword,
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: Text(l.accountManage),
+              subtitle: Text(l.deactivateTitle),
+              onTap: _busy ? null : _deactivate,
             ),
           ),
           Card(

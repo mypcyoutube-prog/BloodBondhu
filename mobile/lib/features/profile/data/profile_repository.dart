@@ -16,6 +16,29 @@ class ProfileRepository {
     return PublicStats.fromJson(data);
   }
 
+  Future<List<HomeBanner>> homeBanners() async {
+    final data =
+        await _client.request<PagedData>('GET', '/public/banners');
+    final body = data.data as Map<String, dynamic>;
+    return ((body['items'] as List?) ?? const [])
+        .map((e) => HomeBanner.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<FeaturedDonor>> featuredDonors() async {
+    final data =
+        await _client.request<PagedData>('GET', '/public/featured-donors');
+    final body = data.data as Map<String, dynamic>;
+    return ((body['items'] as List?) ?? const [])
+        .map((e) => FeaturedDonor.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Screen 16: temporary self-deactivation; sessions are revoked server-side.
+  Future<void> deactivateAccount() async {
+    await _client.request<void>('POST', '/users/me/deactivate');
+  }
+
   Future<({List<DonationEntry> items, int total})> myDonations({
     required int page,
     int limit = 20,

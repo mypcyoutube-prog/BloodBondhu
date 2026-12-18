@@ -19,12 +19,14 @@ import '../../location/data/location_repository.dart';
 import '../../moderation/data/moderation_providers.dart';
 import '../../notices/presentation/home_blocks.dart';
 import '../../notifications/presentation/notifications_providers.dart';
+import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../requests/data/request_models.dart';
 import '../../requests/data/request_repository.dart';
 import '../../requests/presentation/requests_providers.dart';
 import '../../session/session_controller.dart';
 import '../data/home_data.dart';
+import 'home_content_providers.dart';
 import 'home_provider.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -122,12 +124,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             _header(context, l, ref, user?.name),
             _eligibilityCard(context, l, user),
+            _bannerCarousel(context, l),
             _actionButtons(context, l),
             _quickSearch(context, l, bangla),
             if (feed.fromCache) _offlineBanner(l),
             if (mine.isNotEmpty) _myRequestCard(context, l, mine.first),
             const NoticeBannerBar(),
             const SizedBox(height: 16),
+            _featuredSection(context, l),
             _sectionHeader(
                 context, l.homeUrgentNear, () => context.push('/requests')),
             if (feed.loading && feed.items.isEmpty)
@@ -351,6 +355,137 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Admin-managed campaign banners (Screen 11). Hidden entirely when the
+  /// owner has not published any banners or the request fails.
+  Widget _bannerCarousel(BuildContext context, AppLocalizations l) {
+    final banners = ref.watch(homeBannersProvider);
+    return banners.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (items) {
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: _BannerSlider(banners: items),
+        );
+      },
+    );
+  }
+
+  /// Owner-pinned verified donors (Screen 11).
+  Widget _featuredSection(BuildContext context, AppLocalizations l) {
+    final featured = ref.watch(featuredDonorsProvider);
+    return featured.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+      data: (items) {
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(l.homeFeatured,
+                        style: Theme.of(context).textTheme.titleMedium),
+                    TextButton(
+                      onPressed: () => context.push('/donors'),
+                      child: Text(l.homeView),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 132,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) =>
+                      _featuredCard(context, l, items[i]),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _featuredCard(
+      BuildContext context, AppLocalizations l, FeaturedDonor donor) {
+    final bangla = Localizations.localeOf(context).languageCode == 'bn';
+    final area = bangla
+        ? (donor.districtBn ?? donor.districtEn ?? '')
+        : (donor.districtEn ?? donor.districtBn ?? '');
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => context.push('/donors/${donor.id}'),
+        child: Container(
+          width: 200,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.primarySoft,
+                child: Text(
+                  donor.name.isNotEmpty ? donor.name[0] : '?',
+                  style: const TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            donor.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 14),
+                          ),
+                        ),
+                        if (donor.verified) ...[
+                          const SizedBox(width: 4),
+                          const Icon(Icons.verified,
+                              color: AppColors.primary, size: 16),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      area.isEmpty ? '—' : area,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _bloodBadge(donor.bloodGroup, size: 40),
+            ],
           ),
         ),
       ),
@@ -688,6 +823,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 label: l.statDistricts,
               ),
             ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatsTile(
+                icon: Icons.emergency_outlined,
+                value: s.urgentRequests,
+                label: l.statUrgent,
+              ),
+            ),
           ],
         ),
       ),
@@ -952,6 +1095,135 @@ class _SkeletonCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
+    );
+  }
+}
+
+/// Auto-advancing banner slider for admin campaign banners (Screen 11).
+class _BannerSlider extends StatefulWidget {
+  const _BannerSlider({required this.banners});
+
+  final List<HomeBanner> banners;
+
+  @override
+  State<_BannerSlider> createState() => _BannerSliderState();
+}
+
+class _BannerSliderState extends State<_BannerSlider> {
+  final _controller = PageController();
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      final page = _controller.page?.round() ?? 0;
+      if (page != _page) setState(() => _page = page);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _title(HomeBanner b, bool bangla) => bangla ? b.titleBn : b.titleEn;
+
+  String _subtitle(HomeBanner b, bool bangla) =>
+      bangla ? (b.subtitleBn ?? '') : (b.subtitleEn ?? '');
+
+  String _cta(HomeBanner b, bool bangla) =>
+      bangla ? (b.ctaLabelBn ?? b.ctaLabelEn ?? '') : (b.ctaLabelEn ?? '');
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.banners;
+    final bangla = Localizations.localeOf(context).languageCode == 'bn';
+    return Column(
+      children: [
+        SizedBox(
+          height: 150,
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: items.length,
+            itemBuilder: (context, i) {
+              final banner = items[i];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.brand, AppColors.brandDark],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _title(banner, bangla),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (_subtitle(banner, bangla).isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        _subtitle(banner, bangla),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
+                    if (_cta(banner, bangla).isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.brand,
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                        ),
+                        onPressed: () {
+                          final link = banner.linkUrl;
+                          if (link != null && link.startsWith('/')) {
+                            context.push(link);
+                          }
+                        },
+                        child: Text(_cta(banner, bangla)),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        if (items.length > 1)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color:
+                        i == _page ? AppColors.primary : Colors.grey.shade300,
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

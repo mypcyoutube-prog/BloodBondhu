@@ -12,6 +12,9 @@ class UserModel {
     required this.districtId,
     required this.upazilaId,
     this.unionId,
+    this.villageWard,
+    this.healthNotes,
+    this.exercisesRegularly,
     this.lastDonationDate,
     required this.isAvailable,
     required this.isVerified,
@@ -33,6 +36,9 @@ class UserModel {
   final int districtId;
   final int upazilaId;
   final int? unionId;
+  final String? villageWard;
+  final String? healthNotes;
+  final bool? exercisesRegularly;
   final DateTime? lastDonationDate;
   final bool isAvailable;
   final bool isVerified;
@@ -66,6 +72,11 @@ class UserModel {
         upazilaId: (json['upazila_id'] as num).toInt(),
         unionId:
             json['union_id'] == null ? null : (json['union_id'] as num).toInt(),
+        villageWard: json['village_ward'] as String?,
+        healthNotes: json['health_notes'] as String?,
+        exercisesRegularly: json['exercises_regularly'] == null
+            ? null
+            : _asBool(json['exercises_regularly']),
         lastDonationDate: json['last_donation_date'] == null
             ? null
             : DateTime.parse(json['last_donation_date'] as String),

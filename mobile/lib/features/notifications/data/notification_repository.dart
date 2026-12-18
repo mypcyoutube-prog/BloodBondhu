@@ -11,9 +11,16 @@ class NotificationRepository {
   Future<({List<AppNotification> items, int total, int unread})> list({
     required int page,
     int limit = 20,
+    bool unreadOnly = false,
+    String? type,
   }) async {
     final data = await _client.request<PagedData>('GET', '/notifications',
-        query: {'page': page, 'limit': limit});
+        query: {
+          'page': page,
+          'limit': limit,
+          if (unreadOnly) 'unread': 'true',
+          if (type != null) 'type': type,
+        });
     final body = data.data as Map<String, dynamic>;
     final items = ((body['items'] as List?) ?? const [])
         .map((e) => AppNotification.fromJson(e as Map<String, dynamic>))

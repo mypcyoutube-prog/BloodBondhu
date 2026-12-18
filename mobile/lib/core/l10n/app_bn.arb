@@ -631,5 +631,18 @@
   "deletionCancelled": "অ্যাকাউন্ট ডিলিট বাতিল হয়েছে। আবার স্বাগতম!",
   "authOrDivider": "অথবা",
   "authGoogleContinue": "Google দিয়ে চলিয়ে যান",
-  "authGoogleUnavailable": "Google সাইন-ইন কনফিগার হচ্ছে। আপাতত ফোন বা ইমেইল দিয়ে লগইন করুন।"
+  "authGoogleUnavailable": "Google সাইন-ইন কনফিগার হচ্ছে। আপাতত ফোন বা ইমেইল দিয়ে লগইন করুন।",
+  "homeFeatured": "নির্বাচিত রক্তদাতা",
+  "statUrgent": "জরুরি রিকোয়েস্ট",
+  "notificationsAll": "সব",
+  "notificationsUnread": "অপঠিত",
+  "notificationsCatGeneral": "সাধারণ",
+  "notificationsCatUrgent": "জরুরি রিকোয়েস্ট",
+  "notificationsCatResponse": "ডোনার সাড়া",
+  "notificationsCatReminder": "রিমাইন্ডার",
+  "notificationsCatNotice": "নোটিশ",
+  "optionalField": "ঐচ্ছিক",
+  "accountManage": "অ্যাকাউন্ট ম্যানেজমেন্ট",
+  "deactivateTitle": "সাময়িক নিষ্ক্রিয় করুন",
+  "deactivateBody": "অ্যাকাউন্টটি ডোনার খোঁজা থেকে সরে যাবে এবং পুশ বন্ধ হবে। পরে লগইন করলেই এটি আবার স্বয়ংক্রিয়ভাবে সক্রিয় হবে।"
 }

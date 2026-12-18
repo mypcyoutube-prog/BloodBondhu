@@ -96,15 +96,102 @@ class PublicStats {
     required this.donors,
     required this.fulfilledRequests,
     required this.districtsCovered,
+    this.activeDonors = 0,
+    this.urgentRequests = 0,
+    this.newDonorsThisMonth = 0,
+    this.fulfilledRequestsThisMonth = 0,
   });
 
   final int donors;
   final int fulfilledRequests;
   final int districtsCovered;
+  final int activeDonors;
+  final int urgentRequests;
+  final int newDonorsThisMonth;
+  final int fulfilledRequestsThisMonth;
 
   factory PublicStats.fromJson(Map<String, dynamic> json) => PublicStats(
         donors: (json['donors'] as num? ?? 0).toInt(),
         fulfilledRequests: (json['fulfilled_requests'] as num? ?? 0).toInt(),
         districtsCovered: (json['districts_covered'] as num? ?? 0).toInt(),
+        activeDonors: (json['active_donors'] as num? ?? 0).toInt(),
+        urgentRequests: (json['urgent_requests'] as num? ?? 0).toInt(),
+        newDonorsThisMonth: (json['new_donors_this_month'] as num? ?? 0).toInt(),
+        fulfilledRequestsThisMonth:
+            (json['fulfilled_requests_this_month'] as num? ?? 0).toInt(),
+      );
+}
+
+/// One slide of the admin-managed home banner carousel (Screen 11).
+class HomeBanner {
+  const HomeBanner({
+    required this.id,
+    required this.titleBn,
+    required this.titleEn,
+    this.subtitleBn,
+    this.subtitleEn,
+    this.ctaLabelBn,
+    this.ctaLabelEn,
+    this.imageUrl,
+    this.linkUrl,
+  });
+
+  final int id;
+  final String titleBn;
+  final String titleEn;
+  final String? subtitleBn;
+  final String? subtitleEn;
+  final String? ctaLabelBn;
+  final String? ctaLabelEn;
+  final String? imageUrl;
+  final String? linkUrl;
+
+  factory HomeBanner.fromJson(Map<String, dynamic> json) => HomeBanner(
+        id: (json['id'] as num).toInt(),
+        titleBn: (json['title_bn'] as String?) ?? '',
+        titleEn: (json['title_en'] as String?) ?? '',
+        subtitleBn: json['subtitle_bn'] as String?,
+        subtitleEn: json['subtitle_en'] as String?,
+        ctaLabelBn: json['cta_label_bn'] as String?,
+        ctaLabelEn: json['cta_label_en'] as String?,
+        imageUrl: json['image_url'] as String?,
+        linkUrl: json['link_url'] as String?,
+      );
+}
+
+/// A verified donor pinned by the owner for the home dashboard (Screen 11).
+class FeaturedDonor {
+  const FeaturedDonor({
+    required this.id,
+    required this.name,
+    required this.bloodGroup,
+    required this.verified,
+    this.photoUrl,
+    this.districtBn,
+    this.districtEn,
+    this.upazilaBn,
+    this.upazilaEn,
+  });
+
+  final int id;
+  final String name;
+  final String bloodGroup;
+  final bool verified;
+  final String? photoUrl;
+  final String? districtBn;
+  final String? districtEn;
+  final String? upazilaBn;
+  final String? upazilaEn;
+
+  factory FeaturedDonor.fromJson(Map<String, dynamic> json) => FeaturedDonor(
+        id: (json['id'] as num).toInt(),
+        name: (json['name'] as String?) ?? '',
+        bloodGroup: (json['blood_group'] as String?) ?? '',
+        verified: json['is_verified'] == true || json['is_verified'] == 1,
+        photoUrl: json['photo_url'] as String?,
+        districtBn: json['district_name_bn'] as String?,
+        districtEn: json['district_name_en'] as String?,
+        upazilaBn: json['upazila_name_bn'] as String?,
+        upazilaEn: json['upazila_name_en'] as String?,
       );
 }

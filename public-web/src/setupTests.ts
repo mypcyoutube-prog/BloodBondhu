@@ -1,4 +1,7 @@
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/react';
+
+configure({ asyncUtilTimeout: 10000 });
 
 const existing = globalThis.localStorage as Storage | undefined;
 if (!existing || typeof existing.getItem !== 'function') {

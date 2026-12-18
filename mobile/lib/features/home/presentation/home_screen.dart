@@ -269,7 +269,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Icon(Icons.person,
                       color: AppColors.primary, size: 20),
                 ),
-                const Icon(Icons.keyboard_arrow_down,
+                Icon(Icons.keyboard_arrow_down,
                     color: AppColors.textSecondary),
               ],
             ),

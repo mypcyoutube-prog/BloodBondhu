@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../theme/colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -112,7 +114,7 @@ class MaintenanceScreen extends StatelessWidget {
                 Icon(
                   maintenance ? Icons.engineering : Icons.system_update,
                   size: 64,
-                  color: const Color(0xFFC62828),
+                  color: AppColors.brand,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -180,7 +182,7 @@ class SuspendedScreen extends ConsumerWidget {
                 Icon(
                   removed ? Icons.person_off : Icons.block,
                   size: 64,
-                  color: const Color(0xFFC62828),
+                  color: AppColors.brand,
                 ),
                 const SizedBox(height: 16),
                 Text(

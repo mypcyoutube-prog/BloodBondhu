@@ -246,6 +246,7 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
             label: l.searchDonors,
             loading: _searching,
             onPressed: _search,
+            tone: PrimaryButtonTone.primary,
           ),
           const SizedBox(height: 12),
           if (_error)

@@ -239,6 +239,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             label: l.save,
             loading: _saving,
             onPressed: _save,
+            tone: PrimaryButtonTone.primary,
           ),
         ],
       ),

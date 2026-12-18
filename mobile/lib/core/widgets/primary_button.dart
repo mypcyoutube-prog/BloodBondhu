@@ -4,10 +4,15 @@ import '../theme/colors.dart';
 import 'pressable.dart';
 
 /*
- * Primary CTA: vertical #D32F2F -> #B71C1C gradient (the only place
- * gradients are allowed besides headers/hero cards), press feedback
- * with light haptic, min height 52, radius 12.
+ * Primary CTA button with two tones, matching the reference mockups:
+ *  - tone.brand (default): vertical #D20E1F -> #B00D18 red gradient, used on
+ *    auth/onboarding screens and blood/urgent actions.
+ *  - tone.primary: solid emerald #01895B -> #02714A, used for in-app
+ *    general primary actions (search, save).
+ * The only place gradients are allowed besides headers/hero cards.
  */
+enum PrimaryButtonTone { brand, primary }
+
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -15,16 +20,21 @@ class PrimaryButton extends StatelessWidget {
     this.onPressed,
     this.loading = false,
     this.enabled = true,
+    this.tone = PrimaryButtonTone.brand,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
   final bool enabled;
+  final PrimaryButtonTone tone;
 
   @override
   Widget build(BuildContext context) {
     final active = enabled && !loading;
+    final colors = tone == PrimaryButtonTone.primary
+        ? const [AppColors.primary, AppColors.primaryDark]
+        : const [AppColors.brand, AppColors.brandDark];
     return Pressable(
       onTap: active ? onPressed : null,
       child: Opacity(
@@ -32,10 +42,10 @@ class PrimaryButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppColors.r12),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [AppColors.primary, AppColors.primaryDark],
+              colors: colors,
             ),
           ),
           child: ElevatedButton(

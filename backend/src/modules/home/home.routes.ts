@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { z } from 'zod';
 import { authenticate, optionalAuth } from '../../middleware/auth';
 import { requireRole } from '../roles/scope.middleware';
@@ -6,6 +7,7 @@ import { validate } from '../../middleware/validate';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
 import { writeAudit } from '../audit/audit';
+import * as ctrl from './home.controller';
 import * as service from './home.service';
 import {
   bannerListQuerySchema,
@@ -15,6 +17,11 @@ import {
 } from './home.schema';
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }
+});
 
 const publicRouter = Router();
 publicRouter.use(optionalAuth);
@@ -53,6 +60,13 @@ adminRouter.post(
     ok(res, await service.createBanner(req.body as Record<string, unknown>));
   })
 );
+adminRouter.post(
+  '/banners/image',
+  ownerOnly,
+  upload.single('image'),
+  ctrl.uploadImage
+);
+
 adminRouter.patch(
   '/banners/:id',
   ownerOnly,

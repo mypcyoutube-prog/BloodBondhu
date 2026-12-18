@@ -641,6 +641,8 @@
   "notificationsCatResponse": "ডোনার সাড়া",
   "notificationsCatReminder": "রিমাইন্ডার",
   "notificationsCatNotice": "নোটিশ",
+  "notificationsCatEvent": "ইভেন্ট ও ক্যাম্পেইন",
+  "notificationsCatBadge": "ব্যাজ ও অর্জন",
   "optionalField": "ঐচ্ছিক",
   "accountManage": "অ্যাকাউন্ট ম্যানেজমেন্ট",
   "deactivateTitle": "সাময়িক নিষ্ক্রিয় করুন",

@@ -283,7 +283,9 @@
     "exercisesYes": "হ্যাঁ",
     "exercisesNo": "না",
     "healthNotes": "স্বাস্থ্য সংক্রান্ত নোট (ওষুধ, রোগ)",
-    "optionalField": "উল্লেখ নেই"
+    "optionalField": "উল্লেখ নেই",
+    "catEvent": "ইভেন্ট ও ক্যাম্পেইন",
+    "catBadge": "ব্যাজ ও অর্জন"
   },
   "volunteer": {
     "title": "স্বেচ্ছাসেবক / মডারেটর হন",

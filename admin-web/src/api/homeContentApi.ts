@@ -64,6 +64,13 @@ export const homeContentApi = createApi({
       query: (id) => ({ url: `/admin/banners/${id}`, method: 'DELETE' }),
       invalidatesTags: ['AdminBanners'],
     }),
+    uploadBannerImage: builder.mutation<{ image_url: string }, File>({
+      query: (file) => {
+        const body = new FormData();
+        body.append('image', file);
+        return { url: '/admin/banners/image', method: 'POST', body };
+      },
+    }),
     listFeatured: builder.query<{ items: FeaturedDonorRow[] }, void>({
       query: () => ({ url: '/admin/featured-donors' }),
       providesTags: ['AdminFeaturedDonors'],
@@ -84,6 +91,7 @@ export const {
   useCreateBannerMutation,
   useUpdateBannerMutation,
   useDeleteBannerMutation,
+  useUploadBannerImageMutation,
   useListFeaturedQuery,
   usePinFeaturedMutation,
   useUnpinFeaturedMutation,

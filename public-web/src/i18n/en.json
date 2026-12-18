@@ -283,7 +283,9 @@
     "exercisesYes": "Yes",
     "exercisesNo": "No",
     "healthNotes": "Health notes (medication, conditions)",
-    "optionalField": "Not specified"
+    "optionalField": "Not specified",
+    "catEvent": "Events & campaigns",
+    "catBadge": "Badges & achievements"
   },
   "volunteer": {
     "title": "Become a volunteer / moderator",

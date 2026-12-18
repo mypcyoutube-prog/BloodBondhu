@@ -288,7 +288,9 @@ function SettingsPanel({
     BLOOD_REQUEST_MATCH: prefs.BLOOD_REQUEST_MATCH !== false,
     REQUEST_RESPONSE: prefs.REQUEST_RESPONSE !== false,
     BROADCAST: prefs.BROADCAST !== false,
-    DONATION_REMINDER: prefs.DONATION_REMINDER !== false
+    DONATION_REMINDER: prefs.DONATION_REMINDER !== false,
+    EVENT: prefs.EVENT !== false,
+    BADGE_EARNED: prefs.BADGE_EARNED !== false
   });
   const [saved, setSaved] = React.useState(false);
 
@@ -306,7 +308,9 @@ function SettingsPanel({
     ['BLOOD_REQUEST_MATCH', t('account.catUrgent')],
     ['REQUEST_RESPONSE', t('account.catResponse')],
     ['BROADCAST', t('account.catNotice')],
-    ['DONATION_REMINDER', t('account.catReminder')]
+    ['DONATION_REMINDER', t('account.catReminder')],
+    ['EVENT', t('account.catEvent')],
+    ['BADGE_EARNED', t('account.catBadge')]
   ];
 
   return (

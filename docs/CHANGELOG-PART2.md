@@ -28,6 +28,7 @@
 | `POST /api/v1/users/me/deactivate`, `POST /api/v1/users/me/reactivate` | ছিল না | সাময়িক নিষ্ক্রিয় / পুনরায় সক্রিয় |
 | `PATCH /api/v1/users/me` | সীমিত ফিল্ড | + `village_ward`, `health_notes`, `exercises_regularly`, `theme`, `push_enabled`, `push_prefs`; **is_verified=1 হলে `blood_group`/`birth_date` লক (403 `verified_field_locked`)** |
 | `GET /api/v1/public/stats` | donors/fulfilled/districts | + `active_donors`, `urgent_requests`, `fulfilled_requests_this_month`, `new_donors_this_month` |
+| `POST /api/v1/admin/banners/image` | ছিল না | Owner-only ব্যানার ছবি আপলোড (multer, 5MB, `image_url` fallback অক্ষত) |
 | `POST /api/v1/admin/users/:id/availability` | ছিল না | মডারেটর/owner ডোনারের availability override (audit: `user.availability_overridden`) |
 | FCM push | সব টোকেনে পাঠত | `push_enabled=0` বা ক্যাটাগরি off (`push_prefs`) হলে স্কিপ (`notify.ts` → `pushWanted()`) |
 | Auth login | — | `issueSession` inactive ইউজারকে auto-reactivate করে (সব লগইন পথে) |
@@ -41,7 +42,7 @@
 | 13 — Notifications | সব এক লিস্ট | + All/Unread SegmentedButton, ক্যাটাগরি ChoiceChips (type ফিল্টার), read/unread ভিজ্যুয়াল, mark-all-read |
 | 14 — Profile | সামারি কার্ড, toggle | আগেরটাই বজায়; availability toggle একই API |
 | 15 — Edit Profile | সীমিত ফিল্ড | + village/ward, health notes, exercises (হ্যাঁ/না), শেষ রক্তদানের তারিখ, পরিমাণ (350/450/অন্যান্য); verified হলে জন্মতারিখ লক (ব্লাড গ্রুপ Part 1 থেকেই লক) |
-| 16 — Settings | ভাষা/থিম/পাসওয়ার্ড | + Account Management: "সাময়িক নিষ্ক্রিয় করুন" (confirm dialog → deactivate → logout) |
+| 16 — Settings | ভাষা/থিম/পাসওয়ার্ড | + Account Management: "সাময়িক নিষ্ক্রিয় করুন" (confirm dialog → deactivate → logout); + **পুশ ক্যাটাগরি ৬টি টগল** (urgent/response/notice/reminder/event/badge) — লোকাল Prefs + ব্যাকএন্ড `push_prefs` sync |
 
 নতুন l10n কী: `homeFeatured`, `statUrgent`, `notificationsAll/Unread`, `notificationsCat*`, `optionalField`, `accountManage`, `deactivateTitle/Body` (bn+en)। **রান করার আগে `flutter gen-l10n` দিন।**
 
@@ -82,5 +83,4 @@
 
 ## 8. চলমান প্রশ্ন (Part 3-এর আগে সিদ্ধান্ত দিলে ভালো)
 
-1. ব্যানারের ছবি এখন URL-only; নোটিসের মতো আপলোড এন্ডপয়েন্ট (`/admin/banners/image`) লাগবে কি?
-2. Push preference ক্যাটাগরি ৪টি (urgent/response/notice/reminder) ব্যাকএন্ড টাইপের সাথে ম্যাপ করা — আরও ক্যাটাগরি (event/badge) দরকার হলে বলুন।
+(উভয় প্রশ্নের অনুমোদন বাস্তবায়িত: ব্যানার ছবি আপলোড এন্ডপয়েন্ট + image_url fallback; event/badge ক্যাটাগরি সব সারফেসে।)

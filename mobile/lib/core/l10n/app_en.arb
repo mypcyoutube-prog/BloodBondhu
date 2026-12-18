@@ -648,6 +648,8 @@
   "notificationsCatResponse": "Donor response",
   "notificationsCatReminder": "Reminders",
   "notificationsCatNotice": "Notices",
+  "notificationsCatEvent": "Events & campaigns",
+  "notificationsCatBadge": "Badges & achievements",
   "optionalField": "Optional",
   "accountManage": "Account management",
   "deactivateTitle": "Temporarily deactivate",

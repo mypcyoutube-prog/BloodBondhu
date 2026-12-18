@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pencil, Trash2, Pin, PinOff, Search, UserRoundCheck } from 'lucide-react';
+import { Plus, Pencil, Trash2, Pin, PinOff, Search, UserRoundCheck, Upload } from 'lucide-react';
 import type { ColumnDef } from '@tanstack/react-table';
 
 import {
@@ -8,6 +8,7 @@ import {
   useCreateBannerMutation,
   useUpdateBannerMutation,
   useDeleteBannerMutation,
+  useUploadBannerImageMutation,
   useListFeaturedQuery,
   usePinFeaturedMutation,
   useUnpinFeaturedMutation,
@@ -79,6 +80,7 @@ function BannersPanel({ bn }: { bn: boolean }) {
   const [createBanner] = useCreateBannerMutation();
   const [updateBanner] = useUpdateBannerMutation();
   const [deleteBanner] = useDeleteBannerMutation();
+  const [uploadImage] = useUploadBannerImageMutation();
   const [form, setForm] = React.useState<BannerFormState | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<BannerRow | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -211,6 +213,25 @@ function BannersPanel({ bn }: { bn: boolean }) {
               <div className="space-y-1.5">
                 <Label htmlFor="hc-image">{t('homeContent.imageUrl')}</Label>
                 <Input id="hc-image" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-primary hover:underline">
+                  <Upload className="h-3.5 w-3.5" />
+                  {t('homeContent.uploadImage')}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const res = await uploadImage(file).unwrap();
+                        setForm((f) => (f ? { ...f, image_url: res.image_url } : f));
+                      } catch {
+                        setError(t('common.error'));
+                      }
+                    }}
+                  />
+                </label>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="hc-link">{t('homeContent.link')}</Label>

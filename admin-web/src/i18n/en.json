@@ -383,7 +383,8 @@
     "pinNote": "Only verified donors can be featured. The donor will appear on the mobile app and website home pages.",
     "searchVerifiedDonor": "Search verified donors",
     "userId": "User ID",
-    "userIdRequired": "User ID is required"
+    "userIdRequired": "User ID is required",
+    "uploadImage": "Upload image"
   },
   "notificationsAdmin": {
     "title": "Notification Delivery",

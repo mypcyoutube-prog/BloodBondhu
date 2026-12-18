@@ -94,7 +94,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                     ),
                     const SizedBox(height: 10),
                     const SplashEcgDivider(width: 130, height: 18),
-                    const SizedBox(height: compact ? 16 : 30),
+                    SizedBox(height: compact ? 16 : 30),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

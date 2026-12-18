@@ -118,8 +118,9 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                       hintText: '01XXXXXXXXX',
                       border: const OutlineInputBorder(),
                     ),
-                    validator: (v) =>
-                        !PhoneUtils.isValidBdMobile(v ?? '') ? l.errorPhoneInvalid : null,
+                    validator: (v) => !PhoneUtils.isValidBdMobile(v ?? '')
+                        ? l.errorPhoneInvalid
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   _DistrictDropdown(
@@ -159,8 +160,7 @@ class _VolunteerScreenState extends ConsumerState<VolunteerScreen> {
                         ? const SizedBox(
                             height: 22,
                             width: 22,
-                            child:
-                                CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(l.volunteerSubmit),
                   ),

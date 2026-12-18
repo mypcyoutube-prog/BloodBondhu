@@ -6,8 +6,8 @@ void main() {
   group('errorKeyFromApi', () {
     test('maps backend codes to ARB keys', () {
       expect(
-        errorKeyFromApi(
-            ApiException(statusCode: 429, code: 'reveal_limit_reached', message: '')),
+        errorKeyFromApi(ApiException(
+            statusCode: 429, code: 'reveal_limit_reached', message: '')),
         'errorRevealLimit',
       );
       expect(
@@ -16,8 +16,8 @@ void main() {
         'errorInvalidDate',
       );
       expect(
-        errorKeyFromApi(
-            ApiException(statusCode: 403, code: 'contact_not_allowed', message: '')),
+        errorKeyFromApi(ApiException(
+            statusCode: 403, code: 'contact_not_allowed', message: '')),
         'contactNotAllowed',
       );
       expect(

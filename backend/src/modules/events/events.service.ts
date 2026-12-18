@@ -95,7 +95,7 @@ export async function create(
     throw new AppError(422, 'invalid_state', 'ends_at must be after starts_at');
   }
 
-  const status: EventRow['status'] = top.role === 'super_admin' ? 'approved' : 'pending';
+  const status: EventRow['status'] = top.role === 'owner' ? 'approved' : 'pending';
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO events (title_bn, title_en, description, event_type, venue, district_id, upazila_id, union_id, starts_at, ends_at, status, created_by, approved_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

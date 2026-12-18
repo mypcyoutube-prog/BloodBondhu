@@ -31,7 +31,8 @@ class AllRequestsScreen extends ConsumerWidget {
         label: Text(l.createRequestTitle),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(feedProvider(const FeedFilter()).notifier).refresh(),
+        onRefresh: () =>
+            ref.read(feedProvider(const FeedFilter()).notifier).refresh(),
         child: feed.loading && feed.items.isEmpty
             ? const Padding(
                 padding: EdgeInsets.all(16),
@@ -68,7 +69,8 @@ class AllRequestsScreen extends ConsumerWidget {
                               child: Center(
                                 child: TextButton(
                                   onPressed: () => ref
-                                      .read(feedProvider(const FeedFilter()).notifier)
+                                      .read(feedProvider(const FeedFilter())
+                                          .notifier)
                                       .loadMore(),
                                   child: Text(l.homeView),
                                 ),
@@ -82,7 +84,8 @@ class AllRequestsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _requestTile(BuildContext context, AppLocalizations l, BloodRequest r) {
+  Widget _requestTile(
+      BuildContext context, AppLocalizations l, BloodRequest r) {
     return ListTile(
       key: ValueKey('request-${r.id}'),
       leading: Container(
@@ -110,7 +113,8 @@ class AllRequestsScreen extends ConsumerWidget {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: r.isUrgent
-          ? Text(l.urgentLabel, style: const TextStyle(color: AppColors.warning))
+          ? Text(l.urgentLabel,
+              style: const TextStyle(color: AppColors.warning))
           : null,
       onTap: () => context.push('/requests/${r.id}'),
     );

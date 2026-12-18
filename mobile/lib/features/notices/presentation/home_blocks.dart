@@ -94,7 +94,8 @@ class _HomeNoticesBlockState extends ConsumerState<HomeNoticesBlock> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _blockHeader(context, l.noticeBoardTitle, () => context.push('/notices')),
+        _blockHeader(
+            context, l.noticeBoardTitle, () => context.push('/notices')),
         async.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
@@ -126,7 +127,8 @@ class _HomeNoticesBlockState extends ConsumerState<HomeNoticesBlock> {
               );
             }
             final items = data.items;
-            WidgetsBinding.instance.addPostFrameCallback((_) => _startRotation(items.length));
+            WidgetsBinding.instance
+                .addPostFrameCallback((_) => _startRotation(items.length));
             final notice = items[_index % items.length];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -192,7 +194,8 @@ class HomeHospitalsBlock extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _blockHeader(context, l.hospitalsNearbyTitle, () => context.push('/hospitals')),
+        _blockHeader(
+            context, l.hospitalsNearbyTitle, () => context.push('/hospitals')),
         async.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
@@ -209,7 +212,9 @@ class HomeHospitalsBlock extends ConsumerWidget {
             if (data.items.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: EmptyState(message: l.hospitalsEmpty, icon: Icons.local_hospital_outlined),
+                child: EmptyState(
+                    message: l.hospitalsEmpty,
+                    icon: Icons.local_hospital_outlined),
               );
             }
             return Column(
@@ -266,7 +271,8 @@ class _HospitalCard extends StatelessWidget {
                 Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: AppColors.info.withOpacity(0.10),
                     borderRadius: BorderRadius.circular(999),
@@ -283,7 +289,8 @@ class _HospitalCard extends StatelessWidget {
                       hospital.address!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: const TextStyle(
+                          fontSize: 12, color: AppColors.textSecondary),
                     ),
                   ),
               ],
@@ -296,7 +303,8 @@ class _HospitalCard extends StatelessWidget {
                 icon: const Icon(Icons.call, size: 16),
                 label: Text(l.call),
                 onPressed: hospital.phone?.isNotEmpty == true
-                    ? () => _safeLaunch(context, Uri.parse('tel:${hospital.phone}'))
+                    ? () =>
+                        _safeLaunch(context, Uri.parse('tel:${hospital.phone}'))
                     : null,
               ),
               if (hospital.mapLink?.isNotEmpty == true)
@@ -329,7 +337,8 @@ class HomeEventsBlock extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _blockHeader(context, l.eventsUpcomingTitle, () => context.push('/events')),
+        _blockHeader(
+            context, l.eventsUpcomingTitle, () => context.push('/events')),
         async.when(
           loading: () => const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
@@ -346,7 +355,8 @@ class HomeEventsBlock extends ConsumerWidget {
             if (data.items.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: EmptyState(message: l.eventsEmpty, icon: Icons.event_busy),
+                child:
+                    EmptyState(message: l.eventsEmpty, icon: Icons.event_busy),
               );
             }
             return SizedBox(
@@ -399,17 +409,18 @@ class _EventCard extends StatelessWidget {
               children: [
                 Text(
                   start == null ? '—' : '${start.toLocal().day}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, color: AppColors.primary),
                 ),
                 Text(
                   start == null
                       ? ''
-                      : dateLabel(start,
-                              bangla: l.localeName == 'bn')
-                          .split(' ')
-                          .elementAtOrNull(1) ??
+                      : dateLabel(start, bangla: l.localeName == 'bn')
+                              .split(' ')
+                              .elementAtOrNull(1) ??
                           '',
-                  style: const TextStyle(fontSize: 11, color: AppColors.primary),
+                  style:
+                      const TextStyle(fontSize: 11, color: AppColors.primary),
                 ),
               ],
             ),
@@ -423,14 +434,16 @@ class _EventCard extends StatelessWidget {
                   event.titleBn,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   event.venue ?? '',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                      fontSize: 11, color: AppColors.textSecondary),
                 ),
                 const Spacer(),
                 Text(
@@ -499,14 +512,17 @@ class _NoticeBannerBarState extends ConsumerState<NoticeBannerBar> {
       data: (state) {
         final banners = state.banners;
         if (banners.isEmpty) return const SizedBox.shrink();
-        WidgetsBinding.instance.addPostFrameCallback((_) => _startRotation(banners.length));
+        WidgetsBinding.instance
+            .addPostFrameCallback((_) => _startRotation(banners.length));
         final notice = banners[_index % banners.length];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: AnimatedSwitcher(
             duration: _barSlideDuration,
             transitionBuilder: (child, animation) {
-              final slide = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(animation);
+              final slide =
+                  Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                      .animate(animation);
               return SlideTransition(position: slide, child: child);
             },
             child: _BannerCard(
@@ -549,7 +565,8 @@ class _BannerCard extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -613,13 +630,16 @@ class _MarqueeText extends StatefulWidget {
   State<_MarqueeText> createState() => _MarqueeTextState();
 }
 
-class _MarqueeTextState extends State<_MarqueeText> with SingleTickerProviderStateMixin {
+class _MarqueeTextState extends State<_MarqueeText>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 25))..repeat();
+    _controller =
+        AnimationController(vsync: this, duration: const Duration(seconds: 25))
+          ..repeat();
   }
 
   @override

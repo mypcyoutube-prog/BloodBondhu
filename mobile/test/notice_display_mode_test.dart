@@ -7,7 +7,8 @@ import 'package:bloodbd/features/notices/data/notice_models.dart';
 import 'package:bloodbd/features/notices/presentation/home_blocks.dart';
 import 'package:bloodbd/features/notices/presentation/notices_providers.dart';
 
-Notice _notice({required int id, required String title, String display = 'banner'}) {
+Notice _notice(
+    {required int id, required String title, String display = 'banner'}) {
   return Notice(
     id: id,
     title: title,
@@ -90,7 +91,8 @@ void main() {
     expect(find.text('ব্যানার নোটিশ এক'), findsOneWidget);
   });
 
-  testWidgets('ticker line shows the Notice label and scrolling titles', (tester) async {
+  testWidgets('ticker line shows the Notice label and scrolling titles',
+      (tester) async {
     await tester.pumpWidget(_wrap(
       const NoticeTickerLine(),
       [
@@ -109,14 +111,19 @@ void main() {
     expect(find.textContaining('চলমান নোটিশ'), findsOneWidget);
   });
 
-  testWidgets('banner and ticker render nothing when the lists are empty', (tester) async {
+  testWidgets('banner and ticker render nothing when the lists are empty',
+      (tester) async {
     await tester.pumpWidget(_wrap(
       const Column(
         children: [NoticeBannerBar(), NoticeTickerLine()],
       ),
       [
         homeBarsProvider.overrideWith(
-          (ref) async => (banners: const <Notice>[], tickers: const <Notice>[], fromCache: false),
+          (ref) async => (
+            banners: const <Notice>[],
+            tickers: const <Notice>[],
+            fromCache: false
+          ),
         ),
       ],
     ));

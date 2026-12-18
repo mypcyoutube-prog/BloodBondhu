@@ -51,7 +51,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _goToRequests() {
     final ctx = _requestsKey.currentContext;
     if (ctx != null) {
-      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 400));
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400));
     }
   }
 
@@ -62,8 +63,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       await ref.read(sessionProvider.notifier).refreshUser();
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizeErrorKey(l, errorKeyFromApi(e)))));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -83,7 +84,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final message = e is ApiException
           ? localizeErrorKey(l, errorKeyFromApi(e))
           : l.errorGeneric;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     });
   }
 
@@ -100,10 +102,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
     final feed = ref.watch(feedProvider(filter));
     final urgent = feed.items.where((r) => r.isUrgent && !r.isMine).toList();
-    final mine = feed.items.where((r) => r.isMine && r.status == 'active').toList();
+    final mine =
+        feed.items.where((r) => r.isMine && r.status == 'active').toList();
     final matching = user == null
         ? const <BloodRequest>[]
-        : feed.items.where((r) => !r.isMine && r.bloodGroup == user.bloodGroup).toList();
+        : feed.items
+            .where((r) => !r.isMine && r.bloodGroup == user.bloodGroup)
+            .toList();
 
     return Scaffold(
       body: RefreshIndicator(
@@ -123,13 +128,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (mine.isNotEmpty) _myRequestCard(context, l, mine.first),
             const NoticeBannerBar(),
             const SizedBox(height: 16),
-            _sectionHeader(context, l.homeUrgentNear, () => context.push('/requests')),
+            _sectionHeader(
+                context, l.homeUrgentNear, () => context.push('/requests')),
             if (feed.loading && feed.items.isEmpty)
               const _SkeletonCard(height: 150)
             else if (feed.error && feed.items.isEmpty)
               ErrorState(
                 message: l.errorNetwork,
-                onRetry: () => ref.read(feedProvider(filter).notifier).refresh(),
+                onRetry: () =>
+                    ref.read(feedProvider(filter).notifier).refresh(),
               )
             else if (urgent.isEmpty)
               _urgentEmpty(context, l)
@@ -154,7 +161,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : feed.error && feed.items.isEmpty
                       ? ErrorState(
                           message: l.errorNetwork,
-                          onRetry: () => ref.read(feedProvider(filter).notifier).refresh(),
+                          onRetry: () =>
+                              ref.read(feedProvider(filter).notifier).refresh(),
                         )
                       : (user == null ? feed.items : matching).isEmpty
                           ? EmptyState(
@@ -165,11 +173,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             )
                           : Column(
                               children: [
-                                for (final r in (user == null ? feed.items : matching)
-                                    .take(3))
+                                for (final r
+                                    in (user == null ? feed.items : matching)
+                                        .take(3))
                                   _matchTile(context, l, r),
                                 TextButton(
-                                  onPressed: () => context.push('/home/my-requests'),
+                                  onPressed: () =>
+                                      context.push('/home/my-requests'),
                                   child: Text(l.homeView),
                                 ),
                               ],
@@ -197,7 +207,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _header(BuildContext context, AppLocalizations l, WidgetRef ref, String? name) {
+  Widget _header(
+      BuildContext context, AppLocalizations l, WidgetRef ref, String? name) {
     final isBangla = ref.watch(localeIsBanglaProvider);
     final unread = ref.watch(unreadCountProvider);
     final firstName = (name ?? '').trim().split(' ').first;
@@ -207,7 +218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDark],
+          colors: [AppColors.brand, AppColors.brandDark],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
@@ -232,7 +243,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   IconButton(
                     tooltip: l.tabNotifications,
-                    icon: const Icon(Icons.notifications_none, color: Colors.white, size: 28),
+                    icon: const Icon(Icons.notifications_none,
+                        color: Colors.white, size: 28),
                     onPressed: () => context.push('/notifications'),
                   ),
                   if (unread > 0)
@@ -258,7 +270,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
                 child: Text(
                   isBangla ? 'EN' : 'বাং',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -268,7 +281,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _eligibilityCard(BuildContext context, AppLocalizations l, UserModel? user) {
+  Widget _eligibilityCard(
+      BuildContext context, AppLocalizations l, UserModel? user) {
     final info = ref.watch(appInfoProvider).valueOrNull;
     final gap = gapDaysFor(
       donationGapDays: info?.donationGapDays,
@@ -386,7 +400,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l.homeQuickSearch, style: Theme.of(context).textTheme.titleSmall),
+              Text(l.homeQuickSearch,
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 10),
               SizedBox(
                 height: 44,
@@ -419,14 +434,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   const SizedBox(width: 12),
                   FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary),
                     onPressed: () {
                       final params = <String, String>{
                         if (_searchGroup != null) 'blood_group': _searchGroup!,
                         if (_searchDistrict != null)
                           'district_id': '$_searchDistrict',
                       };
-                      context.push('/donors?${Uri(queryParameters: params).query}');
+                      context.push(
+                          '/donors?${Uri(queryParameters: params).query}');
                     },
                     child: Text(l.homeSearch),
                   ),
@@ -439,7 +456,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _groupCircle(String g, {required bool selected, required VoidCallback onTap}) {
+  Widget _groupCircle(String g,
+      {required bool selected, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
@@ -470,7 +488,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _myRequestCard(BuildContext context, AppLocalizations l, BloodRequest r) {
+  Widget _myRequestCard(
+      BuildContext context, AppLocalizations l, BloodRequest r) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Card(
@@ -487,7 +506,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _sectionHeader(BuildContext context, String title, VoidCallback? onSeeAll) {
+  Widget _sectionHeader(
+      BuildContext context, String title, VoidCallback? onSeeAll) {
     final l = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
@@ -495,7 +515,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Expanded(
             child: Text(title,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ),
           if (onSeeAll != null)
             TextButton(
@@ -528,7 +549,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _urgentCarousel(BuildContext context, AppLocalizations l, List<BloodRequest> urgent) {
+  Widget _urgentCarousel(
+      BuildContext context, AppLocalizations l, List<BloodRequest> urgent) {
     return SizedBox(
       height: 170,
       child: ListView.separated(
@@ -555,14 +577,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: 8),
                     if (r.isUrgent)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: AppColors.warning,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           l.urgentLabel,
-                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 11),
                         ),
                       ),
                   ],
@@ -580,7 +604,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   width: double.infinity,
                   height: 40,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary),
                     onPressed: r.isMine ? null : () => _respond(context, r),
                     child: Text(l.iWillCome),
                   ),
@@ -601,7 +626,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       subtitle: Text('${r.bagsNeeded} ${l.bagsLabel}',
           maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: r.isUrgent
-          ? Text(l.urgentLabel, style: const TextStyle(color: AppColors.warning))
+          ? Text(l.urgentLabel,
+              style: const TextStyle(color: AppColors.warning))
           : null,
       onTap: () => context.push('/requests/${r.id}'),
     );
@@ -613,7 +639,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.brand,
         shape: BoxShape.circle,
       ),
       child: Text(
@@ -668,8 +694,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _impactCard(
-      BuildContext context, AppLocalizations l, bool bangla, DateTime? lastDonation) {
+  Widget _impactCard(BuildContext context, AppLocalizations l, bool bangla,
+      DateTime? lastDonation) {
     final badges = ref.watch(myBadgesProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -680,7 +706,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l.homeMyImpact,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               badges.when(
                 data: (b) {
@@ -692,7 +719,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         children: [
                           Text(l.homeTotalDonations),
                           Text('${b.donationCount}',
-                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -703,7 +731,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           Text(
                             lastDonation == null
                                 ? l.neverDonated
-                                : AppDateUtils.formatDate(lastDonation, banglaLocale: bangla),
+                                : AppDateUtils.formatDate(lastDonation,
+                                    banglaLocale: bangla),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -717,7 +746,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Text(
                               '${next.donationsRemaining}',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.bold, color: AppColors.primary),
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary),
                             ),
                           ],
                         ),
@@ -839,7 +869,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Card(
         color: AppColors.primarySoft,
         child: ListTile(
-          leading: const Icon(Icons.volunteer_activism, color: AppColors.primary),
+          leading:
+              const Icon(Icons.volunteer_activism, color: AppColors.primary),
           title: Text(l.homeVolunteerTitle),
           subtitle: Text(l.homeVolunteerBody, maxLines: 2),
           onTap: () => context.push('/volunteer'),

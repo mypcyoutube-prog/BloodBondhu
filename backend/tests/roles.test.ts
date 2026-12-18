@@ -50,10 +50,10 @@ const ACTOR_LEADER = { id: 100, phone: '+8801711111111', name: 'Leader Rajshahi'
 const ACTOR_SUPER = { id: 1, phone: '+8801700000000', name: 'Owner', status: 'active', deleted_at: null };
 const TARGET = { id: 200, phone: '+8801722222222', name: 'Candidate', status: 'active', deleted_at: null, district_id: 3, upazila_id: 400, union_id: null };
 
-const LEADER_ROLES: RoleSnapshot[] = [{ role: 'district_leader', scope_type: 'district', scope_id: 3 }];
-const SUPER_ROLES: RoleSnapshot[] = [{ role: 'super_admin', scope_type: 'country', scope_id: null }];
-const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_mod', scope_type: 'upazila', scope_id: 400 }];
-const ASSISTANT_ROLES: RoleSnapshot[] = [{ role: 'district_assistant', scope_type: 'district', scope_id: 3 }];
+const LEADER_ROLES: RoleSnapshot[] = [{ role: 'district_moderator', scope_type: 'district', scope_id: 3 }];
+const SUPER_ROLES: RoleSnapshot[] = [{ role: 'owner', scope_type: 'country', scope_id: null }];
+const UPAZILA_ROLES: RoleSnapshot[] = [{ role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400 }];
+const ASSISTANT_ROLES: RoleSnapshot[] = [{ role: 'volunteer', scope_type: 'district', scope_id: 3 }];
 const UNION_ROLES: RoleSnapshot[] = [{ role: 'union_mod', scope_type: 'union', scope_id: 900 }];
 const UNION_MOD_USER = { id: 130, phone: '+8801733333333', name: 'Union Mod', status: 'active', deleted_at: null };
 
@@ -75,7 +75,7 @@ beforeEach(() => {
 });
 
 describe('appointment rules', () => {
-  it('district_leader cannot appoint outside own district (403 OUT_OF_SCOPE)', async () => {
+  it('district_moderator cannot appoint outside own district (403 OUT_OF_SCOPE)', async () => {
     const app = buildApp();
     executeMock.mockImplementation((sql, values) => {
       if (sql.includes('district_id, upazila_id, union_id FROM users')) return rows([TARGET]);
@@ -88,13 +88,13 @@ describe('appointment rules', () => {
     const res = await request(app)
       .post('/api/v1/assignments')
       .set('Authorization', `Bearer ${signAccessToken(100, LEADER_ROLES)}`)
-      .send({ user_id: 200, role: 'upazila_mod', scope_type: 'upazila', scope_id: 500 });
+      .send({ user_id: 200, role: 'upazila_moderator', scope_type: 'upazila', scope_id: 500 });
 
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('OUT_OF_SCOPE');
   });
 
-  it('upazila_mod cannot appoint upazila_mod or higher (403 FORBIDDEN_ROLE)', async () => {
+  it('upazila_moderator cannot appoint upazila_moderator or higher (403 FORBIDDEN_ROLE)', async () => {
     const app = buildApp();
     executeMock.mockImplementation((sql, values) => {
       if (sql.includes('SELECT id, phone, name, status')) return rows([ACTOR_LEADER]);
@@ -107,13 +107,13 @@ describe('appointment rules', () => {
     const res = await request(app)
       .post('/api/v1/assignments')
       .set('Authorization', `Bearer ${signAccessToken(110, UPAZILA_ROLES)}`)
-      .send({ user_id: 200, role: 'upazila_mod', scope_type: 'upazila', scope_id: 400 });
+      .send({ user_id: 200, role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400 });
 
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('FORBIDDEN_ROLE');
   });
 
-  it('district_assistant cannot propose anyone (403 FORBIDDEN_ROLE)', async () => {
+  it('volunteer cannot propose anyone (403 FORBIDDEN_ROLE)', async () => {
     const app = buildApp();
     executeMock.mockImplementation((sql, values) => {
       if (sql.includes('SELECT id, phone, name, status')) return rows([ACTOR_LEADER]);
@@ -149,7 +149,7 @@ describe('appointment rules', () => {
     expect(res.body.error.code).toBe('FORBIDDEN_ROLE');
   });
 
-  it('only super_admin can approve (district_leader gets 403)', async () => {
+  it('only owner can approve (district_moderator gets 403)', async () => {
     const app = buildApp();
     executeMock.mockImplementation((sql, values) => {
       if (sql.includes('SELECT id, phone, name, status')) return rows([ACTOR_LEADER]);
@@ -166,14 +166,14 @@ describe('appointment rules', () => {
     expect(getConnectionRaw.mock.calls.length).toBeGreaterThanOrEqual(0);
   });
 
-  it('super_admin can approve a pending assignment (goes active)', async () => {
+  it('owner can approve a pending assignment (goes active)', async () => {
     const app = buildApp();
     executeMock.mockImplementation((sql, values) => {
       if (sql.includes('SELECT id, phone, name, status')) return rows([ACTOR_SUPER]);
       if (sql.includes('FROM role_assignments WHERE user_id')) return rows(rolesFor(Number(values[0])));
       if (sql.includes('WHERE id = ? FOR UPDATE')) {
         return rows([
-          { id: 5, user_id: 200, role: 'upazila_mod', scope_type: 'upazila', scope_id: 400, status: 'pending' }
+          { id: 5, user_id: 200, role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400, status: 'pending' }
         ]);
       }
       if (sql.includes('SELECT COUNT(*) AS c FROM role_assignments WHERE role')) return rows([{ c: 0 }]);
@@ -205,7 +205,7 @@ describe('appointment rules', () => {
     const res = await request(app)
       .post('/api/v1/assignments')
       .set('Authorization', `Bearer ${signAccessToken(100, LEADER_ROLES)}`)
-      .send({ user_id: 200, role: 'upazila_mod', scope_type: 'upazila', scope_id: 400 });
+      .send({ user_id: 200, role: 'upazila_moderator', scope_type: 'upazila', scope_id: 400 });
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('duplicate_proposal');

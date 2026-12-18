@@ -15,9 +15,12 @@ class DonationEntry {
 
   factory DonationEntry.fromJson(Map<String, dynamic> json) => DonationEntry(
         id: (json['id'] as num).toInt(),
-        donatedAt: DateTime.tryParse(json['donated_at'].toString()) ?? DateTime.now(),
+        donatedAt:
+            DateTime.tryParse(json['donated_at'].toString()) ?? DateTime.now(),
         confirmed: json['confirmed'] == true || json['confirmed'] == 1,
-        requestId: json['request_id'] == null ? null : (json['request_id'] as num).toInt(),
+        requestId: json['request_id'] == null
+            ? null
+            : (json['request_id'] as num).toInt(),
         notes: json['notes'] as String?,
       );
 }
@@ -76,7 +79,8 @@ class BadgeSummary {
 }
 
 class NextBadge {
-  const NextBadge({required this.donationCount, required this.donationsRemaining});
+  const NextBadge(
+      {required this.donationCount, required this.donationsRemaining});
 
   final int donationCount;
   final int donationsRemaining;

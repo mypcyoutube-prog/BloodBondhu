@@ -56,11 +56,9 @@ class NotificationsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _list(BuildContext context, WidgetRef ref,
-      NotificationsState state) {
+  Widget _list(BuildContext context, WidgetRef ref, NotificationsState state) {
     return ListView.builder(
-      itemCount: state.items.length +
-          (state.hasMore ? 1 : 0),
+      itemCount: state.items.length + (state.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= state.items.length) {
           Future<void>.microtask(

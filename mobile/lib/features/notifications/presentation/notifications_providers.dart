@@ -63,7 +63,9 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   }
 
   Future<void> loadMore() async {
-    if (state.loading || state.loadingMore || state.items.length >= state.total) {
+    if (state.loading ||
+        state.loadingMore ||
+        state.items.length >= state.total) {
       return;
     }
     state = state.copyWith(loadingMore: true);
@@ -87,7 +89,8 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
     state = state.copyWith(
       unread: unread,
       items: [
-        for (final n in state.items) if (n.id == id) _withRead(n) else n,
+        for (final n in state.items)
+          if (n.id == id) _withRead(n) else n,
       ],
     );
   }
@@ -119,10 +122,10 @@ class NotificationsNotifier extends StateNotifier<NotificationsState> {
   }
 }
 
-final notificationsProvider =
-    StateNotifierProvider.autoDispose<NotificationsNotifier, NotificationsState>(
-        (ref) {
-  final notifier = NotificationsNotifier(ref.watch(notificationRepositoryProvider));
+final notificationsProvider = StateNotifierProvider.autoDispose<
+    NotificationsNotifier, NotificationsState>((ref) {
+  final notifier =
+      NotificationsNotifier(ref.watch(notificationRepositoryProvider));
   notifier.refresh();
   return notifier;
 });
@@ -147,7 +150,8 @@ class UnreadCountNotifier extends StateNotifier<int> {
 
 final unreadCountProvider =
     StateNotifierProvider<UnreadCountNotifier, int>((ref) {
-  final notifier = UnreadCountNotifier(ref.watch(notificationRepositoryProvider));
+  final notifier =
+      UnreadCountNotifier(ref.watch(notificationRepositoryProvider));
   notifier.refresh();
   return notifier;
 });

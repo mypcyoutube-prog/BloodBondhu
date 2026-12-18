@@ -131,11 +131,21 @@ export const authApi = createApi({
         district_id: number;
         upazila_id: number;
         union_id?: number;
+        village_ward?: string;
         last_donation_date?: string | null;
+        last_donation_volume_ml?: number | null;
+        health_notes?: string;
+        exercises_regularly?: boolean | null;
         weight_kg?: number;
         address_line?: string;
         is_available: boolean;
-        consents: { privacy: boolean; donor_listing: boolean; notifications: boolean; age18: boolean };
+        consents: {
+          privacy: boolean;
+          donor_listing: boolean;
+          notifications: boolean;
+          age18: boolean;
+          policy_version?: string;
+        };
       }
     >({
       query: (body) => ({

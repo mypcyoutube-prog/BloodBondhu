@@ -77,7 +77,9 @@ class NoticeCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isUrgent ? AppColors.primarySoft : Theme.of(context).colorScheme.surface,
+            color: isUrgent
+                ? AppColors.primarySoft
+                : Theme.of(context).colorScheme.surface,
             border: Border.all(
               color: isUrgent ? AppColors.danger : AppColors.border,
               width: isUrgent ? 0 : 1,
@@ -106,7 +108,8 @@ class NoticeCard extends StatelessWidget {
                           Icon(icon, size: 16, color: color),
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
                               color: color.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(999),
@@ -130,7 +133,8 @@ class NoticeCard extends StatelessWidget {
                           ),
                           const Spacer(),
                           if (notice.isPinned)
-                            const Icon(Icons.push_pin, size: 14, color: AppColors.textSecondary),
+                            const Icon(Icons.push_pin,
+                                size: 14, color: AppColors.textSecondary),
                           if (showUnreadDot) ...[
                             const SizedBox(width: 6),
                             Container(
@@ -169,7 +173,8 @@ class NoticeCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           dateText,
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: const TextStyle(
+                              fontSize: 11, color: AppColors.textSecondary),
                         ),
                       ],
                     ],

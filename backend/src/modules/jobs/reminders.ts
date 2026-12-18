@@ -46,14 +46,14 @@ export async function runDonationReminderTick(): Promise<number> {
 }
 
 /* Weekly: moderators with no recorded action in the last 14 days are reported
-   to their superior roles and to super_admin. */
+   to their superior roles and to owner. */
 export async function runInactiveModeratorsTick(): Promise<number> {
   return withLock('reminder_inactive_job', async () => {
     const [inactive] = await pool.query<RowDataPacket[]>(
       `SELECT ra.user_id, ra.role, ra.scope_type, ra.scope_id
          FROM role_assignments ra
         WHERE ra.status = 'active'
-          AND ra.role <> 'super_admin'
+          AND ra.role <> 'owner'
           AND NOT EXISTS (
                 SELECT 1 FROM audit_logs a
                  WHERE a.actor_id = ra.user_id
@@ -64,7 +64,7 @@ export async function runInactiveModeratorsTick(): Promise<number> {
 
     const [supers] = await pool.query<RowDataPacket[]>(
       `SELECT ra.user_id FROM role_assignments ra
-        WHERE ra.status = 'active' AND ra.role = 'super_admin'`
+        WHERE ra.status = 'active' AND ra.role = 'owner'`
     );
     const superIds = supers.map((s) => Number(s.user_id));
 
@@ -73,15 +73,15 @@ export async function runInactiveModeratorsTick(): Promise<number> {
       const superiorConditions: string[] = [];
       const superiorParams: unknown[] = [];
       if (mod.scope_type === 'district') {
-        superiorConditions.push("(ra.role = 'super_admin')");
+        superiorConditions.push("(ra.role = 'owner')");
       } else if (mod.scope_type === 'upazila') {
-        superiorConditions.push("(ra.role = 'district_leader' AND ra.scope_id = ?)");
+        superiorConditions.push("(ra.role = 'district_moderator' AND ra.scope_id = ?)");
         superiorParams.push(mod.scope_id);
-        superiorConditions.push("(ra.role = 'super_admin')");
+        superiorConditions.push("(ra.role = 'owner')");
       } else {
-        superiorConditions.push("(ra.role = 'upazila_mod' AND ra.scope_id = ?)");
+        superiorConditions.push("(ra.role = 'upazila_moderator' AND ra.scope_id = ?)");
         superiorParams.push(mod.scope_id);
-        superiorConditions.push("(ra.role = 'super_admin')");
+        superiorConditions.push("(ra.role = 'owner')");
       }
       const [supRows] = await pool.query<RowDataPacket[]>(
         `SELECT DISTINCT ra.user_id FROM role_assignments ra
@@ -125,7 +125,7 @@ export async function runShortageTick(): Promise<number> {
 
     const [mods] = await pool.query<RowDataPacket[]>(
       `SELECT ra.user_id, ra.scope_id FROM role_assignments ra
-        WHERE ra.status = 'active' AND ra.role = 'upazila_mod'`
+        WHERE ra.status = 'active' AND ra.role = 'upazila_moderator'`
     );
     if (mods.length === 0) return 0;
 

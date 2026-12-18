@@ -14,8 +14,7 @@ class AppointmentsScreen extends ConsumerStatefulWidget {
   const AppointmentsScreen({super.key});
 
   @override
-  ConsumerState<AppointmentsScreen> createState() =>
-      _AppointmentsScreenState();
+  ConsumerState<AppointmentsScreen> createState() => _AppointmentsScreenState();
 }
 
 class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
@@ -35,8 +34,9 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
       _error = false;
     });
     try {
-      final result =
-          await ref.read(moderationRepositoryProvider).assignments(page: 1, limit: 50);
+      final result = await ref
+          .read(moderationRepositoryProvider)
+          .assignments(page: 1, limit: 50);
       if (!mounted) return;
       setState(() {
         _items = result.items;
@@ -93,8 +93,9 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
             Future<void> search(String q) async {
               if (q.trim().length < 3) return;
               try {
-                final list =
-                    await ref.read(moderationRepositoryProvider).searchCandidates(q);
+                final list = await ref
+                    .read(moderationRepositoryProvider)
+                    .searchCandidates(q);
                 setSheetState(() => results = list);
               } on ApiException {
                 setSheetState(() => results = []);
@@ -138,7 +139,8 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                                   style: const TextStyle(
                                       fontSize: 11, color: Colors.orange))
                               : null,
-                          onTap: () => Navigator.of(sheetContext).pop(candidate),
+                          onTap: () =>
+                              Navigator.of(sheetContext).pop(candidate),
                         );
                       },
                     ),
@@ -155,8 +157,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
   Future<String?> _pickRole() {
     final l = AppLocalizations.of(context)!;
     final roleSnapshot = ref.read(myActiveRoleProvider);
-    final roles =
-        RolePermissions.proposableRoles(roleSnapshot?.role ?? '');
+    final roles = RolePermissions.proposableRoles(roleSnapshot?.role ?? '');
     return showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
@@ -174,13 +175,13 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
 
   String roleDisplayName(AppLocalizations l, String role) {
     switch (role) {
-      case 'super_admin':
+      case 'owner':
         return l.roleSuperAdmin;
-      case 'district_leader':
+      case 'district_moderator':
         return l.roleDistrictLeader;
-      case 'district_assistant':
+      case 'volunteer':
         return l.roleDistrictAssistant;
-      case 'upazila_mod':
+      case 'upazila_moderator':
         return l.roleUpazilaMod;
       case 'union_mod':
         return l.roleUnionMod;
@@ -227,8 +228,8 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final myRole = ref.watch(myRoleProvider);
-    final canPropose = myRole != null &&
-        RolePermissions.can(myRole, 'proposeAssignment');
+    final canPropose =
+        myRole != null && RolePermissions.can(myRole, 'proposeAssignment');
 
     return Scaffold(
       appBar: AppBar(title: Text(l.appointmentsTitle)),
@@ -247,7 +248,8 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                 ? ListView(children: [
                     SizedBox(
                       height: 400,
-                      child: ErrorState(message: l.errorNetwork, onRetry: _load),
+                      child:
+                          ErrorState(message: l.errorNetwork, onRetry: _load),
                     ),
                   ])
                 : _items.isEmpty
@@ -266,8 +268,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
                           final item = _items[index];
                           return Card(
                             child: ListTile(
-                              title: Text(
-                                  item.candidateName ?? item.role,
+                              title: Text(item.candidateName ?? item.role,
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w600)),
                               subtitle: Text(

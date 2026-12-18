@@ -29,7 +29,8 @@ class FeedFilter {
       other.urgentOnly == urgentOnly;
 
   @override
-  int get hashCode => Object.hash(bloodGroup, districtId, upazilaId, unionId, urgentOnly);
+  int get hashCode =>
+      Object.hash(bloodGroup, districtId, upazilaId, unionId, urgentOnly);
 
   FeedFilter copyWith({
     String? bloodGroup,
@@ -88,7 +89,8 @@ final feedProvider = StateNotifierProvider.autoDispose
 });
 
 final myRequestsProvider = StateNotifierProvider.autoDispose
-    .family<PagedNotifier<BloodRequest>, PagedState<BloodRequest>, String>((ref, status) {
+    .family<PagedNotifier<BloodRequest>, PagedState<BloodRequest>, String>(
+        (ref, status) {
   final repo = ref.watch(requestRepositoryProvider);
   final notifier = PagedNotifier<BloodRequest>(
     fetchPage: (page, limit) async {

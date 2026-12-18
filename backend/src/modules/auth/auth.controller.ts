@@ -105,3 +105,8 @@ export const otpVerify = asyncHandler(async (req: Request, res: Response) => {
   const result = await otpService.verifyOtp(req.body.phone, req.body.code, deviceInfo);
   ok(res, result);
 });
+
+export const acceptPolicy = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.acceptPolicy(req.user!.id);
+  ok(res, result);
+});

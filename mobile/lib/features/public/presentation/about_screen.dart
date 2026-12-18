@@ -26,7 +26,8 @@ class AboutScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.email_outlined),
                     title: const Text('support@bloodbd.example'),
-                    onTap: () => launchUrl(Uri.parse('mailto:support@bloodbd.example')),
+                    onTap: () =>
+                        launchUrl(Uri.parse('mailto:support@bloodbd.example')),
                   ),
                   ListTile(
                     leading: const Icon(Icons.public),

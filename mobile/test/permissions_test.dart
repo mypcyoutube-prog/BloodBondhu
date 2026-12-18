@@ -5,7 +5,7 @@ void main() {
   group('RolePermissions.can', () {
     test('every role x permission matrix', () {
       final matrix = <String, Map<String, bool>>{
-        'super_admin': {
+        'owner': {
           'viewUsers': true,
           'hideRequest': true,
           'requestDelete': true,
@@ -18,7 +18,7 @@ void main() {
           'viewReports': true,
           'proposeAssignment': false,
         },
-        'district_leader': {
+        'district_moderator': {
           'viewUsers': true,
           'hideRequest': true,
           'requestDelete': true,
@@ -31,7 +31,7 @@ void main() {
           'viewAudit': true,
           'viewReports': true,
         },
-        'district_assistant': {
+        'volunteer': {
           'viewUsers': true,
           'hideRequest': true,
           'requestDelete': true,
@@ -44,7 +44,7 @@ void main() {
           'viewAudit': true,
           'viewReports': true,
         },
-        'upazila_mod': {
+        'upazila_moderator': {
           'viewUsers': true,
           'hideRequest': true,
           'requestDelete': true,
@@ -106,21 +106,24 @@ void main() {
   });
 
   group('proposableRoles', () {
-    test('district_leader proposes assistant and upazila_mod only', () {
+    test(
+        'district_moderator proposes upazila_moderator only (legacy volunteer closed)',
+        () {
       expect(
-        RolePermissions.proposableRoles('district_leader'),
-        ['district_assistant', 'upazila_mod'],
+        RolePermissions.proposableRoles('district_moderator'),
+        ['upazila_moderator'],
       );
     });
 
-    test('upazila_mod proposes union_mod only', () {
-      expect(RolePermissions.proposableRoles('upazila_mod'), ['union_mod']);
+    test('upazila_moderator proposes union_mod only', () {
+      expect(
+          RolePermissions.proposableRoles('upazila_moderator'), ['union_mod']);
     });
 
-    test('assistant, union_mod, super_admin and user cannot propose', () {
-      expect(RolePermissions.proposableRoles('district_assistant'), isEmpty);
+    test('assistant, union_mod, owner and user cannot propose', () {
+      expect(RolePermissions.proposableRoles('volunteer'), isEmpty);
       expect(RolePermissions.proposableRoles('union_mod'), isEmpty);
-      expect(RolePermissions.proposableRoles('super_admin'), isEmpty);
+      expect(RolePermissions.proposableRoles('owner'), isEmpty);
       expect(RolePermissions.proposableRoles('user'), isEmpty);
     });
   });
@@ -130,20 +133,20 @@ void main() {
       expect(RolePermissions.broadcastAudiences('union_mod'), ['union']);
     });
 
-    test('upazila_mod reaches upazila and below', () {
-      expect(RolePermissions.broadcastAudiences('upazila_mod'),
+    test('upazila_moderator reaches upazila and below', () {
+      expect(RolePermissions.broadcastAudiences('upazila_moderator'),
           ['upazila', 'union']);
     });
 
     test('leader and assistant reach district level', () {
-      for (final role in ['district_leader', 'district_assistant']) {
+      for (final role in ['district_moderator', 'volunteer']) {
         expect(RolePermissions.broadcastAudiences(role),
             ['district', 'upazila', 'union']);
       }
     });
 
-    test('super_admin can reach the whole country', () {
-      expect(RolePermissions.broadcastAudiences('super_admin'),
+    test('owner can reach the whole country', () {
+      expect(RolePermissions.broadcastAudiences('owner'),
           ['country', 'district', 'upazila', 'union']);
     });
   });
@@ -157,8 +160,8 @@ void main() {
     test('highestRole returns the widest role', () {
       expect(RolePermissions.highestRole(['user', 'union_mod']), 'union_mod');
       expect(
-        RolePermissions.highestRole(['district_assistant', 'upazila_mod']),
-        'district_assistant',
+        RolePermissions.highestRole(['volunteer', 'upazila_moderator']),
+        'volunteer',
       );
       expect(RolePermissions.highestRole(['user']), isNull);
     });

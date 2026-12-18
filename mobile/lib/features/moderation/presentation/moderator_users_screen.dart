@@ -186,7 +186,8 @@ class _ModeratorUsersScreenState extends ConsumerState<ModeratorUsersScreen> {
 
   Future<void> _closeSheetAndNotify(String message) async {
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
     _load();
   }
 

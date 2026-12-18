@@ -14,6 +14,9 @@ export const updateProfileSchema = z
     blood_group: z.enum(bloodGroups).optional(),
     photo_url: z.string().max(500).nullable().optional(),
     address_line: z.string().trim().max(255).nullable().optional(),
+    village_ward: z.string().trim().max(120).nullable().optional(),
+    health_notes: z.string().trim().max(500).nullable().optional(),
+    exercises_regularly: z.boolean().nullable().optional(),
     language: z.enum(['bn', 'en']).optional(),
     district_id: z.coerce.number().int().positive().optional(),
     upazila_id: z.coerce.number().int().positive().optional(),
@@ -30,7 +33,15 @@ export const updateProfileSchema = z
 export const availabilitySchema = z.object({ is_available: z.boolean() }).strict();
 
 export const lastDonationSchema = z
-  .object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    volume_ml: z.coerce
+      .number()
+      .int('volume_ml must be a whole number')
+      .refine((v) => v === 350 || v === 450, { message: 'volume_ml must be 350 or 450' })
+      .nullable()
+      .optional()
+  })
   .strict();
 
 export const deleteAccountSchema = z

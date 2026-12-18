@@ -317,6 +317,13 @@
     "fillRequired": "Please fill in all the required fields correctly.",
     "weight": "Weight (kg, optional)",
     "address": "Village / area (optional)",
+    "villageWard": "Village / ward (optional)",
+    "healthNotes": "Disease / medication history (optional)",
+    "exercisesRegularly": "Do you exercise regularly?",
+    "yes": "Yes",
+    "no": "No",
+    "donationVolume": "Donation volume (ml)",
+    "policyVersion": "You accept the terms & privacy policy (version {{version}})",
     "review": "Review your information",
     "phoneVerified": "Your mobile number has been verified"
   },

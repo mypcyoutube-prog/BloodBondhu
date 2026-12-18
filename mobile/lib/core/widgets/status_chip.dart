@@ -19,7 +19,11 @@ class StatusChip extends StatelessWidget {
         ChipKind.urgent => (AppColors.urgent, Colors.white, Icons.emergency),
         ChipKind.active => (AppColors.success, Colors.white, null),
         ChipKind.pending => (AppColors.warning, Colors.white, null),
-        ChipKind.fulfilled => (AppColors.info, Colors.white, Icons.check_circle_outline),
+        ChipKind.fulfilled => (
+            AppColors.info,
+            Colors.white,
+            Icons.check_circle_outline
+          ),
         ChipKind.completed => (AppColors.mutedDark, Colors.white, null),
         ChipKind.info => (AppColors.info, Colors.white, null),
         ChipKind.neutral => (AppColors.border, AppColors.textPrimary, null),

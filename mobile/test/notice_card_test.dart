@@ -37,12 +37,14 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_wrap(NoticeCard(notice: _notice(type: 'urgent'))));
 
-    final container = tester.widgetList<Container>(
-      find.descendant(
-        of: find.byType(NoticeCard),
-        matching: find.byType(Container),
-      ),
-    ).first;
+    final container = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(NoticeCard),
+            matching: find.byType(Container),
+          ),
+        )
+        .first;
     final decoration = container.decoration as BoxDecoration;
     expect(decoration.color, AppColors.primarySoft);
     expect((decoration.border as Border).top.color, AppColors.danger);
@@ -53,13 +55,16 @@ void main() {
     await tester.pumpWidget(_wrap(NoticeCard(notice: _notice(type: 'safety'))));
     expect(find.text('Safety'), findsOneWidget);
 
-    await tester.pumpWidget(_wrap(NoticeCard(notice: _notice(type: 'general'))));
-    final container = tester.widgetList<Container>(
-      find.descendant(
-        of: find.byType(NoticeCard),
-        matching: find.byType(Container),
-      ),
-    ).first;
+    await tester
+        .pumpWidget(_wrap(NoticeCard(notice: _notice(type: 'general'))));
+    final container = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(NoticeCard),
+            matching: find.byType(Container),
+          ),
+        )
+        .first;
     final decoration = container.decoration as BoxDecoration;
     expect(decoration.color, isNot(AppColors.primarySoft));
     expect((decoration.border as Border).top.color, AppColors.border);

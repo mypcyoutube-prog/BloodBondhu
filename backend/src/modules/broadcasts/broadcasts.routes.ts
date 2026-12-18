@@ -11,14 +11,14 @@ router.use(authenticate);
 
 router.post(
   '/broadcasts',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(createBroadcastSchema),
   ctrl.create
 );
 
 router.get(
   '/broadcasts',
-  requireRole('super_admin', 'district_leader', 'district_assistant', 'upazila_mod', 'union_mod'),
+  requireRole('owner', 'district_moderator', 'volunteer', 'upazila_moderator', 'union_mod'),
   validate(listQuerySchema, 'query'),
   ctrl.list
 );

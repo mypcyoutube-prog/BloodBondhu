@@ -54,10 +54,10 @@
     "settings": "Settings"
   },
   "role": {
-    "super_admin": "Super admin",
-    "district_leader": "District leader",
-    "district_assistant": "District assistant",
-    "upazila_mod": "Upazila moderator",
+    "owner": "Owner",
+    "district_moderator": "District moderator",
+    "volunteer": "Volunteer (legacy)",
+    "upazila_moderator": "Upazila moderator",
     "union_mod": "Union moderator"
   },
   "area": {

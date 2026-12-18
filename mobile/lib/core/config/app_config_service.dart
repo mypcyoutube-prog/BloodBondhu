@@ -158,7 +158,8 @@ VoidCallback? appGateRetry;
 /// available. [removed] switches to the removed-account wording; it is set
 /// either from the session user or by the Dio 403 interceptor gate.
 class SuspendedScreen extends ConsumerWidget {
-  const SuspendedScreen({super.key, this.reason, this.appealContact, this.removed = false});
+  const SuspendedScreen(
+      {super.key, this.reason, this.appealContact, this.removed = false});
 
   final String? reason;
   final String? appealContact;
@@ -202,8 +203,7 @@ class SuspendedScreen extends ConsumerWidget {
                   Text(
                     appealContact!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 12, color: Colors.black54),
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
                 const SizedBox(height: 24),

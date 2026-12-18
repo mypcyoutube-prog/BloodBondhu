@@ -19,9 +19,9 @@ export interface AuditLogRow extends RowDataPacket {
 }
 
 /*
- * Append-only visibility: union_mod sees only own actions; upazila_mod sees
+ * Append-only visibility: union_mod sees only own actions; upazila_moderator sees
  * own actions plus anything scoped to their upazila; district roles see their
- * district scope plus own; super_admin sees everything.
+ * district scope plus own; owner sees everything.
  */
 export function auditScope(
   assignments: Assignment[],
@@ -33,10 +33,10 @@ export function auditScope(
   const parts: string[] = ['l.actor_id = ?'];
   const params: unknown[] = [selfId];
   for (const a of assignments) {
-    if (a.role === 'district_leader' || a.role === 'district_assistant') {
+    if (a.role === 'district_moderator' || a.role === 'volunteer') {
       parts.push('l.scope_district_id = ?');
       params.push(a.scope_id);
-    } else if (a.role === 'upazila_mod') {
+    } else if (a.role === 'upazila_moderator') {
       parts.push('l.scope_upazila_id = ?');
       params.push(a.scope_id);
     }

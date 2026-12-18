@@ -84,20 +84,9 @@ class _BloodAppState extends ConsumerState<BloodApp> {
 
     // Mid-session 403 account gate (suspended/removed/unavailable): shown
     // without logging out, so the screen stays until the state is cleared.
-    final blocked = ref.watch(accountBlockedNotifier);
-    if (blocked != null) {
-      final appeal = ref.watch(appInfoProvider).valueOrNull?.message;
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-        home: SuspendedScreen(
-          appealContact: appeal,
-          removed: blocked == AccountBlockedKind.removed,
-        ),
-      );
-    }
+    // accountBlockedNotifier is a plain ValueNotifier set by the Dio
+    // interceptor, so it is read through a ValueListenableBuilder below
+    // instead of ref.watch.
 
     ref.listen<SessionSnapshot>(sessionProvider, (previous, next) {
       final becameAuthenticated =
@@ -114,27 +103,45 @@ class _BloodAppState extends ConsumerState<BloodApp> {
       }
     });
 
-    return MaterialApp.router(
-      title: 'BloodBD',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-      locale: bangla ? const Locale('bn') : const Locale('en'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      // Reduced-motion preference: forces disableAnimations app-wide so
-      // ProgressRing, StatsTile and every reduced-motion-aware widget stop
-      // animating without each screen needing the setting.
-      builder: (context, child) {
-        if (!ref.watch(reducedMotionProvider)) return child!;
-        final mq = MediaQuery.of(context);
-        return MediaQuery(
-          data: mq.copyWith(disableAnimations: true),
-          child: child!,
+    return ValueListenableBuilder<AccountBlockedKind?>(
+      valueListenable: accountBlockedNotifier,
+      builder: (context, blocked, _) {
+        if (blocked != null) {
+          final appeal = ref.watch(appInfoProvider).valueOrNull?.message;
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+            home: SuspendedScreen(
+              appealContact: appeal,
+              removed: blocked == AccountBlockedKind.removed,
+            ),
+          );
+        }
+        return MaterialApp.router(
+          title: 'BloodBD',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+          locale: bangla ? const Locale('bn') : const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          // Reduced-motion preference: forces disableAnimations app-wide so
+          // ProgressRing, StatsTile and every reduced-motion-aware widget stop
+          // animating without each screen needing the setting.
+          builder: (context, child) {
+            if (!ref.watch(reducedMotionProvider)) return child!;
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(disableAnimations: true),
+              child: child!,
+            );
+          },
+          routerConfig: router,
         );
       },
-      routerConfig: router,
     );
   }
 }

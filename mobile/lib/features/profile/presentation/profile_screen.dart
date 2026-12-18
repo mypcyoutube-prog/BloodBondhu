@@ -56,7 +56,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _apiMessage(AppLocalizations l, Object e) {
@@ -153,8 +154,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       child: TextField(
                         controller: otp,
                         keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                            labelText: l.deletionOtpLabel),
+                        decoration:
+                            InputDecoration(labelText: l.deletionOtpLabel),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -170,21 +171,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 if (dialogContext.mounted) {
                                   ScaffoldMessenger.of(dialogContext)
                                       .showSnackBar(
-                                    SnackBar(
-                                        content: Text(l.deletionOtpSent)),
+                                    SnackBar(content: Text(l.deletionOtpSent)),
                                   );
                                 }
                               } catch (e) {
                                 if (dialogContext.mounted) {
                                   ScaffoldMessenger.of(dialogContext)
                                       .showSnackBar(
-                                    SnackBar(
-                                        content: Text(_apiMessage(l, e))),
+                                    SnackBar(content: Text(_apiMessage(l, e))),
                                   );
                                 }
                               }
                             },
-                      child: Text(otpSent ? l.deletionOtpSent : l.deletionOtpSend),
+                      child:
+                          Text(otpSent ? l.deletionOtpSent : l.deletionOtpSend),
                     ),
                   ],
                 ),
@@ -405,12 +405,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Card(
                 color: AppColors.danger.withOpacity(0.08),
                 child: ListTile(
-                  leading:
-                      const Icon(Icons.timer_off, color: AppColors.danger),
+                  leading: const Icon(Icons.timer_off, color: AppColors.danger),
                   title: Text(l.deleteAccountRemovesOn(
                     AppDateUtils.formatDate(
-                      user.deletionRequestedAt!
-                          .add(const Duration(days: 30)),
+                      user.deletionRequestedAt!.add(const Duration(days: 30)),
                       banglaLocale: bangla,
                     ),
                   )),
@@ -465,8 +463,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Card(
                 color: Colors.orange.withOpacity(0.08),
                 child: ListTile(
-                  leading: const Icon(Icons.hourglass_top,
-                      color: Colors.orange),
+                  leading:
+                      const Icon(Icons.hourglass_top, color: Colors.orange),
                   title: Text(l.pendingAppointment),
                   subtitle: Text(l.pendingAppointmentBody),
                 ),
@@ -519,7 +517,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 title: Text(l.editProfile),
                 onTap: () async {
                   await context.push('/profile/edit');
-                  if (mounted) await ref.read(sessionProvider.notifier).refreshUser();
+                  if (mounted)
+                    await ref.read(sessionProvider.notifier).refreshUser();
                 },
               ),
             ),
@@ -572,8 +571,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             Card(
               child: ListTile(
-                leading: const Icon(Icons.delete_outline,
-                    color: AppColors.danger),
+                leading:
+                    const Icon(Icons.delete_outline, color: AppColors.danger),
                 title: Text(l.deleteAccount,
                     style: const TextStyle(color: AppColors.danger)),
                 onTap: _deleteAccount,

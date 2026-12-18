@@ -19,6 +19,12 @@ import {
   RoleSnapshot
 } from './token.service';
 import { RegisterInput } from './auth.schema';
+import { CURRENT_POLICY_VERSION } from '../roles/roles.constants';
+
+function policyReconsentNeeded(user: UserRow): boolean {
+  const accepted = 'consent_policy_version' in user ? (user.consent_policy_version as string | null) : null;
+  return accepted !== CURRENT_POLICY_VERSION;
+}
 
 export interface UserRow extends RowDataPacket {
   id: number;
@@ -51,6 +57,9 @@ export interface PublicUser {
   birth_date: string;
   photo_url: string | null;
   address_line: string | null;
+  village_ward: string | null;
+  health_notes: string | null;
+  exercises_regularly: boolean | null;
   weight_kg: number | null;
   language: 'bn' | 'en';
   status: string;
@@ -64,10 +73,13 @@ export interface PublicUser {
   union_bn?: string | null;
   union_en?: string | null;
   last_donation_date: string | null;
+  last_donation_volume_ml: number | null;
   is_available: boolean;
   is_verified: boolean;
   has_password: boolean;
   deletion_requested_at: string | null;
+  consent_policy_version: string | null;
+  requires_policy_reconsent: boolean;
   roles: RoleSnapshot[];
 }
 
@@ -82,6 +94,12 @@ function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
     birth_date: typeof user.birth_date === 'string' ? user.birth_date : user.birth_date.toISOString().slice(0, 10),
     photo_url: 'photo_url' in user ? (user.photo_url as string | null) : null,
     address_line: 'address_line' in user ? (user.address_line as string | null) : null,
+    village_ward: 'village_ward' in user ? (user.village_ward as string | null) : null,
+    health_notes: 'health_notes' in user ? (user.health_notes as string | null) : null,
+    exercises_regularly:
+      'exercises_regularly' in user && user.exercises_regularly != null
+        ? (user.exercises_regularly as number) === 1
+        : null,
     weight_kg: 'weight_kg' in user ? (user.weight_kg as number | null) : null,
     language: ('language' in user ? user.language : 'bn') === 'en' ? 'en' : 'bn',
     status: user.status,
@@ -94,6 +112,8 @@ function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
         : typeof user.last_donation_date === 'string'
           ? user.last_donation_date
           : user.last_donation_date.toISOString().slice(0, 10),
+    last_donation_volume_ml:
+      'last_donation_volume_ml' in user ? (user.last_donation_volume_ml as number | null) : null,
     is_available: user.is_available === 1,
     is_verified: user.is_verified === 1,
     has_password: Boolean(user.password_hash),
@@ -103,6 +123,9 @@ function toPublicUser(user: UserRow, roles: RoleSnapshot[]): PublicUser {
         : typeof user.deletion_requested_at === 'string'
           ? user.deletion_requested_at
           : new Date(user.deletion_requested_at).toISOString(),
+    consent_policy_version:
+      'consent_policy_version' in user ? (user.consent_policy_version as string | null) : null,
+    requires_policy_reconsent: policyReconsentNeeded(user),
     roles
   };
 }
@@ -230,9 +253,11 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO users
       (phone, email, name, blood_group, gender, birth_date, district_id, upazila_id, union_id,
-       last_donation_date, weight_kg, address_line, is_available, status, password_hash,
-       consent_privacy, consent_donor_listing, consent_notifications, consent_age18)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
+       last_donation_date, last_donation_volume_ml, weight_kg, address_line, village_ward,
+       health_notes, exercises_regularly, is_available, status, password_hash,
+       consent_privacy, consent_donor_listing, consent_notifications, consent_age18,
+       consent_policy_version, consent_policy_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, NOW())`,
     [
       phone,
       input.email ?? null,
@@ -244,14 +269,19 @@ export async function register(input: RegisterInput, deviceInfo?: string) {
       input.upazila_id,
       input.union_id ?? null,
       input.last_donation_date ?? null,
+      input.last_donation_volume_ml ?? null,
       input.weight_kg ?? null,
       input.address_line ?? null,
+      input.village_ward ?? null,
+      input.health_notes ?? null,
+      input.exercises_regularly == null ? null : input.exercises_regularly ? 1 : 0,
       input.is_available ? 1 : 0,
       input.password ? hashPassword(input.password) : null,
       input.consents.privacy ? 1 : 0,
       input.consents.donor_listing ? 1 : 0,
       input.consents.notifications ? 1 : 0,
-      input.consents.age18 ? 1 : 0
+      input.consents.age18 ? 1 : 0,
+      CURRENT_POLICY_VERSION
     ]
   );
 
@@ -290,6 +320,23 @@ export async function removeFcmToken(userId: number): Promise<void> {
 }
 
 export async function me(userId: number) {
+  const user = await findUserById(userId);
+  if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
+  const roles = await getActiveRoles(userId);
+  const area = await getAreaNames(user.district_id, user.upazila_id, user.union_id);
+  return { ...toPublicUser(user, roles), ...area };
+}
+
+/**
+ * Policy re-consent: records the current policy version on the account.
+ * Called when a client sees requires_policy_reconsent=true and the user
+ * accepts the updated terms/privacy text.
+ */
+export async function acceptPolicy(userId: number) {
+  await pool.execute('UPDATE users SET consent_policy_version = ?, consent_policy_at = NOW() WHERE id = ?', [
+    CURRENT_POLICY_VERSION,
+    userId
+  ]);
   const user = await findUserById(userId);
   if (!user) throw new AppError(404, 'user_not_found', 'User does not exist');
   const roles = await getActiveRoles(userId);

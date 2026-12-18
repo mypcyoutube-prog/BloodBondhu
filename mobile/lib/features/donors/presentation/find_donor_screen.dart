@@ -44,7 +44,8 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
   UnionArea? _union;
 
   void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   String _apiMessage(AppLocalizations l, Object e) {
@@ -204,24 +205,20 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l.bloodGroupLabel, style: Theme.of(context).textTheme.bodyMedium),
+          Text(l.bloodGroupLabel,
+              style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 8),
           BloodGroupSelector(
             selected: _state.bloodGroup,
-            onSelected: (g) => setState(() => _state = _state.selectBloodGroup(g)),
+            onSelected: (g) =>
+                setState(() => _state = _state.selectBloodGroup(g)),
           ),
           const SizedBox(height: 12),
-          _pickerTile(
-              l.districtLabel,
-              _district == null ? null : areaLabel(_district!),
-              _pickDistrict),
-          _pickerTile(
-              l.upazilaLabel,
-              _upazila == null ? null : areaLabel(_upazila!),
-              _pickUpazila),
-          _pickerTile(
-              l.unionLabel,
-              _union == null ? null : areaLabel(_union!),
+          _pickerTile(l.districtLabel,
+              _district == null ? null : areaLabel(_district!), _pickDistrict),
+          _pickerTile(l.upazilaLabel,
+              _upazila == null ? null : areaLabel(_upazila!), _pickUpazila),
+          _pickerTile(l.unionLabel, _union == null ? null : areaLabel(_union!),
               _pickUnion),
           const SizedBox(height: 8),
           FilterChip(
@@ -266,7 +263,8 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
                       final params = <String, String>{
                         if (_state.bloodGroup != null)
                           'blood': _state.bloodGroup!,
-                        if (_district != null) 'district_id': '${_district!.id}',
+                        if (_district != null)
+                          'district_id': '${_district!.id}',
                         if (_upazila != null) 'upazila_id': '${_upazila!.id}',
                         if (_union != null) 'union_id': '${_union!.id}',
                       };
@@ -333,12 +331,14 @@ class _FindDonorScreenState extends ConsumerState<FindDonorScreen> {
     );
   }
 
-  Widget _pickerTile(String label, String? value, Future<void> Function() onTap) {
+  Widget _pickerTile(
+      String label, String? value, Future<void> Function() onTap) {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         title: Text(label, style: Theme.of(context).textTheme.bodySmall),
-        subtitle: Text(value ?? '-', style: Theme.of(context).textTheme.titleSmall),
+        subtitle:
+            Text(value ?? '-', style: Theme.of(context).textTheme.titleSmall),
         trailing: const Icon(Icons.keyboard_arrow_down),
         onTap: onTap,
       ),

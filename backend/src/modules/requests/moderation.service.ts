@@ -231,7 +231,7 @@ export async function createDeleteRequest(
   });
 
   const [supers] = await pool.execute<RowDataPacket[]>(
-    "SELECT user_id FROM role_assignments WHERE role = 'super_admin' AND status = 'active'"
+    "SELECT user_id FROM role_assignments WHERE role = 'owner' AND status = 'active'"
   );
   await notify(
     supers.map((r) => Number(r.user_id)),
@@ -253,7 +253,7 @@ export async function listDeleteRequests(
   limit: number
 ): Promise<Record<string, unknown>> {
   const [assignments] = await pool.execute<RowDataPacket[]>(
-    "SELECT role FROM role_assignments WHERE user_id = ? AND role = 'super_admin' AND status = 'active' LIMIT 1",
+    "SELECT role FROM role_assignments WHERE user_id = ? AND role = 'owner' AND status = 'active' LIMIT 1",
     [actorId]
   );
   const isSuper = assignments.length > 0;
@@ -278,7 +278,7 @@ export async function listDeleteRequests(
     [...params, limit, offset]
   );
 
-  return { items: rows, page, limit, total, is_super_admin: isSuper };
+  return { items: rows, page, limit, total, is_owner: isSuper };
 }
 
 async function loadDeleteRequest(deleteRequestId: number): Promise<RowDataPacket> {

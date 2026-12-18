@@ -15,7 +15,8 @@ class NoticeRepository {
     String? cursor,
     int limit = 20,
   }) async {
-    final data = await _client.request<Map<String, dynamic>>('GET', '/notices', query: {
+    final data =
+        await _client.request<Map<String, dynamic>>('GET', '/notices', query: {
       if (type != null) 'type': type,
       if (display != null) 'display': display,
       if (cursor != null) 'cursor': cursor,
@@ -28,7 +29,8 @@ class NoticeRepository {
   }
 
   Future<Notice> detail(int id) async {
-    final data = await _client.request<Map<String, dynamic>>('GET', '/notices/$id');
+    final data =
+        await _client.request<Map<String, dynamic>>('GET', '/notices/$id');
     return Notice.fromJson(data);
   }
 
@@ -44,7 +46,8 @@ class NoticeRepository {
   }
 
   Future<int> unreadCount() async {
-    final data = await _client.request<Map<String, dynamic>>('GET', '/notices/unread-count');
+    final data = await _client.request<Map<String, dynamic>>(
+        'GET', '/notices/unread-count');
     return (data['unread'] as num? ?? 0).toInt();
   }
 

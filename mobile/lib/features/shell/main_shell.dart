@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/widgets/offline_banner.dart';
-import '../notifications/presentation/notifications_providers.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key, required this.navigationShell});
@@ -46,7 +45,8 @@ class _MainShellState extends ConsumerState<MainShell> {
       if (mounted) setState(() => _homePops = 0);
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l.exitConfirm), duration: const Duration(seconds: 2)),
+      SnackBar(
+          content: Text(l.exitConfirm), duration: const Duration(seconds: 2)),
     );
     return false;
   }
@@ -54,17 +54,26 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    ref.watch(unreadCountProvider);
 
     final destinations = [
-      NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: l.tabHome),
-      NavigationDestination(icon: const Icon(Icons.search), label: l.tabFindDonor),
       NavigationDestination(
-        icon: const Icon(Icons.notifications_outlined),
-        selectedIcon: const Icon(Icons.notifications),
-        label: l.tabNotifications,
+          icon: const Icon(Icons.home_outlined),
+          selectedIcon: const Icon(Icons.home),
+          label: l.tabHome),
+      NavigationDestination(
+        icon: const Icon(Icons.bloodtype_outlined),
+        selectedIcon: const Icon(Icons.bloodtype),
+        label: l.tabDonation,
       ),
-      NavigationDestination(icon: const Icon(Icons.person_outline), selectedIcon: const Icon(Icons.person), label: l.tabProfile),
+      NavigationDestination(
+        icon: const Icon(Icons.support_agent_outlined),
+        selectedIcon: const Icon(Icons.support_agent),
+        label: l.tabContact,
+      ),
+      NavigationDestination(
+          icon: const Icon(Icons.person_outline),
+          selectedIcon: const Icon(Icons.person),
+          label: l.tabProfile),
     ];
 
     return PopScope(
@@ -87,7 +96,8 @@ class _MainShellState extends ConsumerState<MainShell> {
               textAlign: TextAlign.center,
             ),
           ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
           bottomNavigationBar: BottomAppBar(
             shape: const CircularNotchedRectangle(),
             notchMargin: 8,
@@ -108,19 +118,13 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   Widget _navItem(BuildContext context, NavigationDestination d, int index) {
     final selected = widget.navigationShell.currentIndex == index;
-    final l = AppLocalizations.of(context)!;
-    final unread = index == 2 ? ref.watch(unreadCountProvider) : 0;
     return IconButton(
       tooltip: d.label,
       onPressed: () => widget.navigationShell.goBranch(
         index,
         initialLocation: index == widget.navigationShell.currentIndex,
       ),
-      icon: Badge(
-        isLabelVisible: unread > 0,
-        label: Text('$unread'),
-        child: selected ? d.selectedIcon! : d.icon,
-      ),
+      icon: selected ? d.selectedIcon! : d.icon,
     );
   }
 }

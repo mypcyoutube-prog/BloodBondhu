@@ -65,8 +65,7 @@ class DonorSearchState {
         upazilaSadar: upazilaSadar,
       );
 
-  DonorSearchState selectUnion(int id) =>
-      copyWith(unionId: id);
+  DonorSearchState selectUnion(int id) => copyWith(unionId: id);
 
   DonorSearchState toggleDistrictSadar(bool value) =>
       copyWith(districtSadar: value);

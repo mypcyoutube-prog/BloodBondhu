@@ -42,12 +42,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  bool get _emailValid =>
-      Validators.email(_emailController.text) == null;
+  bool get _emailValid => Validators.email(_emailController.text) == null;
 
   bool get _passwordValid {
     final p = _newPasswordController.text;
-    return p.length >= 8 && RegExp(r'[a-zA-Z]').hasMatch(p) && RegExp(r'\d').hasMatch(p);
+    return p.length >= 8 &&
+        RegExp(r'[a-zA-Z]').hasMatch(p) &&
+        RegExp(r'\d').hasMatch(p);
   }
 
   String? _localize(String? key) {
@@ -214,10 +215,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               PrimaryButton(
                 label: l.resetNow,
                 loading: _busy,
-                onPressed: (_codeController.text.trim().length == 6 &&
-                        _passwordValid)
-                    ? _resetPassword
-                    : null,
+                onPressed:
+                    (_codeController.text.trim().length == 6 && _passwordValid)
+                        ? _resetPassword
+                        : null,
               ),
             ] else ...[
               Text(l.resetDone, style: Theme.of(context).textTheme.bodyLarge),

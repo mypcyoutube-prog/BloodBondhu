@@ -538,6 +538,7 @@
   "emailHint": "name@gmail.com",
   "errorEmailRequired": "জিমেইল ঠিকানা দিন",
   "errorEmailInvalid": "সঠিক জিমেইল ঠিকানা দিন (যেমন name@gmail.com)",
+  "errorGenderRequired": "লিঙ্গ নির্বাচন করুন",
   "errorEmailTaken": "এই জিমেইলে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। লগইন করুন।",
   "viewAll": "সব দেখুন",
   "learnTitle": "রক্তদান সম্পর্কে জানুন",

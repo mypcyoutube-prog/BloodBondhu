@@ -362,8 +362,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             DropdownMenuItem(value: 'female', child: Text(l.genderFemale)),
             DropdownMenuItem(value: 'other', child: Text(l.genderOther)),
           ],
-          onChanged: (v) => setState(() => _form.gender = v),
+          onChanged: (v) => setState(() {
+            _form.gender = v;
+            _form.genderError = null;
+          }),
         ),
+        if (_form.genderError != null)
+          Text(l.errorGenderRequired,
+              style: const TextStyle(color: AppColors.danger)),
         const SizedBox(height: 16),
         ListTile(
           contentPadding: EdgeInsets.zero,

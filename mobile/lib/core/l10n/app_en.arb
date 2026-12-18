@@ -545,6 +545,7 @@
   "emailHint": "name@gmail.com",
   "errorEmailRequired": "Enter your email address",
   "errorEmailInvalid": "Enter a valid email address (e.g. name@gmail.com)",
+  "errorGenderRequired": "Select your gender",
   "errorEmailTaken": "An account with this email already exists. Please log in.",
   "viewAll": "View all",
   "learnTitle": "Learn about blood donation",

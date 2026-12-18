@@ -47,6 +47,7 @@ class RegisterFormState {
 
   String? nameError;
   String? birthDateError;
+  String? genderError;
   String? weightError;
 
   /// Changing the parent always resets the children.
@@ -90,7 +91,11 @@ class RegisterFormState {
         emailError = passwordMode ? null : _optionalEmail();
         nameError = Validators.name(name);
         birthDateError = Validators.birthDate(birthDate, now: now);
-        return emailError == null && nameError == null && birthDateError == null;
+        genderError = gender == null ? 'gender_required' : null;
+        return emailError == null &&
+            nameError == null &&
+            birthDateError == null &&
+            genderError == null;
       case 2:
         return bloodGroup != null;
       case 3:
@@ -110,12 +115,13 @@ class RegisterFormState {
     final hasDonated = !neverDonated && lastDonationDate != null;
     final weight = int.tryParse(weightKg.trim());
     final digits = phone.trim();
+    final emailTrimmed = email.trim();
     return {
       if (passwordMode) ...{
-        'phone': digits.isNotEmpty ? '+88$digits' : '',
+        if (digits.isNotEmpty) 'phone': '+88$digits',
         'password': password,
       },
-      'email': email.trim().toLowerCase(),
+      if (emailTrimmed.isNotEmpty) 'email': emailTrimmed.toLowerCase(),
       'name': name.trim(),
       'blood_group': bloodGroup,
       'gender': gender,

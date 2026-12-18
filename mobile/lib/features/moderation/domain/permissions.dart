@@ -104,9 +104,9 @@ class RolePermissions {
   /// proposable — volunteers are managed by the volunteers module.
   static List<String> proposableRoles(String role) {
     switch (role) {
-      case districtModerator:
-        return const [upazilaModerator];
-      case upazilaModerator:
+      case districtModeratorRole:
+        return const [upazilaModeratorRole];
+      case upazilaModeratorRole:
         return const [unionMod];
       default:
         return const [];

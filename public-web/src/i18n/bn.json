@@ -52,7 +52,10 @@
     "volunteerCta": "স্বেচ্ছাসেবক আবেদন",
     "noticesTitle": "নোটিশ ও খবর",
     "hospitalsTitle": "হাসপাতাল ও রক্তব্যাংক",
-    "eventsTitle": "আসন্ন ইভেন্ট / ক্যাম্প"
+    "eventsTitle": "আসন্ন ইভেন্ট / ক্যাম্প",
+    "urgentRequestsStat": "চলমান জরুরি রিকোয়েস্ট",
+    "thisMonth": "গত মাসের তুলনায়",
+    "featuredDonors": "নির্বাচিত যাচাইকৃত রক্তদাতা"
   },
   "donors": {
     "title": "ডোনার খুঁজুন",
@@ -258,7 +261,29 @@
     "saving": "সেভ হচ্ছে...",
     "nameRequired": "নাম কমপক্ষে ২ অক্ষরের হতে হবে",
     "locationRequired": "জেলা ও উপজেলা নির্বাচন করুন",
-    "invalidLocation": "উপজেলা/ইউনিয়ন সঠিক জেলার অন্তর্ভুক্ত নয়"
+    "invalidLocation": "উপজেলা/ইউনিয়ন সঠিক জেলার অন্তর্ভুক্ত নয়",
+    "settings": "সেটিংস ও প্রাইভেসি",
+    "markAllRead": "সব পড়া হয়েছে হিসেবে চিহ্নিত করুন",
+    "pushSettings": "পুশ নোটিফিকেশন",
+    "pushEnabled": "পুশ নোটিফিকেশন চালু রাখুন",
+    "catUrgent": "জরুরি রক্তের রিকোয়েস্ট",
+    "catResponse": "ডোনার সাড়া",
+    "catNotice": "নোটিশ ও ঘোষণা",
+    "catReminder": "রক্তদান রিমাইন্ডার",
+    "deactivateTitle": "অ্যাকাউন্ট সাময়িক নিষ্ক্রিয় করুন",
+    "deactivateBody": "আপনার অ্যাকাউন্ট সাময়িকভাবে নিষ্ক্রিয় হবে। আবার লগইন করলে স্বয়ংক্রিয়ভাবে সক্রিয় হয়ে যাবে।",
+    "deactivateConfirm": "হ্যাঁ, নিষ্ক্রিয় করুন",
+    "saved": "সংরক্ষিত হয়েছে",
+    "verifiedLock": "লক করা (যাচাইকৃত)",
+    "villageWard": "গ্রাম / ওয়ার্ড",
+    "lastDonationDate": "শেষ রক্তদানের তারিখ",
+    "donationVolume": "রক্তদানের পরিমাণ",
+    "volumeOther": "অন্যান্য",
+    "exercises": "নিয়মিত ব্যায়াম করেন",
+    "exercisesYes": "হ্যাঁ",
+    "exercisesNo": "না",
+    "healthNotes": "স্বাস্থ্য সংক্রান্ত নোট (ওষুধ, রোগ)",
+    "optionalField": "উল্লেখ নেই"
   },
   "volunteer": {
     "title": "স্বেচ্ছাসেবক / মডারেটর হন",

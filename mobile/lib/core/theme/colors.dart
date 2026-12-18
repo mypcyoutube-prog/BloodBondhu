@@ -57,6 +57,13 @@ class AppColors {
   static const Color purpleSoft = Color(0xFFFCECF4);
   static const Color purple = Color(0xFF8718BF);
 
+  /// Screen 02 (Language Selection) reference tokens: selected card wash and
+  /// the gray-navy subtitle text.
+  static const Color languageSelectedBg = Color(0xFFFEF0F0);
+  static const Color languageSubtitle = Color(0xFF53616C);
+  static const Color languageCardBorder = Color(0xFFF3E9E9);
+  static const Color languageDotIdle = Color(0xFFC9CED4);
+
   /// Light red for links / small red text on dark surfaces (#EF5350
   /// on #121212 is >= 4.5:1; #D20E1F on dark fails contrast).
   static const Color primaryText = Color(0xFFEF5350);

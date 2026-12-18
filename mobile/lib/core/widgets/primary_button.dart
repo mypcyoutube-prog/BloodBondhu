@@ -21,6 +21,8 @@ class PrimaryButton extends StatelessWidget {
     this.loading = false,
     this.enabled = true,
     this.tone = PrimaryButtonTone.brand,
+    this.icon,
+    this.borderRadius,
   });
 
   final String label;
@@ -29,19 +31,26 @@ class PrimaryButton extends StatelessWidget {
   final bool enabled;
   final PrimaryButtonTone tone;
 
+  /// Optional trailing icon (e.g. arrow) shown after the label.
+  final IconData? icon;
+
+  /// Override the corner radius (e.g. pill buttons use height / 2).
+  final double? borderRadius;
+
   @override
   Widget build(BuildContext context) {
     final active = enabled && !loading;
     final colors = tone == PrimaryButtonTone.primary
         ? const [AppColors.primary, AppColors.primaryDark]
         : const [AppColors.brand, AppColors.brandDark];
+    final radius = BorderRadius.circular(borderRadius ?? AppColors.r12);
     return Pressable(
       onTap: active ? onPressed : null,
       child: Opacity(
         opacity: enabled ? 1 : 0.6,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppColors.r12),
+            borderRadius: radius,
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -54,9 +63,7 @@ class PrimaryButton extends StatelessWidget {
               shadowColor: Colors.transparent,
               foregroundColor: AppColors.onPrimary,
               minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppColors.r12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: radius),
               textStyle:
                   const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
@@ -68,7 +75,16 @@ class PrimaryButton extends StatelessWidget {
                     child: CircularProgressIndicator(
                         strokeWidth: 2.4, color: Colors.white),
                   )
-                : Text(label),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(label),
+                      if (icon != null) ...[
+                        const SizedBox(width: 8),
+                        Icon(icon, size: 20),
+                      ],
+                    ],
+                  ),
           ),
         ),
       ),

@@ -113,7 +113,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               child: SplashEdgeDrop(size: 76),
             ),
             const Positioned.fill(child: SplashCornerWave()),
-            const Positioned.fill(child: SplashCornerWave(mirror: true)),
+            const Positioned.fill(child: SplashCornerWave(mirrorX: true, mirrorY: true)),
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {

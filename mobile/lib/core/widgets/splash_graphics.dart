@@ -36,30 +36,41 @@ class SplashArtwork extends StatelessWidget {
 }
 
 /// Layered red wave/ribbon in a corner with a thin pale-red outline line.
-/// Painted for the top-left corner; [mirror] flips it to bottom-right.
+/// [mirrorX]/[mirrorY] flip the top-left artwork to the other corners.
 class SplashCornerWave extends StatelessWidget {
-  const SplashCornerWave({super.key, this.mirror = false});
+  const SplashCornerWave({
+    super.key,
+    this.mirrorX = false,
+    this.mirrorY = false,
+  });
 
-  final bool mirror;
+  final bool mirrorX;
+  final bool mirrorY;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.expand(
-      child: CustomPaint(painter: _CornerWavePainter(mirror: mirror)),
+      child: CustomPaint(
+        painter: _CornerWavePainter(mirrorX: mirrorX, mirrorY: mirrorY),
+      ),
     );
   }
 }
 
 class _CornerWavePainter extends CustomPainter {
-  const _CornerWavePainter({required this.mirror});
+  const _CornerWavePainter({required this.mirrorX, required this.mirrorY});
 
-  final bool mirror;
+  final bool mirrorX;
+  final bool mirrorY;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (mirror) {
-      canvas.translate(size.width, size.height);
-      canvas.scale(-1, -1);
+    if (mirrorX || mirrorY) {
+      canvas.translate(
+        mirrorX ? size.width : 0,
+        mirrorY ? size.height : 0,
+      );
+      canvas.scale(mirrorX ? -1 : 1, mirrorY ? -1 : 1);
     }
     // Deep red fill (sampled #BE131C / #C4131D).
     final deep = Paint()
@@ -99,7 +110,7 @@ class _CornerWavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CornerWavePainter oldDelegate) =>
-      oldDelegate.mirror != mirror;
+      oldDelegate.mirrorX != mirrorX || oldDelegate.mirrorY != mirrorY;
 }
 
 /// Faded water-drop silhouette used on both side edges.

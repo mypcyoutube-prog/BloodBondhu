@@ -33,8 +33,8 @@
   "cancel": "বাতিল",
   "ok": "ঠিক আছে",
   "loading": "লোড হচ্ছে...",
-  "languageSelectTitle": "আপনার ভাষা বেছে নিন",
-  "languageSelectSubtitle": "যে ভাষায় অ্যাপ ব্যবহার করতে চান",
+  "languageSelectTitle": "ভাষা নির্বাচন করুন",
+  "languageSelectSubtitle": "আপনার পছন্দের ভাষা নির্বাচন করুন এবং অ্যাপটি ব্যবহার শুরু করুন",
   "bangla": "বাংলা",
   "english": "English",
   "introTitle1": "একটি রক্ত বাঁচাতে পারে",
@@ -705,5 +705,7 @@
   "settingsHelp": "সাহায্য ও সাপোর্ট",
   "settingsVersion": "রক্তবন্ধু অ্যাপ • ভার্সন ১.২.০",
   "settingsLogoutSubtitle": "অ্যাকাউন্ট থেকে লগআউট করুন",
-  "changePhoto": "ছবি পরিবর্তন করুন"
+  "changePhoto": "ছবি পরিবর্তন করুন",
+  "langBnSubtitle": "বাংলা ভাষায় ব্যবহার করুন",
+  "langEnSubtitle": "Use in English"
 }

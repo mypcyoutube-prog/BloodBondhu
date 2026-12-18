@@ -33,8 +33,8 @@
   "cancel": "Cancel",
   "ok": "OK",
   "loading": "Loading...",
-  "languageSelectTitle": "Choose your language",
-  "languageSelectSubtitle": "Which language do you want to use",
+  "languageSelectTitle": "Choose Your Language",
+  "languageSelectSubtitle": "Choose your preferred language and start using the app",
   "bangla": "বাংলা",
   "english": "English",
   "introTitle1": "One drop can save a life",
@@ -726,5 +726,7 @@
   "settingsHelp": "Help & support",
   "settingsVersion": "RoktoBondhu app • Version 1.2.0",
   "settingsLogoutSubtitle": "Log out from your account",
-  "changePhoto": "Change photo"
+  "changePhoto": "Change photo",
+  "langBnSubtitle": "Use in Bangla",
+  "langEnSubtitle": "Use in English"
 }

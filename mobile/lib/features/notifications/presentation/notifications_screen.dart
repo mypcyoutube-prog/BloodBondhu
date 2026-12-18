@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/notifications/deep_link.dart';
+import '../../../core/theme/colors.dart';
 import '../../../core/widgets/state_views.dart';
 import '../data/notification_models.dart';
 import 'notifications_providers.dart';
@@ -38,12 +39,12 @@ class NotificationsScreen extends ConsumerWidget {
                 ButtonSegment(
                   value: false,
                   icon: const Icon(Icons.list),
-                  label: Text(l.notificationsAll),
+                  label: Text('${l.notificationsAll} (${state.total})'),
                 ),
                 ButtonSegment(
                   value: true,
                   icon: const Icon(Icons.mark_email_unread_outlined),
-                  label: Text(l.notificationsUnread),
+                  label: Text('${l.notificationsUnread} (${state.unread})'),
                 ),
               ],
               selected: {state.unreadOnly},
@@ -137,7 +138,7 @@ class NotificationsScreen extends ConsumerWidget {
           onDismissed: (_) =>
               ref.read(notificationsProvider.notifier).remove(notification.id),
           background: Container(
-            color: Colors.red,
+            color: AppColors.brand,
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 20),
             child: const Icon(Icons.delete, color: Colors.white),

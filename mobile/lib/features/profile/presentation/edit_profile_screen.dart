@@ -106,7 +106,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await repo.updateProfile({
         'name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
-        if (_birthDate != null && !verified) 'birth_date': _birthDate!.toIso8601String(),
+        if (_birthDate != null && !verified)
+          'birth_date': AppDateUtils.isoDate(_birthDate!),
         if (_gender != null) 'gender': _gender,
         'village_ward': _villageController.text.trim(),
         'health_notes': _healthNotesController.text.trim(),
@@ -165,7 +166,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               title: Text(l.birthDateLabel),
               subtitle: Text(_birthDate == null
                   ? '-'
-                  : AppDateUtils.formatDate(_birthDate!, banglaLocale: bangla)),
+                  : AppDateUtils.formatDob(_birthDate!)),
               trailing: Icon(
                 verified ? Icons.lock_outline : Icons.calendar_month,
                 color: verified ? Colors.grey : null,

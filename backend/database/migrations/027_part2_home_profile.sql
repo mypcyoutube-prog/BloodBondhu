@@ -67,8 +67,8 @@ CREATE TABLE IF NOT EXISTS banners (
 
 -- 4) Featured (pinned) donors for the home dashboard (Screen 11).
 CREATE TABLE IF NOT EXISTS featured_donors (
-  user_id    INT NOT NULL PRIMARY KEY,
-  pinned_by  INT NOT NULL,
+  user_id    BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  pinned_by  BIGINT UNSIGNED NOT NULL,
   sort_order INT NOT NULL DEFAULT 0,
   pinned_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_featured_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

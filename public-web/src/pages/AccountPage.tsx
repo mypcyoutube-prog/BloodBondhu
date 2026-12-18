@@ -239,7 +239,10 @@ export function AccountPage() {
           <div className="space-y-2">
             {(notifications.data?.items ?? []).map((n) => (
               <Card key={n.id} className={`p-3 text-sm ${n.is_read ? '' : 'border-primary-100 bg-primary-50/40'}`}>
-                <p className="font-medium">{n.title}</p>
+                <p className="flex items-center gap-2 font-medium">
+                  {!n.is_read ? <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full bg-primary" /> : null}
+                  {n.title}
+                </p>
                 <p className="text-gray-500">{n.body}</p>
                 <p className="mt-1 text-xs text-gray-400">{formatDateTime(n.created_at, lang)}</p>
               </Card>

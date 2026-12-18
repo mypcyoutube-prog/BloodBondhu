@@ -1136,6 +1136,55 @@ class _BannerSliderState extends State<_BannerSlider> {
   String _cta(HomeBanner b, bool bangla) =>
       bangla ? (b.ctaLabelBn ?? b.ctaLabelEn ?? '') : (b.ctaLabelEn ?? '');
 
+  /// Text/CTA layer over the gradient (or the admin-uploaded image with a
+  /// gradient scrim). Kept as a clean gradient card when no image is set.
+  Widget _bannerContent(HomeBanner banner, bool bangla) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            _title(banner, bangla),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (_subtitle(banner, bangla).isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              _subtitle(banner, bangla),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+          ],
+          if (_cta(banner, bangla).isNotEmpty) ...[
+            const SizedBox(height: 10),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.brand,
+                minimumSize: const Size(0, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              onPressed: () {
+                final link = banner.linkUrl;
+                if (link != null && link.startsWith('/')) {
+                  context.push(link);
+                }
+              },
+              child: Text(_cta(banner, bangla)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = widget.banners;
@@ -1160,48 +1209,34 @@ class _BannerSliderState extends State<_BannerSlider> {
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _title(banner, bangla),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (_subtitle(banner, bangla).isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        _subtitle(banner, bangla),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white70, fontSize: 13),
-                      ),
-                    ],
-                    if (_cta(banner, bangla).isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.brand,
-                          minimumSize: const Size(0, 36),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: banner.imageUrl == null
+                    ? _bannerContent(banner, bangla)
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.network(
+                              banner.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(),
+                            ),
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.brand,
+                                    AppColors.brandDark
+                                  ],
+                                ),
+                              ),
+                            ),
+                            _bannerContent(banner, bangla),
+                          ],
                         ),
-                        onPressed: () {
-                          final link = banner.linkUrl;
-                          if (link != null && link.startsWith('/')) {
-                            context.push(link);
-                          }
-                        },
-                        child: Text(_cta(banner, bangla)),
                       ),
-                    ],
-                  ],
-                ),
               );
             },
           ),
